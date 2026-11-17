@@ -530,7 +530,6 @@ export class Game {
   }
 
   async tradeMenu(p) {
-    this.tradesThisTurn++;
     const others = this.active.filter((o) => o !== p);
     const pid = await this.io.choose(p, {
       title: 'Trade with who?',
@@ -573,6 +572,7 @@ export class Game {
     this.log(`🤝 ${p.name} offers ${o.name} a trade.`, p);
     this.io.trade?.(deal);
     this.io.show?.(p, { title: 'Offer sent', text: summary, wait: `Waiting for ${o.name}…` });
+    this.tradesThisTurn++;
     const ans = await this.io.choose(o, {
       title: `${p.name} wants to trade`,
       text: `You give: ${line(deal.get, deal.getCash)}\nYou get: ${line(deal.give, deal.giveCash)}`,

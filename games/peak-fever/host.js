@@ -20,10 +20,15 @@ export default async function (ctx) {
   // ---------- Audio Subsystem ----------
   ctx.music(null); // Mute generic platform music
   let bgm = null;
+  const syncMute = () => {
+    if (bgm) bgm.muted = audio.isMuted();
+  };
+  window.addEventListener('storage', syncMute);
   try {
     bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
     bgm.loop = true;
     bgm.volume = 0.35;
+    bgm.muted = audio.isMuted();
     if (!audio.isMuted()) {
       bgm.play().catch(() => {});
     }
@@ -116,7 +121,7 @@ export default async function (ctx) {
         }
         const byStep = new Map();
         for (const [id, k] of Object.entries(s.camps[peak])) {
-          if (k > 0) byStep.set(k, [...(byStep.get(k) || []), Number(id)]);
+          if (k > 0) byStep.set(k, [...(byStep.get(k) || []), String(id)]);
         }
         for (const [k, ids] of byStep) ids.forEach((id, j) => {
           const dx = (j - (ids.length - 1) / 2) * 22;
@@ -367,6 +372,9 @@ export default async function (ctx) {
       bgm.removeAttribute('src');
       bgm = null;
     }
+    window.removeEventListener('storage', syncMute);
+    document.getElementById('peak-fever-css')?.remove();
+    ctx.el.parentElement?.classList.remove('pf-frame');
   }
 }
 

@@ -26,6 +26,7 @@ export default async function (ctx) {
   const syncMute = () => {
     bgm.muted = isMuted();
   };
+  try {
   window.addEventListener('storage', syncMute);
   playBgm();
   const playSfx = (name, vol = 0.55) => {
@@ -255,8 +256,7 @@ export default async function (ctx) {
   playSfx('sfx_ship_bell', 0.75);
   const w = game.p.get(game.winner);
   ctx.show('all', { title: `${w.name} wins!`, text: `with ${game.points(w.id)} points. Look at the TV for the final scores.`, color: w.color });
-  try {
-    await ctx.sleep(20000);
+  await ctx.sleep(20000);
   } finally {
     bgm.pause();
     bgm.src = '';

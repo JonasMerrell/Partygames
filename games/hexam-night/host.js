@@ -24,23 +24,35 @@ export default async function (ctx) {
   frame.prepend(backdrop());
 
   // ---- Custom Audio Lifecycle & Bespoke SFX ----
-  ctx.music(null);
-  ctx.music = () => {}; // Supersede built-in platform synth
+  const origMusic = typeof ctx.music === 'function' ? ctx.music.bind(ctx) : null;
+  let bgm = null;
+  let bgmPlaying = false;
+  let lastMusic = null;
+  ctx.music?.(null);
+  ctx.music = (track) => {
+    lastMusic = track;
+    if (!bgmPlaying) origMusic?.(track);
+  };
   const isMuted = () => {
     try { return localStorage.getItem('partyhall.muted') === '1'; } catch { return false; }
   };
-  let bgm = null;
   const startBgm = () => {
     if (bgm) return;
     try {
       bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
       bgm.loop = true;
       bgm.volume = isMuted() ? 0 : 0.35;
-      bgm.play().catch(() => {});
+      bgmPlaying = true;
+      bgm.play().catch(() => {
+        bgmPlaying = false;
+        if (lastMusic != null) origMusic?.(lastMusic);
+      });
       ctx.setInterval(() => {
         if (bgm) bgm.muted = isMuted();
       }, 250);
-    } catch {}
+    } catch {
+      bgmPlaying = false;
+    }
   };
   const playClip = (name, vol = 0.7) => {
     if (isMuted()) return;
@@ -50,6 +62,7 @@ export default async function (ctx) {
   };
   startBgm();
 
+  try {
   const state = new Map();
   const st = (p) => {
     const id = typeof p === 'object' ? p.id : p;
@@ -505,6 +518,12 @@ export default async function (ctx) {
       h('div.hx-row' + (isGhost(p) ? '.ghost' : ''), { style: { animationDelay: `${i * 90}ms` } },
         h('span', i === 0 ? '🏆' : `#${i + 1}`), h('span.n', (isGhost(p) ? '👻 ' : '') + p.name), h('span.s', `${s} pts`)))));
     await ctx.sleep(8000);
+  }
+  } finally {
+    bgm?.pause();
+    bgm = null;
+    bgmPlaying = false;
+    if (origMusic) ctx.music = origMusic;
   }
 }
 

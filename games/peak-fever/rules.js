@@ -93,7 +93,7 @@ export function bank(s, pid) {
     if (step >= HEIGHT[peak]) {
       s.flags[peak] = pid;
       planted.push(peak);
-      for (const other of Object.keys(s.camps[peak])) if (Number(other) !== pid) delete s.camps[peak][other];
+      for (const other of Object.keys(s.camps[peak])) if (String(other) !== String(pid)) delete s.camps[peak][other];
     }
   }
   s.temp = {};

@@ -46,6 +46,7 @@ export default async function (ctx) {
   };
   startBgm();
 
+  try {
   const players = ctx.shuffle(ctx.connected).slice(0, 6);
   const n = players.length;
   if (n < 2) return ctx.say('Not enough players', 'Hollowmere needs 2 to 6 people.', 5000);
@@ -124,6 +125,7 @@ export default async function (ctx) {
   }
   const boom = h('div.hm-boom');
   const bloom = h('div.hm-bloom');
+  const side = h('div.hm-side');
   ctx.el.replaceChildren(h('div.hm', h('div.hm-boardwrap', board, boom, bloom), side));
 
   const triggerBloom = (color = 'rgba(212, 172, 13, 0.85)') => {
@@ -344,6 +346,10 @@ export default async function (ctx) {
       h('div', mine(p.id).map((x) => html(portrait(x, 54, !x.alive)))))))));
   boom.classList.add('on');
   await ctx.sleep(15000);
+  } finally {
+    bgm?.pause();
+    bgm = null;
+  }
 }
 
 // ---------- the mansion, drawn once ----------
