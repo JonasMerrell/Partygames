@@ -147,6 +147,7 @@ export default async function (ctx) {
     const cardsView = (reveal) => h('div.answers', order.map((e) => answerCard(ctx, e, reveal, colorOf, nameOf, mult)));
     let votes = new Map();
     if (order.length > 1) {
+      const voteTime = 20 + order.length * 3;
       ctx.el.replaceChildren(h('div.vote-head', h('div.opening', h('span', 'Now hiring'), h('b', job)), h('h2.q', question)),
         cardsView(false), h('p.sub', 'Vote for the candidate you would hire. Not yourself.'));
       // player.js greys out each voter's own answer using `authors`.
@@ -154,7 +155,7 @@ export default async function (ctx) {
         title: 'Who gets the job?', text: question, color: '#ffb84d',
         choices: order.map((e) => ({ label: `${e.letter}. ${e.text}`, value: e.letter })),
         authors: Object.fromEntries(order.map((e) => [e.letter, e.author])),
-      }, { timeout: VOTE_TIME, after: { wait: 'Vote counted. Ledger is reviewing.' } });
+      }, { timeout: voteTime, after: { wait: 'Vote counted. Ledger is reviewing.' } });
     }
 
     // ---------- tally ----------

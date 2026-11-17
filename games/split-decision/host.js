@@ -16,7 +16,8 @@ export default async function (ctx) {
 
   await ctx.say('Split Decision', 'Write a catch so the room can\'t agree.', 4000);
 
-  for (let round = 1; round <= ROUNDS; round++) {
+  const rounds = ctx.connected.length >= 7 ? 1 : ROUNDS;
+  for (let round = 1; round <= rounds; round++) {
     const players = ctx.connected;
     if (players.length < 3) return ctx.say('Not enough players', 'Split Decision needs at least 3 people.', 5000);
     if (deck.length < players.length) deck = ctx.shuffle(OFFERS);
@@ -69,7 +70,7 @@ export default async function (ctx) {
         minority && h('p.sd-sub', `Brave minority (+${100 * round}): ${[...votes].filter(([, v]) => v === minority).map(([id]) => ctx.player(id)?.name).join(', ')}`));
       await ctx.sleep(6000);
     }
-    await scoreboard(ctx, score, round === ROUNDS ? 'Final scores' : `Scores after round ${round}`, 7000);
+    await scoreboard(ctx, score, round === rounds ? 'Final scores' : `Scores after round ${round}`, 7000);
   }
 
   const best = Math.max(...score.values());
@@ -100,7 +101,7 @@ document.head.append(Object.assign(document.createElement('style'), { id: 'split
   .sd-catch { font-size: 1.8em; font-weight: 800; overflow-wrap: anywhere; }
   .sd-by { font-size: 1em; font-weight: 800; }
   .sd-bar { display: flex; width: min(1100px, 90vw); height: 2.6em; border-radius: 99px; overflow: hidden; font-weight: 900; }
-  .sd-bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; transition: width .8s; }
+  .sd-bar div { display: flex; align-items: center; justify-content: center; white-space: nowrap; min-width: 6.5em; padding: 0 .8em; transition: width .8s; }
   .sd-yes { background: #5df08a; color: #10301a; }
   .sd-no { background: #ff5d73; color: #3a0d15; }
   .sd-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }

@@ -42,7 +42,7 @@ export default async function (ctx) {
   const start = ctx.connected;
   if (start.length < 3) return ctx.say('Not enough players', 'Hard Sell needs at least 3 people.', 5000);
   const order = ctx.shuffle(start);
-  const rounds = order.length <= 4 ? order.length * 2 : order.length;
+  const rounds = order.length <= 4 ? order.length * 2 : Math.min(order.length, 6);
   const pitchTime = order.length > 6 ? 30 : 45;
 
   ctx.show('all', { title: 'Hard Sell', wait: 'Look at the TV!' });
@@ -58,7 +58,8 @@ export default async function (ctx) {
   for (let r = 0; r < rounds; r++) {
     let customer = order[r % order.length];
     if (!ctx.player(customer.id)?.connected) {
-      customer = ctx.connected.find((p) => !order.slice(0, r).includes(p)) || ctx.pick(ctx.connected);
+      const passUsed = order.slice(0, r % order.length);
+      customer = ctx.connected.find((p) => !passUsed.includes(p)) || ctx.pick(ctx.connected);
     }
     if (!customer) break;
     const sellers = ctx.connected.filter((p) => p.id !== customer.id);
@@ -168,19 +169,22 @@ export default async function (ctx) {
         h('h1', `${customer.name}, what are you buying?`)),
       h('div.hs-grid', live.map((p) => productCard(h, products.get(p.id), p)))));
     const crowdVoters = live.length >= 3 ? live : [];
-    const [buy, crowd] = await Promise.all([
-      ctx.ask(customer, {
-        title: 'Which one are you buying?', color: '#ffb23e', buzz: true,
-        choices: live.map((p) => ({ label: label(p), value: p.id })),
-      }, { timeout: CHOOSE_TIME, after: { wait: 'Sold! Look at the TV.' } }),
-      Promise.all(crowdVoters.map((p) => ctx.ask(p, {
-        title: 'Crowd favourite', text: 'Which other pitch did you love most?',
-        choices: live.filter((q) => q.id !== p.id).map((q) => ({ label: label(q), value: q.id })),
-      }, { timeout: CHOOSE_TIME, clock: false, after: { wait: 'Vote in. Waiting for the customer…' } }))),
-    ]);
+    const crowdVotes = new Map();
+    const crowdPromise = Promise.all(crowdVoters.map((p) => ctx.ask(p, {
+      title: 'Crowd favourite', text: 'Which other pitch did you love most?',
+      choices: live.filter((q) => q.id !== p.id).map((q) => ({ label: label(q), value: q.id })),
+    }, {
+      timeout: CHOOSE_TIME, clock: false, after: { wait: 'Vote in. Waiting for the customer…' },
+      onAnswer: (pl, val) => crowdVotes.set(pl.id, val),
+    })));
+    const buy = await ctx.ask(customer, {
+      title: 'Which one are you buying?', color: '#ffb23e', buzz: true,
+      choices: live.map((p) => ({ label: label(p), value: p.id })),
+    }, { timeout: CHOOSE_TIME, after: { wait: 'Sold! Look at the TV.' } });
+    if (crowdVoters.length) await Promise.race([crowdPromise, ctx.sleep(5000)]);
     const winnerId = buy.get(customer.id) ?? ctx.pick(live)?.id;
     const tally = new Map();
-    for (const m of crowd) for (const v of m.values()) tally.set(v, (tally.get(v) || 0) + 1);
+    for (const v of crowdVotes.values()) tally.set(v, (tally.get(v) || 0) + 1);
     const top = Math.max(0, ...tally.values());
     const favs = top ? [...tally].filter(([, n]) => n === top).map(([id]) => id) : [];
 
