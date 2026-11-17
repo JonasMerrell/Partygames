@@ -12,7 +12,7 @@ export function fill(h, prompt, answer) {
   if (a != null) {
     a = a.trim();
     if (/^[.!?,;:]/.test(after)) a = a.replace(/[.!?,;:]+$/, '');
-    if (!before.trim() || /[.!?]\s*$/.test(before)) a = a[0].toUpperCase() + a.slice(1);
+    if (a.length > 0 && (!before.trim() || /[.!?]\s*$/.test(before))) a = a[0].toUpperCase() + a.slice(1);
   }
   return h('span.bt-text', before,
     a == null ? h('span.bt-blank', ' ') : h('span.bt-fill', a), after);

@@ -16,6 +16,7 @@ export default async function (ctx) {
   const { h } = ctx;
   installCss();
   ctx.el.parentElement.classList.add('bt-look');
+  try {
 
   const hands = new Map();       // playerId -> [answer]
   const blanks = new Map();      // playerId -> write-your-own cards left
@@ -107,7 +108,7 @@ export default async function (ctx) {
         title: 'Pick a card', text: prompt.replace('___', '_____'), choices,
       }, { timeout: left(), clock: false, after });
       let pick = got.get(p.id);
-      if (pick === WRITE && left() > 1) {
+      if (pick === WRITE && left() > 5) {
         const wrote = await ctx.ask(p, {
           title: 'Write your own card', text: prompt.replace('___', '_____'),
           input: { placeholder: 'Something funny (and kind!)', max: 60, submit: 'Play it' },
@@ -116,8 +117,21 @@ export default async function (ctx) {
         if (text) {
           blanks.set(p.id, spare - 1);
           played.set(p.id, { text, custom: true });
+        } else if (left() > 1) {
+          const fallback = await ctx.ask(p, {
+            title: 'Pick a card', text: prompt.replace('___', '_____'),
+            choices: hand.map((c) => ({ label: c, value: c })),
+          }, { timeout: left(), clock: false, after });
+          pick = fallback.get(p.id);
         }
-      } else if (pick && pick !== WRITE && hand.includes(pick)) {
+      } else if (pick === WRITE && left() > 1) {
+        const fallback = await ctx.ask(p, {
+          title: 'Pick a card', text: prompt.replace('___', '_____'),
+          choices: hand.map((c) => ({ label: c, value: c })),
+        }, { timeout: left(), clock: false, after });
+        pick = fallback.get(p.id);
+      }
+      if (!played.has(p.id) && pick && pick !== WRITE && hand.includes(pick)) {
         hand.splice(hand.indexOf(pick), 1);
         played.set(p.id, { text: pick, custom: false });
       }
@@ -188,6 +202,10 @@ export default async function (ctx) {
   ctx.el.replaceChildren(h('div.bt-intro', logo(h),
     h('div.bt-winner', h('span', 'The most Blanktastic player is…'), h('strong', `🏆 ${names} 🏆`))));
   await ctx.sleep(8000);
+  } finally {
+    ctx.el.parentElement.classList.remove('bt-look');
+    document.getElementById('blanktastic-css')?.remove();
+  }
 }
 
 function logo(h) {

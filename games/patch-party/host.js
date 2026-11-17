@@ -28,6 +28,8 @@ class PatchAudio {
   constructor(ctx) {
     this.ctx = ctx;
     this.bgm = null;
+    this._onStorage = () => this.syncMute();
+    window.addEventListener('storage', this._onStorage);
   }
   isMuted() {
     try {
@@ -36,15 +38,24 @@ class PatchAudio {
       return false;
     }
   }
+  syncMute() {
+    if (!this.bgm) return;
+    const muted = this.isMuted();
+    this.bgm.muted = muted;
+    if (!muted && this.bgm.paused) {
+      this.bgm.play().catch(() => {});
+    }
+  }
   startBgm() {
     try {
       this.ctx.music(null);
       if (!this.bgm) {
         this.bgm = new Audio(this.ctx.asset('audio/bg_main.ogg'));
         this.bgm.loop = true;
-        this.bgm.volume = this.isMuted() ? 0 : 0.35;
+        this.bgm.volume = 0.35;
       }
-      if (!this.isMuted()) {
+      this.bgm.muted = this.isMuted();
+      if (!this.bgm.muted) {
         this.bgm.play().catch(() => {});
       }
     } catch (e) {
@@ -52,6 +63,7 @@ class PatchAudio {
     }
   }
   stopBgm() {
+    window.removeEventListener('storage', this._onStorage);
     if (this.bgm) {
       try {
         this.bgm.pause();
@@ -141,9 +153,9 @@ export default async function (ctx) {
           title: `Motto ${k + 1} of 3`, text: `Idea: ${prompts[k]}`,
           input: { placeholder: 'A short motto', max: 32, submit: 'Stitch it' },
         }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: 'Nice. Waiting for the others…' } });
-        const v = got.get(p.id);
+        const v = String(got.get(p.id) || '').trim();
         if (v) {
-          mottos.push({ by: p, text: v.trim() });
+          mottos.push({ by: p, text: v });
           snd.sfx('sewing_buzz.wav', 0.5);
         }
       }

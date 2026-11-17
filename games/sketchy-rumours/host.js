@@ -25,6 +25,7 @@ export default async function (ctx) {
   const { h } = ctx;
   const sfx = (n) => { try { ctx.sfx?.(n); } catch {} };
   addStyles(ctx);
+  try {
   const root = h('div.sr');
   const paint = (...kids) => { root.replaceChildren(...kids); if (!root.isConnected) ctx.el.replaceChildren(root); };
 
@@ -101,7 +102,8 @@ export default async function (ctx) {
   const order = ctx.shuffle(ctx.connected);
   const n = order.length;
   if (n < 3) return ctx.say('Not enough players', 'Sketchy Rumours needs at least 3 people.', 5000);
-  const steps = Math.min(n, MAX_STEPS);
+  const rawSteps = Math.min(n, MAX_STEPS);
+  const steps = rawSteps % 2 === 0 ? rawSteps - 1 : rawSteps;
   const books = order.map((owner) => ({ owner, pages: [] }));
   let deck = ctx.shuffle(PROMPTS);
   const randomPrompt = () => { if (!deck.length) deck = ctx.shuffle(PROMPTS); return deck.pop(); };
@@ -259,6 +261,9 @@ export default async function (ctx) {
     }
     return h('div.sr-card.sr-sticky' + (i === 0 ? '.first' : ''),
       h('div.sr-words', pg.value), pg.auto ? h('div.sr-auto', '(picked by the notebook)') : null, by);
+  }
+  } finally {
+    document.getElementById('sr-css')?.remove();
   }
 }
 

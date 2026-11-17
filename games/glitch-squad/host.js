@@ -23,16 +23,24 @@ export default async function (ctx) {
 
   // --- Audio Engine ---
   let bgm = null;
+  const isMuted = () => {
+    try { return localStorage.getItem('partyhall.muted') === '1'; } catch { return false; }
+  };
+  const syncMute = () => {
+    if (!bgm) return;
+    bgm.muted = isMuted();
+    if (!bgm.muted && bgm.paused) bgm.play().catch(() => {});
+  };
+  window.addEventListener('storage', syncMute);
+
   function startBgm() {
     if (bgm) return;
     try {
       ctx.music(null); // Mute generic platform synthesizer
       bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
       bgm.loop = true;
-      const isMuted = () => {
-        try { return localStorage.getItem('partyhall.muted') === '1'; } catch { return false; }
-      };
-      bgm.volume = isMuted() ? 0 : 0.35;
+      bgm.volume = 0.35;
+      bgm.muted = isMuted();
       bgm.play().catch(() => {});
     } catch (e) {
       console.warn('BGM load error:', e);
@@ -76,7 +84,12 @@ export default async function (ctx) {
 
     for (let round = 1; round <= rounds; round++) {
       const players = ctx.connected;
-      if (players.length < 3) return ctx.say('Not enough players', 'Glitch Squad needs at least 3 people.', 5000);
+      if (players.length < 3) {
+        await ctx.say('Not enough players', 'Glitch Squad needs at least 3 people.', 5000);
+        if (round === 1) return;
+        await scoreboard(ctx, score, 'Final scores');
+        break;
+      }
       if (!glitchPool.length) glitchPool = ctx.shuffle(players.map((p) => p.id));
       let glitchId = glitchPool.pop();
       if (!players.some((p) => p.id === glitchId)) glitchId = ctx.pick(players).id;
@@ -113,22 +126,43 @@ export default async function (ctx) {
 
       const after = { title: 'Clue locked in', wait: 'Look at the big screen!' };
       const clueInput = { placeholder: 'One word', max: 24, submit: 'Lock it in' };
+      const deadline = Date.now() + CLUE_TIME * 1000;
+      const clues = new Map();
       const stop = ctx.clock(CLUE_TIME);
-      const [sq, gl] = await Promise.all([
-        ctx.ask(squad, {
-          title: `Secret word: ${word}`,
-          text: `Category: ${category}\nGive a clue that proves you know it, but don't make it easy for the Glitch.`,
-          input: clueInput,
-        }, { timeout: CLUE_TIME, clock: false, after, onAnswer }),
-        ctx.ask(glitch, {
+      const askSquadPlayer = async (p) => {
+        let note = '';
+        while (Date.now() < deadline) {
+          const left = Math.max(0.5, (deadline - Date.now()) / 1000);
+          const got = await ctx.ask(p, {
+            title: `Secret word: ${word}`,
+            text: `Category: ${category}\n${note || "Give a clue that proves you know it, but don't make it easy for the Glitch."}`,
+            input: clueInput,
+          }, { timeout: left, clock: false, after });
+          const raw = got.get(p.id);
+          if (raw === undefined) break;
+          const clue = oneWord(raw);
+          if (!clue || norm(clue) === norm(word) || norm(raw) === norm(word)) {
+            note = clue ? `You can't use “${word}” as your clue! Try another word.` : 'Please enter a clue word.';
+            continue;
+          }
+          clues.set(p.id, clue);
+          onAnswer(p);
+          break;
+        }
+      };
+      const askGlitch = async () => {
+        const left = Math.max(0.5, (deadline - Date.now()) / 1000);
+        const got = await ctx.ask(glitch, {
           title: '⚡ You are the GLITCH ⚡',
           text: `Category: ${category}\nYou don't know the secret word. Write a clue that blends in!`,
           color: '#7b3fe4', buzz: true,
           input: clueInput,
-        }, { timeout: CLUE_TIME, clock: false, after, onAnswer }),
-      ]);
+        }, { timeout: left, clock: false, after, onAnswer });
+        const raw = got.get(glitch.id);
+        if (raw !== undefined) clues.set(glitch.id, oneWord(raw));
+      };
+      await Promise.all([...squad.map(askSquadPlayer), askGlitch()]);
       stop();
-      const clues = new Map([...sq, ...gl].map(([id, c]) => [id, oneWord(c)]));
 
       // --- reveal clues and talk ---
       ctx.show('all', { title: 'Who is the Glitch?', wait: 'Read the clues and argue it out!' });
@@ -241,9 +275,15 @@ export default async function (ctx) {
     ctx.sfx('win');
     await title(ctx, `${winners.join(' & ')} wins!`, 'Thanks for playing Glitch Squad', 8000);
   } finally {
+    window.removeEventListener('storage', syncMute);
     stopBgm();
+    frame.classList.remove('gs-crt', 'gs-paper');
+    frame.querySelectorAll('.gs-crt-overlay').forEach((el) => el.remove());
+    document.getElementById('glitch-squad-css')?.remove();
   }
 }
+
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 function oneWord(s) {
   const w = String(s || '').trim().split(/\s+/)[0] || '';
