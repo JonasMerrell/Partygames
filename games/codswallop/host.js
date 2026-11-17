@@ -2,7 +2,7 @@
 // strange fact. Everyone writes a convincing fake answer, the real one is
 // shuffled in with the fakes, and everybody votes for the one they think is
 // true. Find the truth for points; fool other people for more.
-import { PROMPTS, CATEGORIES } from './prompts.js';
+import { PROMPTS, CATEGORIES, DECOYS } from './prompts.js';
 
 const WRITE_TIME = 60;   // seconds to write a lie
 const VOTE_TIME = 30;
@@ -116,6 +116,20 @@ export default async function (ctx) {
     }
     const real = { text: truth, authors: [], votes: [], real: true };
     options.push(real);
+
+    if (options.length >= 2 && options.length < 3) {
+      const pool = ctx.shuffle([
+        ...(DECOYS[catId] || []),
+        ...PROMPTS.filter((p) => p.cat === catId && p !== prompt).map((p) => p.a),
+      ]);
+      for (const raw of pool) {
+        if (options.length >= 4) break;
+        const text = tidy(raw);
+        if (tooClose(text, prompt, truth)) continue;
+        if (options.some((o) => norm(o.text) === norm(text))) continue;
+        options.push({ text, authors: [], votes: [], house: true });
+      }
+    }
     const shown = ctx.shuffle(options);
 
     if (shown.length < 2) {
@@ -177,13 +191,17 @@ export default async function (ctx) {
       await ctx.sleep(1400);
       card.append(h('p.cw-dim', `Fooled ${o.votes.length}:`), chipsOf(o.votes));
       await ctx.sleep(1800);
-      const pts = Math.round((FOOL_PTS * mult * o.votes.length) / o.authors.length);
-      for (const a of o.authors) gain(a, pts);
       card.classList.add('lie');
       sfx('buzz');
-      card.append(h('div.cw-stamp', 'LIE'), h('div.cw-by', 'Written by ',
-        o.authors.map((a, n) => h('span', { style: { color: ctx.player(a)?.color } }, (n ? ' & ' : '') + (ctx.player(a)?.name || '?'))),
-        h('b', `  +${pts}`)));
+      if (o.authors.length) {
+        const pts = Math.round((FOOL_PTS * mult * o.votes.length) / o.authors.length);
+        for (const a of o.authors) gain(a, pts);
+        card.append(h('div.cw-stamp', 'LIE'), h('div.cw-by', 'Written by ',
+          o.authors.map((a, n) => h('span', { style: { color: ctx.player(a)?.color } }, (n ? ' & ' : '') + (ctx.player(a)?.name || '?'))),
+          h('b', `  +${pts}`)));
+      } else {
+        card.append(h('div.cw-stamp', 'LIE'), h('div.cw-by', 'House decoy'));
+      }
       await ctx.sleep(3200);
     }
     // The truth last.

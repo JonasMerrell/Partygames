@@ -113,7 +113,18 @@ export default async function (ctx) {
         const vb = votes.size - va;
         if (A.by) add(A.by.id, va * 100);
         if (B.by) add(B.by.id, vb * 100);
-        const win = va === vb ? (Math.random() < 0.5 ? A : B) : va > vb ? A : B;
+        A.votes = (A.votes || 0) + va;
+        B.votes = (B.votes || 0) + vb;
+        let win, tieNote = '';
+        if (va !== vb) {
+          win = va > vb ? A : B;
+        } else if (A.votes !== B.votes) {
+          win = A.votes > B.votes ? A : B;
+          tieNote = `A tie! ${win.text} advances with more tournament votes (${Math.max(A.votes, B.votes)} vs ${Math.min(A.votes, B.votes)}).`;
+        } else {
+          win = Math.random() < 0.5 ? A : B;
+          tieNote = 'A tie! The coin toss decides.';
+        }
         next.push(win);
         ctx.sfx?.('ding');
         ctx.el.replaceChildren(h('div.bb-num', label), h('h2.bb-topic', topic.q),
@@ -121,7 +132,7 @@ export default async function (ctx) {
             h('div.bb-fighter' + (win === A ? '.bb-win' : '.bb-lose'), A.text, h('small', `${va} vote${va === 1 ? '' : 's'}`)),
             h('span.bb-vsword', 'VS'),
             h('div.bb-fighter' + (win === B ? '.bb-win' : '.bb-lose'), B.text, h('small', `${vb} vote${vb === 1 ? '' : 's'}`))),
-          va === vb && h('p.bb-dim', 'A tie! The coin toss decides.'));
+          tieNote && h('p.bb-dim', tieNote));
         ctx.show('all', { wait: 'Next match coming up…' });
         await ctx.sleep(3500);
       }

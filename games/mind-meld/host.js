@@ -29,13 +29,14 @@ export default async function (ctx) {
   const { h } = ctx;
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
   const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
-  const deck = ctx.shuffle(CATEGORIES);
+  let deck = ctx.shuffle(CATEGORIES);
 
   await ctx.say('Mind Meld', 'Write what everyone else will write.', 3000);
 
   for (let round = 1; round <= ROUNDS; round++) {
     const players = ctx.connected;
-    if (players.length < 2) return ctx.say('Not enough players', 'Mind Meld needs at least 2 people.', 5000);
+    if (players.length < 3) return ctx.say('Not enough players', 'Mind Meld needs at least 3 people.', 5000);
+    if (!deck.length) deck = ctx.shuffle(CATEGORIES);
     const cat = deck.pop();
     const mult = round === ROUNDS ? 2 : 1;
     const done = new Set();
