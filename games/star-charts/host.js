@@ -180,6 +180,11 @@ export default async function (ctx) {
     await ctx.sleep(7000);
 
     while (S.phase !== 'over') {
+      if (members('sun').filter((p) => p.connected).length < 2 || members('moon').filter((p) => p.connected).length < 2) {
+        const low = members('sun').filter((p) => p.connected).length < 2 ? 'sun' : 'moon';
+        over(other(low), `${TEAMS[low].name} has fewer than 2 connected players.`);
+        break;
+      }
       await giveClue();
       if (S.phase === 'over') break;
       if (S.clue) await guess();
@@ -228,16 +233,25 @@ export default async function (ctx) {
     const t = S.turn;
     const entry = S.log[S.log.length - 1];
     while (true) {
+      if (ops(t).length === 0) {
+        await notice(`${TEAMS[t].name} has no guessers online`, 'The sky turns to the other team.');
+        return;
+      }
       S.votes.clear(); sync();
       const stop = ctx.clock(GUESS_TIME);
       const end = Date.now() + GUESS_TIME * 1000;
       let pick = null;
       try {
-        while (pick == null && Date.now() < end) {
+        while (pick == null && Date.now() < end && ops(t).length > 0) {
           await ctx.sleep(150);
           pick = tally(t);
         }
       } finally { stop(); }
+      if (ops(t).length === 0) {
+        S.votes.clear();
+        await notice(`${TEAMS[t].name} has no guessers online`, 'The sky turns to the other team.');
+        return;
+      }
       if (pick == null || pick === 'stop') {
         S.votes.clear();
         await notice(pick ? `${TEAMS[t].name} stops guessing` : `${TEAMS[t].name} ran out of time`, '');
@@ -293,7 +307,9 @@ export default async function (ctx) {
       choices: [{ label: '🔭 Rematch', value: 'again' }, { label: 'Back to the lobby', value: 'lobby' }],
     }, { timeout: 20, after: { wait: 'Vote counted!' } });
     const yes = [...ans.values()].filter((v) => v === 'again').length;
-    if (yes <= ans.size - yes || ctx.connected.length < 4) break;
+    if (yes <= ans.size - yes || ctx.connected.length < 4
+      || members('sun').filter((p) => p.connected).length < 2
+      || members('moon').filter((p) => p.connected).length < 2) break;
   }
   ctx.show('all', { wait: 'Back to the lobby…' });
 }

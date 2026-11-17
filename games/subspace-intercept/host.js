@@ -519,7 +519,7 @@ export default async function (ctx) {
     } catch {}
   }
 
-  const players = ctx.shuffle([...ctx.players]);
+  const players = ctx.shuffle([...ctx.connected]);
   const mid = Math.ceil(players.length / 2);
   const codes = ctx.shuffle([...OVERRIDE_CODES]);
   let codeIdx = 0;
@@ -710,31 +710,44 @@ export default async function (ctx) {
     const stopClueClock = ctx.clock(65);
     await new Promise((resolve) => {
       let done = false;
+      let unsub = null;
+      let unsubLeave = null;
       const finish = () => {
         if (done) return;
         done = true;
         clearTimeout(timer);
         stopClueClock?.();
+        unsub?.();
+        unsubLeave?.();
         resolve();
       };
+      const allReady = () => players.every((pl) => !pl.connected || cluesByPlayer.has(pl.id));
       const timer = ctx.setTimeout(finish, 65000);
-      const unsub = ctx.on('message', (p, data) => {
-        if (done || !data || !Array.isArray(data.clues)) return;
+      unsub = ctx.on('message', (p, data) => {
+        if (done || !p || !data || !Array.isArray(data.clues)) return;
+        const t = teams.find((tm) => tm.members.some((m) => m.id === p.id));
+        if (!t) return;
         const clean = data.clues.slice(0, 3).map((w) => String(w || '').trim().split(/\s+/)[0] || 'REDACTED');
         while (clean.length < 3) clean.push('REDACTED');
         cluesByPlayer.set(p.id, clean);
+        ctx.show(p, {
+          title: 'Transmitted',
+          text: 'Signal routed!',
+          wait: 'Waiting for other crew...',
+          color: t.color,
+        });
         renderClueProgress();
-        if (cluesByPlayer.size >= players.length) {
-          unsub?.();
-          finish();
-        }
+        if (allReady()) finish();
+      });
+      unsubLeave = ctx.on('leave', () => {
+        if (!done && allReady()) finish();
       });
       players.forEach((p) => {
         const target = nextWord();
         const reqLetter = REQ_LETTERS[Math.floor(Math.random() * REQ_LETTERS.length)];
         targetByPlayer.set(p.id, target);
         const t = teams.find((tm) => tm.members.some((m) => m.id === p.id));
-        ctx.send(p, { mode: 'threeClues', word: target.word, cat: target.cat, reqLetter, color: t.color });
+        ctx.show(p, { mode: 'threeClues', word: target.word, cat: target.cat, reqLetter, color: t.color });
       });
     });
     players.forEach((p) => {
@@ -863,14 +876,15 @@ export default async function (ctx) {
         text: `Waiting for ${guessers.map((g) => g.name).join(' & ')} to start their 30s decode…`,
         color: opp.color,
       });
-      if (guessers.length) {
-        await ctx.ask(guessers[0], {
+      const readyGuessers = guessers.filter((g) => g.connected);
+      if (readyGuessers.length) {
+        await ctx.ask(readyGuessers, {
           title: `Decode ${sender.name}'s Word (${target.cat})`,
           text: 'Tap Ready when you are looking at the screen to reveal the clues and start the 30s timer!',
           color: team.color,
           buzz: true,
           choices: [{ label: '▶ Ready to Decode (30s)', value: 'ready' }],
-        }, { timeout: 60, clock: false });
+        }, { timeout: 60, clock: false, after: { title: 'Ready!', wait: 'Waiting for teammates…', color: team.color } });
       }
 
       statusText = 'DECODE SIGNAL (30s)';

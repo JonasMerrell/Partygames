@@ -82,8 +82,8 @@ export default async function (ctx) {
       ctx.show(me, viewFor(me));
     }
   });
-  ctx.on('leave', () => { if (S.phase === 'round') drawRound(); });
-  ctx.on('join', () => { if (S.phase === 'round') drawRound(); });
+  ctx.on('leave', () => { if (S.phase === 'round') { pushAll(); drawRound(); } });
+  ctx.on('join', () => { if (S.phase === 'round') { pushAll(); drawRound(); } });
 
   // ---------- intro + length ----------
   const length = await intro();
@@ -131,6 +131,7 @@ export default async function (ctx) {
 
   // ---------- election ----------
   S.phase = 'elect';
+  S.endsAt = Date.now() + ELECT_TIME * 1000;
   drawModules('Elect your chiefs', 'Vote on your phone. Chiefs decide who goes through the airlock.');
   await Promise.all(['A', 'B'].map(async (r) => {
     const mem = members(r);
@@ -138,7 +139,8 @@ export default async function (ctx) {
       title: 'Elect your chief',
       text: `Who leads ${MODULES[r]}? The chief picks who gets sent through the airlock. You can switch your vote later.`,
       choices: mem.map((id) => ({ label: name(id), value: id })),
-    }, { timeout: ELECT_TIME, after: { wait: 'Vote in. Waiting for the others…' } });
+      endsAt: S.endsAt,
+    }, { timeout: ELECT_TIME, after: { wait: 'Vote in. Waiting for the others…', endsAt: S.endsAt } });
     for (const [voter, cand] of got) if (mem.includes(cand)) S.votes.set(voter, cand);
     S.chief[r] = plurality(r) ?? ctx.pick(mem.filter(online).length ? mem.filter(online) : mem);
   }));
@@ -160,10 +162,17 @@ export default async function (ctx) {
 
     // chiefs pick who goes
     S.phase = 'pick';
+    S.endsAt = Date.now() + PICK_TIME * 1000;
+    for (const r of ['A', 'B']) {
+      if (!online(S.chief[r])) {
+        const up = members(r).filter(online);
+        if (up.length) S.chief[r] = ctx.pick(up);
+      }
+    }
     const k = Math.min(hostages[round - 1], members('A').length - 1, members('B').length - 1);
     for (const id of ids) {
       if (id !== S.chief.A && id !== S.chief.B) ctx.show(id, {
-        title: 'Airlock cycling', wait: `Your chief, ${name(S.chief[S.room.get(id)])}, is choosing who goes…`, me: meOf(id),
+        title: 'Airlock cycling', wait: `Your chief, ${name(S.chief[S.room.get(id)])}, is choosing who goes…`, me: meOf(id), endsAt: S.endsAt,
       });
     }
     drawModules('Airlock cycling', `Chiefs: pick ${k} ${k === 1 ? 'person' : 'people'} to send to the other module.`);
@@ -176,8 +185,8 @@ export default async function (ctx) {
         text: `They move to ${MODULES[other(r)]}. You stay.`,
         choices: opts.map((id) => ({ label: name(id), value: id })),
         ...(k > 1 ? { multi: { min: k, max: k, submit: 'Send them' } } : {}),
-        buzz: true, me: meOf(chief),
-      }, { timeout: PICK_TIME, after: { wait: 'Sealing the airlock…', me: meOf(chief) } });
+        buzz: true, me: meOf(chief), endsAt: S.endsAt,
+      }, { timeout: PICK_TIME, after: { wait: 'Sealing the airlock…', me: meOf(chief), endsAt: S.endsAt } });
       let picks = got.get(chief);
       picks = (Array.isArray(picks) ? picks : picks != null ? [picks] : []).filter((id) => opts.includes(id));
       picks = [...new Set(picks)];
@@ -326,7 +335,7 @@ export default async function (ctx) {
   function flash(msg) {
     S.flash = msg;
     clearTimeout(S.flashT);
-    S.flashT = ctx.setTimeout(() => { S.flash = null; if (S.phase === 'round') drawRound(); }, 5000);
+    S.flashT = ctx.setTimeout(() => { S.flash = null; if (S.phase === 'round') { pushAll(); drawRound(); } }, 5000);
   }
 
   function viewFor(id) {

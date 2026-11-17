@@ -254,6 +254,7 @@ export default async function (ctx) {
       refresh();
       let lastS = TURN_TIME + 1;
       while (Date.now() < endAt) {
+        if (!ctx.player(giver.id)?.connected) break;
         const s = Math.ceil((endAt - Date.now()) / 1000);
         if (s !== lastS && s <= 10) ctx.sfx?.(s % 2 ? 'tick' : 'tock');
         lastS = s;

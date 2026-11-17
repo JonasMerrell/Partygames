@@ -48,8 +48,8 @@ export default function (ctx) {
     document.head.appendChild(style);
   }
 
-  ctx.on('message', (m) => {
-    if (!m || m.mode !== 'threeClues') return;
+  ctx.on('view', (m) => {
+    if (!m || m.mode !== 'threeClues') return ctx.renderView(m);
     if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
     const h = ctx.h;
     const reqLetter = (m.reqLetter || '').toUpperCase();
@@ -67,16 +67,25 @@ export default function (ctx) {
     const btn = h('button', {
       style: `background:${m.color || '#ff9900'};color:#000;padding:12px 18px;border:0;font-size:1rem;cursor:pointer;`,
       onclick: () => {
-        const vals = inputs.map((el) => el.value.trim().split(/\s+/)[0] || '');
-        if (vals.some((v) => !v)) {
+        const raw = inputs.map((el) => el.value.trim());
+        if (raw.some((v) => !v)) {
           err.textContent = 'Enter all 3 one-word clues.';
           return;
         }
-        if (reqLetter && !vals[0].toUpperCase().startsWith(reqLetter)) {
+        if (raw.some((v) => /\s/.test(v))) {
+          err.textContent = 'Each clue must be a single word (no spaces).';
+          return;
+        }
+        const secret = (m.word || '').trim().toLowerCase();
+        if (secret && raw.some((v) => v.toLowerCase() === secret)) {
+          err.textContent = `Clues cannot match the secret word ("${m.word}").`;
+          return;
+        }
+        if (reqLetter && !raw[0].toUpperCase().startsWith(reqLetter)) {
           err.textContent = `Clue 1 must start with "${reqLetter}".`;
           return;
         }
-        ctx.send({ clues: vals });
+        ctx.send({ clues: raw });
         ctx.renderView({
           title: 'Transmitted',
           text: 'Signal routed!',
