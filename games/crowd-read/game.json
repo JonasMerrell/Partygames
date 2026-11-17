@@ -6,5 +6,6 @@
   "color": "#6ec8ff",
   "minPlayers": 2,
   "maxPlayers": 16,
+  "lateJoin": true,
   "music": "party"
 }

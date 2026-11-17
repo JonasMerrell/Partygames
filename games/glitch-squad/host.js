@@ -175,8 +175,18 @@ export default async function (ctx) {
         ctx.sfx('pop');
         await ctx.sleep(900);
       }
-      ctx.el.append(h('p.gs-note', '> ANALYZE ANOMALIES. WHOSE PACKET DOES NOT BELONG? ', h('span.gs-cursor')));
-      await ctx.countdown(TALK_TIME);
+      let skipTalk;
+      const talkSkipped = new Promise((r) => { skipTalk = r; });
+      const talkBar = h('div',
+        h('p.gs-note', '> ANALYZE ANOMALIES. WHOSE PACKET DOES NOT BELONG? ', h('span.gs-cursor')),
+        h('button.ghost.sm', { onclick: () => skipTalk() }, 'Ready to vote ▸'));
+      ctx.el.append(talkBar);
+      const stopTalk = ctx.clock(TALK_TIME);
+      try {
+        await Promise.race([ctx.sleep(TALK_TIME * 1000), talkSkipped]);
+      } finally {
+        stopTalk();
+      }
 
       // --- vote ---
       const votes = new Map();

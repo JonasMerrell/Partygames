@@ -102,19 +102,40 @@ export default async function (ctx) {
   const accent = (p) => (isGhost(p) ? GHOST : GOLD);
 
   // ---- intro ----
+  let introSkipped = false;
+  let resolveIntroSkip = null;
+  const skipIntroPromise = new Promise((r) => { resolveIntroSkip = r; });
+  const skipIntro = () => {
+    if (introSkipped) return;
+    introSkipped = true;
+    resolveIntroSkip?.();
+  };
+  const waitIntro = (ms) => (introSkipped ? Promise.resolve() : Promise.race([ctx.sleep(ms), skipIntroPromise]));
+  const skipBtn = () => h('button.ghost.sm', { onclick: skipIntro }, 'Skip intro ▸');
+
   ctx.music('think');
   ctx.show('all', { title: 'Hexam Night', text: 'Your exam is about to begin.', wait: 'Look at the big screen!', color: GOLD });
   ctx.el.replaceChildren(
     h('p.hx-kicker', 'Blackspire Academy presents'),
     h('h1.hx-title', 'Hexam Night'),
     h('p.hx-tag', 'A wizarding trivia exam. Not everyone graduates.'),
-    proc('smug'));
+    proc('smug'),
+    skipBtn());
   ctx.sfx('start');
   playClip('sfx_bell', 0.85);
-  await ctx.sleep(4500);
-  await talk('Good evening, students. I am <b>Proctor Hollowell</b>, and I have invigilated this exam for four hundred years. Mostly because I died during one.', 6500);
-  await talk('Answer on your phones. A right answer earns points, and quick answers earn more. <b>Get one wrong</b> and you go straight to detention.', 6500);
-  await talk('Detention here is… rather final. But do not fret: ghosts may keep answering. And at midnight, everyone races for the gate.', 6000, { mood: 'grim' });
+  await waitIntro(3000);
+  if (!introSkipped) {
+    await talk('Good evening, students. I am <b>Proctor Hollowell</b>, and I have invigilated this exam for four hundred years. Mostly because I died during one.', 0, { below: skipBtn() });
+    await waitIntro(4500);
+  }
+  if (!introSkipped) {
+    await talk('Answer on your phones. A right answer earns points, and quick answers earn more. <b>Get one wrong</b> and you go straight to detention.', 0, { below: skipBtn() });
+    await waitIntro(4500);
+  }
+  if (!introSkipped) {
+    await talk('Detention here is… rather final. But do not fret: ghosts may keep answering. And at midnight, everyone races for the gate.', 0, { mood: 'grim', below: skipBtn() });
+    await waitIntro(4000);
+  }
 
   // ---- the exam ----
   for (let round = 1; round <= ROUNDS; round++) {
