@@ -275,17 +275,17 @@ export default async function (ctx) {
       const hr = byId[pick];
       if (!hr) { die.used = true; render(); continue; }
       S.selected = hr.id;
-      for (let left = die.v; left > 0; left--) {
-        const dirs = legal(hr);
-        if (!dirs.length) break;
-        S.stepsLeft = left; render();
-        const mv = await ask(p, {
-          title: hr.name, text: `${left} step${left > 1 ? 's' : ''} left`, color: hr.color, dpad: hr.id,
-          choices: [...'ulrd'].map((d) => ({ value: d, label: ARROW[d], disabled: !dirs.includes(d) }))
-            .concat({ value: 'stop', label: '✋ Stop here' }),
-        }, { timeout: 25, clock: false });
-        if (!dirs.includes(mv)) break;
-        hr.x += DIRS[mv][0]; hr.y += DIRS[mv][1];
+      S.stepsLeft = die.v; render();
+      const occ = heirs.filter((o) => o.alive && o.id !== hr.id).map((o) => [o.x, o.y]);
+      const mv = await ask(p, {
+        title: hr.name, text: `Queue up to ${die.v} step${die.v > 1 ? 's' : ''}`, color: hr.color,
+        dpad: hr.id, steps: die.v, pos: [hr.x, hr.y], occupied: occ, canExit: hr.id === S.named,
+      }, { timeout: 35 });
+      const path = Array.isArray(mv) ? mv.slice(0, die.v) : (typeof mv === 'string' && DIRS[mv] ? [mv] : []);
+      for (const d of path) {
+        if (!legal(hr).includes(d)) break;
+        hr.x += DIRS[d][0]; hr.y += DIRS[d][1];
+        S.stepsLeft = Math.max(0, S.stepsLeft - 1);
         playClip('sfx_creaking_floor', 0.55);
         sfx('pop');
         render();
@@ -293,6 +293,7 @@ export default async function (ctx) {
           S.over = { winner: players.find((q) => q.id === hr.owner), why: `${hr.name} walked out the front door with the will!`, heir: hr };
           return;
         }
+        if (path.length > 1) await ctx.sleep(160);
       }
       die.used = true; S.selected = null; S.stepsLeft = 0; render();
     }

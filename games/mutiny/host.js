@@ -168,7 +168,20 @@ export default async function (ctx) {
         h('div.mt-trow', h('div.mt-tlabel.steady', 'Steady'), slots(STEADY_TO_WIN, S.steady, 'steady')),
         h('div.mt-trow', h('div.mt-tlabel.mutiny', 'Mutiny'), slots(MUTINY_TO_WIN, S.mutiny, 'mutiny', powers))),
       banner ? h('div.mt-phase', h('h1', banner)) : phaseEl,
-      h('div.mt-seats' + (n > 7 ? '.many' : ''), { style: { '--n': n } }, seats.map(chip))));
+      h('div.mt-seats' + (n > 7 ? '.many' : ''), { style: { '--n': n } }, seats.map(chip)),
+      S.log.length ? h('div.mt-log',
+        h('span.mt-log-k', 'History'),
+        S.log.slice(-6).map((e) => {
+          const cls = e.chaotic ? 'chaos' : !e.passed ? 'nay' : e.vetoed ? 'veto' : e.card === 'S' ? 'steady' : 'mutiny';
+          const txt = e.chaotic
+            ? `⚡ Chaos → ${e.card === 'S' ? 'Steady' : 'Mutiny'}`
+            : !e.passed
+              ? `${e.cap} + ${e.nom} (${e.ayes}-${e.nays}) ✕`
+              : e.vetoed
+                ? `${e.cap} + ${e.nom} (${e.ayes}-${e.nays}) ✋ Veto`
+                : `${e.cap} + ${e.nom} (${e.ayes}-${e.nays}) → ${e.card === 'S' ? 'Steady' : 'Mutiny'}`;
+          return h('span.mt-log-item.' + cls, txt);
+        })) : null));
   }
 
   // ---------- deck ----------
@@ -239,7 +252,7 @@ export default async function (ctx) {
     const pickId = await askOne(cap, {
       title: 'You are Captain', text: 'Choose your First Mate. The crew will vote on the pair.', buzz: true,
       choices: eligible.map((p) => ({ label: p.name, value: p.id })),
-    }, 300, () => ctx.pick(eligible).id);
+    }, 120, () => ctx.pick(eligible).id);
     const nom = seats.find((p) => p.id === pickId) || ctx.pick(eligible);
     S.nominee = nom;
 
@@ -249,7 +262,7 @@ export default async function (ctx) {
     const votes = await ctx.ask(living, {
       title: 'Vote', text: `Captain ${cap.name} with First Mate ${nom.name}`, buzz: true,
       choices: [{ label: '👍 Aye', value: true }, { label: '👎 Nay', value: false }],
-    }, { timeout: T(180), after: { wait: 'Vote in. Waiting for the rest…' },
+    }, { timeout: T(90), after: { wait: 'Vote in. Waiting for the rest…' },
       onAnswer: (p) => { S.answered.add(p.id); render(); } });
     for (const p of seats) if (S.dead.has(p.id)) ctx.show(p, idle(p));
     S.answered.clear();
@@ -264,6 +277,7 @@ export default async function (ctx) {
     S.votes = null;
 
     if (!passed) {
+      S.log.push({ cap: cap.name, nom: nom.name, ayes, nays, passed: false });
       S.nominee = null;
       S.unrest++;
       if (S.unrest >= 3) await chaos();
@@ -292,7 +306,7 @@ export default async function (ctx) {
     const scrapIdx = await askOne(cap, {
       title: 'Scrap one order', text: 'Tap the order to throw away. The other two go to your First Mate. Keep a straight face.', buzz: true,
       choices: hand.map((c, i) => ({ label: cardLabel(c), value: i })),
-    }, 180, () => Math.floor(Math.random() * 3));
+    }, 90, () => Math.floor(Math.random() * 3));
     const scrap = hand.splice(Number(scrapIdx) || 0, 1)[0];
     S.discard.push(scrap);
 
@@ -306,16 +320,17 @@ export default async function (ctx) {
         title: 'Enact one order', text: 'The other is scrapped.' + (canVeto ? ' You may also ask the Captain to scrap both.' : ''), buzz: true,
         choices: [...hand.map((c, i) => ({ label: cardLabel(c), value: i })),
           ...(canVeto ? [{ label: '✋ Ask to veto both', value: 'veto' }] : [])],
-      }, 180, () => Math.floor(Math.random() * 2));
+      }, 90, () => Math.floor(Math.random() * 2));
       if (pick === 'veto') {
         phase(`${nom.name} wants to veto`, `Will Captain ${cap.name} agree to scrap both orders?`);
         showIdle([cap.id]);
         const ok = await askOne(cap, {
           title: 'Veto?', text: `${nom.name} wants to scrap both orders.`, buzz: true,
           choices: [{ label: 'Agree: scrap both', value: true }, { label: 'Refuse', value: false }],
-        }, 120, () => false);
+        }, 90, () => false);
         if (ok) {
           S.discard.push(...hand);
+          S.log.push({ cap: cap.name, nom: nom.name, ayes, nays, passed: true, vetoed: true });
           showIdle();
           phase('Both orders scrapped', 'The veto stands, and unrest grows.');
           await say(4500);
@@ -332,7 +347,7 @@ export default async function (ctx) {
       }
     }
     showIdle();
-    await enact(enacted, false);
+    await enact(enacted, false, { cap: cap.name, nom: nom.name, ayes, nays });
     S.mate = null;
     if (enacted === 'M') await power(cap);
   }
@@ -341,10 +356,10 @@ export default async function (ctx) {
     return h('div.mt-backs', Array.from({ length: k }, (_, i) => h('div.mt-back', { style: { animationDelay: `${i * 0.12}s` } }, '★')));
   }
 
-  async function enact(c, chaotic) {
+  async function enact(c, chaotic, gov) {
     ctx.sfx(c === 'S' ? 'ding' : 'glitch');
     if (c === 'S') S.steady++; else S.mutiny++;
-    S.log.push(c);
+    S.log.push(chaotic ? { chaotic: true, card: c } : { ...gov, passed: true, card: c });
     reshuffleIfLow();
     phase(c === 'S' ? 'A Steady order is enacted' : 'A Mutiny order is enacted',
       chaotic ? 'Chaos on deck! The top order was carried out by force.' : null,
@@ -389,7 +404,7 @@ export default async function (ctx) {
       await askOne(cap, {
         title: '📡 Long-range scan', text: 'The next three orders, in order:\n\n' + top.map(cardLabel).join('\n') + '\n\nYou can tell the crew, or lie.',
         buzz: true, choices: ['Done'],
-      }, 120, () => 'Done');
+      }, 90, () => 'Done');
       phase(`${cap.name} has seen the next three orders`, 'Will they tell the truth?');
       await say(3000);
     } else if (pw === 'inspect') {
@@ -397,7 +412,7 @@ export default async function (ctx) {
       const id = await askOne(cap, {
         title: '🔍 Background check', text: 'Pick someone. You will secretly see whether they are loyal crew or with the mutiny.', buzz: true,
         choices: pool.map((p) => ({ label: p.name, value: p.id })),
-      }, 240, () => ctx.pick(pool).id);
+      }, 120, () => ctx.pick(pool).id);
       const t = seats.find((p) => p.id === id) || ctx.pick(pool);
       S.inspected.add(t.id);
       phase(`${cap.name} checks ${t.name}`, 'Only the Captain sees the result.');
@@ -412,7 +427,7 @@ export default async function (ctx) {
       const id = await askOne(cap, {
         title: '🎖️ Field promotion', text: 'Pick the next Captain. After them, the Captain’s seat carries on from you as usual.', buzz: true,
         choices: others.map((p) => ({ label: p.name, value: p.id })),
-      }, 240, () => ctx.pick(others).id);
+      }, 120, () => ctx.pick(others).id);
       const t = seats.find((p) => p.id === id) || ctx.pick(others);
       S.appointed = t;
       phase(`${t.name} will be the next Captain`, `Promoted by ${cap.name}.`);
@@ -421,7 +436,7 @@ export default async function (ctx) {
       const id = await askOne(cap, {
         title: '🚪 Airlock', text: 'Choose someone to throw out of the airlock. They are out of the game.', buzz: true,
         choices: others.map((p) => ({ label: p.name, value: p.id })),
-      }, 300, () => ctx.pick(others).id);
+      }, 120, () => ctx.pick(others).id);
       const t = seats.find((p) => p.id === id) || ctx.pick(others);
       S.dead.add(t.id);
       ctx.sfx('whoosh');
@@ -504,5 +519,13 @@ css.textContent = `
   .mt-vote.aye { background: #5df08a; color: #062010; }
   .mt-vote.nay { background: ${RED}; color: #22060c; }
   .mt-vote.in { background: var(--line); color: var(--fg); }
+  .mt-log { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; margin-top: .3em; padding: .45em .7em;
+    border-radius: 12px; background: color-mix(in srgb, var(--card) 70%, transparent); border: 1px solid var(--line); font-size: .78em; }
+  .mt-log-k { font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-right: .2em; }
+  .mt-log-item { padding: .15em .55em; border-radius: 99px; font-weight: 700; border: 1px solid var(--line); color: var(--fg); }
+  .mt-log-item.steady { border-color: ${CREW}; color: ${CREW}; }
+  .mt-log-item.mutiny { border-color: ${RED}; color: ${RED}; }
+  .mt-log-item.nay { opacity: .65; }
+  .mt-log-item.veto, .mt-log-item.chaos { border-color: ${GOLD}; color: ${GOLD}; }
 `;
 document.head.append(css);

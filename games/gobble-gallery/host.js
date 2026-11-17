@@ -134,7 +134,7 @@ export default async function (ctx) {
     }
     let longest = 0;
     for (const ph of phones.values()) {
-      const secs = seconds * ph.turns.length;
+      const secs = seconds + Math.max(0, ph.turns.length - 1) * Math.round(seconds * 0.65);
       longest = Math.max(longest, secs);
       ph.ends = now0 + secs * 1000;
       ph.secs = secs;

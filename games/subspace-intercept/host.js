@@ -599,10 +599,10 @@ export default async function (ctx) {
         ...teams.map((t, idx) =>
           h('div', { class: `team-panel ${t.id}${idx === activeTeamIdx ? ' active' : ''}` },
             h('div.team-meta', {},
-              h('div.team-name', { style: `color:${t.color}` }, `${t.name} (${t.codesCracked}/3)`),
+              h('div.team-name', { style: `color:${t.color}` }, `${t.name} (${t.codesCracked}/2)`),
               h('div.team-roster', {}, t.members.map((m) => m.name).join(' • ')),
               h('div.team-pips', {},
-                ...[0, 1, 2].map((p) => h('div', { class: `team-pip${p < t.codesCracked ? ' done' : ''}` }))
+                ...[0, 1].map((p) => h('div', { class: `team-pip${p < t.codesCracked ? ' done' : ''}` }))
               )
             ),
             h('div.cipher-row', {},
@@ -643,7 +643,7 @@ export default async function (ctx) {
   renderScreen([
     h('div.stage-kicker', {}, 'INCOMING STARFLEET BRIEFING'),
     h('div.stage-title', {}, 'SUBSPACE INTERCEPT'),
-    h('div.stage-sub', {}, 'Everyone writes 3 clues at once, everyone assimilates an enemy clue at once, then teams decode! Crack 3 five-letter override codes to win.'),
+    h('div.stage-sub', {}, 'Everyone writes 3 clues at once, everyone assimilates an enemy clue at once, then teams decode! Crack 2 five-letter override codes to win.'),
   ]);
   await ctx.sleep(4500);
 
@@ -652,7 +652,7 @@ export default async function (ctx) {
 
   async function handleCodeCracked(team, reason) {
     team.codesCracked += 1;
-    if (team.codesCracked >= 3) {
+    if (team.codesCracked >= 2) {
       winner = team;
       winReason = reason;
       return true;
@@ -662,9 +662,9 @@ export default async function (ctx) {
     team.revealed = [false, false, false, false, false];
     ctx.sfx('win');
     renderScreen([
-      h('div.stage-kicker', {}, `OVERRIDE CODE ${team.codesCracked} OF 3 CRACKED`),
+      h('div.stage-kicker', {}, `OVERRIDE CODE ${team.codesCracked} OF 2 CRACKED`),
       h('div.stage-title', { style: `color:${team.color}` }, `${team.name}: "${oldCode}" DECRYPTED!`),
-      h('div.stage-sub', {}, `Loading next 5-letter override cipher (${3 - team.codesCracked} remaining).`),
+      h('div.stage-sub', {}, `Loading next 5-letter override cipher (${2 - team.codesCracked} remaining).`),
     ]);
     await ctx.sleep(3200);
     return false;
@@ -957,7 +957,7 @@ export default async function (ctx) {
         ]);
 
         const choiceAns = await ctx.ask(sender, {
-          title: `Code ${team.codesCracked + 1}/3: ${formatCode(team)}`,
+          title: `Code ${team.codesCracked + 1}/2: ${formatCode(team)}`,
           text: 'Reveal 1 letter, or skip the letter to attempt the whole 5-letter override code?',
           color: team.color,
           choices: [
@@ -980,7 +980,7 @@ export default async function (ctx) {
           const attempt = (fullAns.get(sender.id) || '').trim().toUpperCase();
           if (attempt === team.code) {
             team.revealed = [true, true, true, true, true];
-            await handleCodeCracked(team, `${team.name} cracked all 3 override codes (finishing with "${team.code}")!`);
+            await handleCodeCracked(team, `${team.name} cracked all 2 override codes (finishing with "${team.code}")!`);
           } else {
             ctx.sfx('buzz');
             renderScreen([
@@ -994,10 +994,10 @@ export default async function (ctx) {
           revealNextLetter(team);
           ctx.sfx('pop');
           if (isCodeCracked(team)) {
-            await handleCodeCracked(team, `${team.name} decrypted all 3 override codes!`);
+            await handleCodeCracked(team, `${team.name} decrypted all 2 override codes!`);
           } else {
             renderScreen([
-              h('div.stage-kicker', {}, `CODE ${team.codesCracked + 1}/3 • FRAGMENT DECRYPTED`),
+              h('div.stage-kicker', {}, `CODE ${team.codesCracked + 1}/2 • FRAGMENT DECRYPTED`),
               h('div.stage-title', {}, `${team.name}: ${formatCode(team)}`),
               h('div.stage-sub', {}, 'Advancing Starfleet override sequence.'),
             ]);

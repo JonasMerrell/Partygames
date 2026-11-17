@@ -11,6 +11,10 @@ const LENGTHS = [
   { label: '⏱️ 90 minutes', value: 90 },
   { label: '♾️ No limit: play until one pilot is left', value: 0 },
 ];
+const TURN_TIMERS = [
+  { label: '⚡ 45s per turn (Brisk — great for 6–8 players)', value: 45 },
+  { label: '⏱️ 75s per turn (Standard)', value: 75 },
+];
 
 export default async function (ctx) {
   const { h } = ctx;
@@ -31,6 +35,14 @@ export default async function (ctx) {
     choices: LENGTHS,
   }, { timeout: 30 });
   const minutes = LENGTHS.some((l) => l.value === len.get(vip.id)) ? len.get(vip.id) : 60;
+  const turnAns = await ctx.ask(vip, {
+    title: 'Turn timer',
+    text: players.length >= 6 ? 'With 6+ pilots, 45s keeps turns moving.' : 'How long should each menu decision take?',
+    choices: TURN_TIMERS,
+  }, { timeout: 20 });
+  const turnTime = TURN_TIMERS.some((t) => t.value === turnAns.get(vip.id))
+    ? turnAns.get(vip.id)
+    : (players.length >= 6 ? 45 : 75);
 
   // ---------- state for the TV ----------
   const ui = { focus: null, status: '', overlay: null, rolling: false };
@@ -186,7 +198,7 @@ export default async function (ctx) {
 
   // ---------- play ----------
   ctx.music('lobby');
-  game = new Game(io, players, { limitMs: minutes * 60000 });
+  game = new Game(io, players, { limitMs: minutes * 60000, turnTime });
   idle(null);
   render();
   await ctx.sleep(500);
