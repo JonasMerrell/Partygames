@@ -91,6 +91,10 @@ export default async function (ctx) {
         }, { timeout: left, clock: false, after: { wait: 'Devious. Waiting for the others…' } });
         if (!got.has(p.id)) return;
         const lie = tidy(got.get(p.id));
+        if (!lie || !norm(lie)) {
+          note = 'Please write a real lie (not just punctuation or spaces).';
+          continue;
+        }
         if (tooClose(lie, prompt, truth)) {
           if (!knew.has(p.id)) { knew.add(p.id); add(p.id, KNOW_PTS * mult); }
           note = `You found the truth! +${KNOW_PTS * mult} points. Now write a lie instead.`;

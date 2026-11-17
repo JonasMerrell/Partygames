@@ -14,7 +14,10 @@ export default async function (ctx) {
     const mult = round;
     const players = ctx.shuffle(ctx.connected);
     const n = players.length;
-    if (n < 3) return ctx.say('Not enough players', 'Face-Off needs at least 3 people.', 5000);
+    if (n < 3) {
+      if (round === 1) return ctx.say('Not enough players', 'Face-Off needs at least 3 people.', 5000);
+      break;
+    }
     await ctx.say(`Round ${round}`, round === 1
       ? 'Answer the prompts on your phone. Funny beats correct.'
       : 'Double points this round!', 3500);
@@ -58,16 +61,17 @@ export default async function (ctx) {
     for (const m of ctx.shuffle(matchups)) {
       const A = m.answers[m.a.id] ?? '(no answer)';
       const B = m.answers[m.b.id] ?? '(no answer)';
+      if (A === '(no answer)' && B === '(no answer)') continue;
       const card = (txt, cls) => h('div.ans.' + cls, txt);
       ctx.el.replaceChildren(
         h('h2.prompt', m.prompt),
         h('div.vs', card(A, 'left'), h('span.vsword', 'VS'), card(B, 'right')));
+      ctx.show([m.a, m.b], { title: 'Your matchup!', wait: 'Sit tight while the room votes…' });
       const voters = ctx.connected.filter((p) => p.id !== m.a.id && p.id !== m.b.id);
       const votes = await ctx.ask(voters, {
         title: 'Which is better?', text: m.prompt,
         choices: [{ label: A, value: 'a' }, { label: B, value: 'b' }],
       }, { timeout: VOTE_TIME, after: { wait: 'Vote counted!' } });
-      // Authors see a waiting screen while others vote.
       const vA = [...votes.values()].filter((v) => v === 'a').length;
       const vB = [...votes.values()].filter((v) => v === 'b').length;
       const total = vA + vB || 1;

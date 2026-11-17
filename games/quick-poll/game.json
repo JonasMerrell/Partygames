@@ -5,5 +5,5 @@
   "color": "#5df08a",
   "minPlayers": 1,
   "maxPlayers": 16,
-  "lateJoin": true
+  "lateJoin": false
 }

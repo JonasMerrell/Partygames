@@ -14,7 +14,7 @@ export default async function (ctx) {
   });
 
   const counts = { Cats: 0, Dogs: 0 };
-  for (const a of answers.values()) counts[a]++;
+  for (const a of answers.values()) counts[a] = (counts[a] || 0) + 1;
   ctx.show('all', { wait: 'Look at the TV!' });
   await ctx.say(`Cats ${counts.Cats} · Dogs ${counts.Dogs}`, 'Thanks for voting', 5000);
 }

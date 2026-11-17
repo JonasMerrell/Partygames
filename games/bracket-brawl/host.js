@@ -39,12 +39,23 @@ export default async function (ctx) {
     const stop = ctx.clock(WRITE_TIME);
     await Promise.all(players.map(async (p) => {
       for (let k = 0; k < per && Date.now() < deadline; k++) {
-        const got = await ctx.ask(p, {
-          title: per > 1 ? `Entry ${k + 1} of ${per}` : 'Your entry', text: topic.q,
-          input: { placeholder: 'A contender', max: 40, submit: 'Enter the ring' },
-        }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: 'Entered! Waiting for the others…' } });
-        const v = got.get(p.id);
-        if (v && !entries.some((e) => e.text.toLowerCase() === v.trim().toLowerCase())) entries.push({ text: v.trim(), by: p });
+        let note = '';
+        while (Date.now() < deadline) {
+          const got = await ctx.ask(p, {
+            title: per > 1 ? `Entry ${k + 1} of ${per}` : 'Your entry',
+            text: topic.q + (note ? `\n\n${note}` : ''),
+            input: { placeholder: 'A contender', max: 40, submit: 'Enter the ring' },
+          }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: 'Entered! Waiting for the others…' } });
+          if (!got.has(p.id)) break;
+          const v = got.get(p.id).trim();
+          if (!v) { note = 'Please type an entry.'; continue; }
+          if (entries.some((e) => e.text.toLowerCase() === v.toLowerCase())) {
+            note = 'Someone already entered that! Try another.';
+            continue;
+          }
+          entries.push({ text: v, by: p });
+          break;
+        }
       }
       done.add(p.id); board();
     }));
@@ -91,6 +102,8 @@ export default async function (ctx) {
         ctx.el.replaceChildren(h('div.bb-num', label), h('h2.bb-topic', topic.q),
           h('div.bb-vs', h('div.bb-fighter', A.text), h('span.bb-vsword', 'VS'), h('div.bb-fighter', B.text)));
         ctx.sfx?.('start');
+        const authors = [A.by, B.by].filter(Boolean);
+        if (authors.length) ctx.show(authors, { title: label, wait: 'Your contender is in the ring! Sit tight while the room votes…' });
         const voters = ctx.connected.filter((p) => p.id !== A.by?.id && p.id !== B.by?.id);
         const votes = await ctx.ask(voters, {
           title: label, text: topic.q,

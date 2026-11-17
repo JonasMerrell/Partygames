@@ -49,7 +49,7 @@ export default async function (ctx) {
             input: { placeholder: 'A believable lie', max: 30, submit: 'Tell it' },
           }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: 'Very convincing. Waiting…' } });
           const v = got.get(p.id);
-          if (!v) break;
+          if (!v || !v.trim()) break;
           if (truths.includes(norm(v))) {
             if (!foundTruth) { foundTruth = true; add(p.id, 100 * mult); }
             note = `That's actually the truth! (+${100 * mult}) Now write a lie.`;

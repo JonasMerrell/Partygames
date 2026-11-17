@@ -52,11 +52,11 @@ export default async function (ctx) {
     // Group matching answers.
     const groups = [];
     for (const p of players) {
-      const raw = got.get(p.id);
+      const raw = got.get(p.id)?.trim();
       if (!raw) continue;
       const k = norm(raw);
       const g = groups.find((x) => close(x.key, k));
-      if (g) g.who.push(p); else groups.push({ key: k, label: raw.trim(), who: [p] });
+      if (g) g.who.push(p); else groups.push({ key: k, label: raw, who: [p] });
     }
     groups.sort((a, b) => b.who.length - a.who.length);
     for (const g of groups) for (const p of g.who) add(p.id, (g.who.length - 1) * 100 * mult);

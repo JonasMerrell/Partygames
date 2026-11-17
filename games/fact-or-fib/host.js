@@ -61,7 +61,7 @@ export default async function (ctx) {
 
   await scoreboard(ctx, score, 'Final scores', 6000);
   const best = Math.max(0, ...score.values());
-  const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
+  const winners = ctx.players.filter((p) => (score.get(p.id) || 0) === best).map((p) => p.name);
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'can tell a fact from a fib', 6000);
 }
