@@ -68,6 +68,27 @@ export default async function (ctx) {
         h('div.sd-bar', h('div.sd-yes', { style: { width: `${pct}%` } }, `${yes} deal`),
           h('div.sd-no', { style: { width: `${100 - pct}%` } }, `${no} no deal`)),
         minority && h('p.sd-sub', `Brave minority (+${100 * round}): ${[...votes].filter(([, v]) => v === minority).map(([id]) => ctx.player(id)?.name).join(', ')}`));
+      ctx.show(d.by, {
+        title: split === 1 && total > 1 ? 'Perfect split!' : 'Your catch!',
+        wait: `+${gain} pts (${yes} deal / ${no} no deal). Total: ${score.get(d.by.id)} pts`,
+        color: d.by.color,
+      });
+      for (const p of voters) {
+        const v = votes.get(p.id);
+        if (!v) {
+          ctx.show(p, { title: 'Time\'s up', wait: `You didn't vote in time (+0 pts). Total: ${score.get(p.id)} pts` });
+        } else if (minority && v === minority) {
+          ctx.show(p, {
+            title: `Brave minority! +${100 * round} pts`,
+            wait: `You sided with the minority (${v === 'yes' ? 'Deal' : 'No deal'}). Total: ${score.get(p.id)} pts`,
+            buzz: true,
+          });
+        } else if (!minority) {
+          ctx.show(p, { title: 'Even split!', wait: `50/50 tie — no minority bonus (+0 pts). Total: ${score.get(p.id)} pts` });
+        } else {
+          ctx.show(p, { title: 'With the crowd', wait: `You sided with the majority (+0 pts). Total: ${score.get(p.id)} pts` });
+        }
+      }
       await ctx.sleep(6000);
     }
     await scoreboard(ctx, score, round === rounds ? 'Final scores' : `Scores after round ${round}`, 7000);

@@ -1,4 +1,4 @@
-// Two Faces phone screen: your two masks (tap to peek) and gold sit above the
+// Two Faces phone screen: your two cards (tap to peek) and coins sit above the
 // standard view, which carries the move, challenge and block buttons.
 import { ROLES } from './roles.js';
 
@@ -12,13 +12,13 @@ export default function (ctx) {
     const card = (m) => {
       const show = m.open || peek;
       return h('div.tfp-card' + (m.open ? '.lost' : ''),
-        h('img', { src: ctx.asset(`${show ? m.role : 'back'}.svg`), alt: show ? ROLES[m.role].name : 'Hidden mask' }),
-        m.open && h('span.tfp-lost', 'DROPPED'));
+        h('img', { src: ctx.asset(`${show ? m.role : 'back'}.svg`), alt: show ? ROLES[m.role].name : 'Hidden card' }),
+        m.open && h('span.tfp-lost', 'LOST'));
     };
     panel.replaceChildren(...[
       h('div.tfp-cards', { onclick: togglePeek }, hand.masks.map(card)),
       h('div.tfp-bar',
-        h('span.tfp-gold', hand.out ? 'Out of the ball' : `🪙 ${hand.gold} gold`),
+        h('span.tfp-gold', hand.out ? 'Eliminated' : `🪙 ${hand.gold} coin${hand.gold === 1 ? '' : 's'}`),
         h('button.tfp-btn', { onclick: togglePeek }, peek ? 'Hide' : 'Peek'),
         h('button.tfp-btn', { onclick: () => { help = !help; drawHand(); } }, help ? 'Close' : 'Cards?')),
       help && h('div.tfp-help', Object.values(ROLES).map((r) => h('div',

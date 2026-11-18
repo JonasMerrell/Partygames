@@ -45,7 +45,7 @@
   },
   {
     "title": "Call it out",
-    "text": "Rivals can call you out or block you. Whoever is wrong loses a mask.",
+    "text": "Rivals can call you out or block you. Whoever is wrong loses a card.",
     "scene": [
       {
         "icon": "\ud83e\udef5",
@@ -62,8 +62,8 @@
     "ms": 5980
   },
   {
-    "title": "Last guest standing",
-    "text": "The last guest with a mask still hidden wins.",
+    "title": "Last player standing",
+    "text": "The last player with a card still hidden wins.",
     "scene": [
       {
         "icon": "\ud83c\udfad",

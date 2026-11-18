@@ -89,6 +89,7 @@ export default async function (ctx) {
       for (const [id, i] of picks) if (shown[i] && !shown[i].authors.includes(id)) pickedBy[i].push(id);
       const order = shown.map((_, i) => i).filter((i) => pickedBy[i].length || shown[i].truth)
         .sort((a, b) => (shown[a].truth ? 1 : 0) - (shown[b].truth ? 1 : 0));
+      const fooledCount = new Map();
       for (const i of order) {
         const o = shown[i];
         const names = pickedBy[i].map((id) => ctx.player(id)?.name).filter(Boolean);
@@ -97,9 +98,42 @@ export default async function (ctx) {
           for (const id of pickedBy[i]) add(id, 1000 * mult);
           tag = h('div.tt-tag.tt-true', 'THE TRUTH');
           ctx.sfx?.('win');
+          const truthSet = new Set(pickedBy[i]);
+          for (const p of players) {
+            const f = fooledCount.get(p.id) || 0;
+            const fooledNote = f ? `Fooled ${f} player${f === 1 ? '' : 's'} (+${500 * mult * f} pts). ` : '';
+            if (truthSet.has(p.id)) {
+              ctx.show(p, {
+                title: `Found the truth! +${1000 * mult} pts`,
+                wait: `${fooledNote}Total: ${score.get(p.id)} pts`,
+                buzz: true,
+              });
+            } else {
+              ctx.show(p, {
+                title: 'The truth was…',
+                wait: `"${o.text}". ${fooledNote || 'Fooled 0 players. '}Total: ${score.get(p.id)} pts`,
+              });
+            }
+          }
         } else {
-          for (const a of o.authors) add(a, 500 * mult * pickedBy[i].length);
-          tag = h('div.tt-tag.tt-lie', o.house ? 'A HOUSE LIE' : `A TALL TALE by ${o.authors.map((a) => ctx.player(a)?.name).join(', ')}`);
+          const n = pickedBy[i].length;
+          for (const a of o.authors) {
+            add(a, 500 * mult * n);
+            fooledCount.set(a, (fooledCount.get(a) || 0) + n);
+            ctx.show(a, {
+              title: `You fooled ${n} player${n === 1 ? '' : 's'}! +${500 * mult * n} pts`,
+              wait: `${names.join(', ')} fell for "${o.text}". Total: ${score.get(a)} pts`,
+              buzz: true,
+            });
+          }
+          const authorNames = o.authors.map((a) => ctx.player(a)?.name).filter(Boolean).join(', ');
+          for (const id of pickedBy[i]) {
+            ctx.show(id, {
+              title: o.house ? 'Fooled by a house lie!' : `Fooled by ${authorNames}!`,
+              wait: `"${o.text}" was a lie.`,
+            });
+          }
+          tag = h('div.tt-tag.tt-lie', o.house ? 'A HOUSE LIE' : `A TALL TALE by ${authorNames}`);
           ctx.sfx?.('lose');
         }
         ctx.el.replaceChildren(fact(h('span.tt-fill' + (o.truth ? '.tt-good' : ''), o.text)),
