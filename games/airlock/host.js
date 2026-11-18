@@ -74,6 +74,12 @@ export default async function (ctx) {
       checkCoup(r);
       pushAll();
       drawRound();
+    } else if (d.a === 'abdicate' && S.chief[r] === me && sameRoom(d.to)) {
+      S.chief[r] = d.to;
+      flash(`${name(me)} stepped down — ${name(d.to)} is the new chief of ${MODULES[r]}!`);
+      sfx('ding');
+      pushAll();
+      drawRound();
     } else if (d.a === 'power' && sameRoom(d.target) && ROLES[S.role.get(me)].power && !S.powerUsed.has(me)) {
       S.powerUsed.add(me);
       const role = S.role.get(d.target);

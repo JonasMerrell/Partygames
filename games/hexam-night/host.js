@@ -242,10 +242,14 @@ export default async function (ctx) {
 
   // ================= detention =================
   async function detention(condemned) {
-    const games = [stairs, counterCurse, candles, brew, oralExam];
+    const games = [stairs, counterCurse, candles, brew, oralExam, ...(condemned.length >= 2 ? [bloodPact, blackBallot] : [])];
     const pool = games.filter((g) => g !== lastGame);
-    // The stairs are best with a crowd or with ghosts to choose the victim.
-    const weights = pool.map((g) => (g === stairs ? (condemned.length >= 2 || ghosts().length ? 3 : 1) : 2));
+    // The stairs and social games are best with a crowd (or ghosts to choose the victim).
+    const weights = pool.map((g) => {
+      if (g === stairs) return condemned.length >= 2 || ghosts().length ? 3 : 1;
+      if (g === bloodPact || g === blackBallot) return 3;
+      return 2;
+    });
     let r = Math.random() * weights.reduce((a, b) => a + b, 0), game = pool[0];
     for (const [i, g] of pool.entries()) { if ((r -= weights[i]) < 0) { game = g; break; } }
     lastGame = game;
@@ -417,6 +421,76 @@ export default async function (ctx) {
       await ctx.sleep(2500);
     }
     return cond.filter((p) => score.get(p.id) < 2);
+  }
+
+  // Prisoner's dilemma: Pardon or Betray.
+  async function bloodPact(cond) {
+    const spirits = ghosts();
+    await talk(`<b>The Blood Pact.</b> Choose <b>Pardon</b> or <b>Betray</b>. If everyone pardons, you all live. If someone betrays, betrayers survive and steal <b>300 points</b> while pardoners perish. If everyone betrays… you all die.`, 7500);
+    ctx.el.replaceChildren(h('p.hx-kicker', 'The Blood Pact'), h('div.hx-roster', cond.map((p) => chip(p))));
+    const choices = [{ label: '🕊️ Pardon', value: 'pardon' }, { label: '🗡️ Betray', value: 'betray' }];
+    const gChoices = [{ label: '🗡️ Someone betrays', value: 'betray' }, { label: '🕊️ Everyone pardons', value: 'pardon' }];
+    const [picks, bets] = await Promise.all([
+      ctx.ask(cond, { title: 'The Blood Pact', text: 'Pardon everyone, or betray them for 300 points?', color: BLOOD, choices }, { timeout: 15, after: { wait: 'Sealed in blood…' } }),
+      ctx.ask(spirits, { title: '👻 Will someone betray?', text: 'Guess right for 200 points.', color: GHOST, choices: gChoices }, { timeout: 15, clock: false, after: { wait: 'Watching the pact…' } }),
+    ]);
+    const choiceOf = (p) => (picks.get(p.id) === 'betray' ? 'betray' : 'pardon');
+    const betrayers = cond.filter((p) => choiceOf(p) === 'betray');
+    const pardoners = cond.filter((p) => choiceOf(p) === 'pardon');
+    const allBetrayed = betrayers.length === cond.length;
+    const anyBetrayed = betrayers.length > 0;
+    const dead = allBetrayed ? cond : anyBetrayed ? pardoners : [];
+    if (anyBetrayed && !allBetrayed) {
+      for (const p of betrayers) st(p).score += 300;
+    }
+    const outcome = anyBetrayed ? 'betray' : 'pardon';
+    for (const [id, v] of bets) if (v === outcome) { const g = ctx.player(id); if (g) st(g).score += 200; }
+    ctx.el.replaceChildren(
+      h('p.hx-kicker', 'The pact is revealed'),
+      h('div.hx-board', cond.map((p) => {
+        const c = choiceOf(p);
+        const died = dead.includes(p);
+        return h('div.hx-row', h('span.n', p.name), h('span.s', c === 'betray' ? '🗡️ Betray' : '🕊️ Pardon'), h('span', died ? '💀' : '✅'));
+      })));
+    ctx.sfx(dead.length ? 'lose' : 'win');
+    await ctx.sleep(4500);
+    if (!anyBetrayed) await talk('Disgustingly noble. Nobody betrayed — you all survive!', 3500, { mood: 'shock' });
+    else if (allBetrayed) await talk('Every single one of you chose betrayal! How deliciously predictable.', 3500, { mood: 'smug' });
+    else await talk(`${names(betrayers)} betrayed the pact and stole 300 points! ${names(pardoners)} trusted in vain.`, 4000, { mood: 'smug' });
+    return dead;
+  }
+
+  // Anonymous room-wide vote to sacrifice one condemned student.
+  async function blackBallot(cond) {
+    const voters = ctx.connected;
+    await talk('<b>The Black Ballot.</b> Plead your case! Everyone — living and dead — will vote anonymously on who to <b>sacrifice</b>.', 5500);
+    ctx.el.replaceChildren(h('p.hx-kicker', 'Who takes the fall?'), h('div.hx-roster', cond.map((p) => chip(p))));
+    const choices = cond.map((p) => ({ label: p.name, value: p.id }));
+    const votes = await ctx.ask(voters, {
+      title: 'The Black Ballot',
+      text: 'Vote anonymously for who to sacrifice. Ties kill all tied.',
+      color: BLOOD,
+      choices,
+    }, { timeout: 15, after: { wait: 'Ballot cast…' } });
+    const counts = new Map(cond.map((p) => [p.id, 0]));
+    for (const v of votes.values()) if (counts.has(v)) counts.set(v, counts.get(v) + 1);
+    const total = [...counts.values()].reduce((a, b) => a + b, 0);
+    const dead = total > 0
+      ? (() => { const top = Math.max(...counts.values()); return cond.filter((p) => counts.get(p.id) === top); })()
+      : [ctx.pick(cond)];
+    ctx.el.replaceChildren(
+      h('p.hx-kicker', 'The ballots are counted'),
+      h('div.hx-board', cond.map((p) => {
+        const c = counts.get(p.id) || 0;
+        const died = dead.includes(p);
+        return h('div.hx-row', h('span.n', p.name), h('span.s', `${c} vote${c === 1 ? '' : 's'}`), h('span', died ? '💀' : '✅'));
+      })));
+    ctx.sfx(dead.length ? 'lose' : 'win');
+    await ctx.sleep(4500);
+    await talk(total > 0
+      ? `The room has spoken. ${names(dead)} ${dead.length === 1 ? 'was' : 'were'} chosen for sacrifice!`
+      : `Silence! Then I shall choose for you. Goodbye, ${names(dead)}.`, 3800, { mood: 'grim' });
+    return dead;
   }
 
   // Turn the dead into ghosts with a little ceremony.

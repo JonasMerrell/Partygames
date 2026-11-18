@@ -16,6 +16,7 @@ export default function (ctx) {
   let peek = false;
   let sheet = null;       // { id, name } of the person you're about to show something to
   let scanning = false;
+  let abdicating = false;
   let last = null;
 
   ctx.on('view', (view) => {
@@ -24,9 +25,10 @@ export default function (ctx) {
       // Keep an open share/scan sheet across live updates, unless that person left.
       if (sheet && !view.airlock.mates.some((m) => m.id === sheet.id)) sheet = null;
       if (scanning && !view.airlock.powerLeft) scanning = false;
+      if (abdicating && (view.airlock.chief !== ctx.me.id || !view.airlock.mates.length)) abdicating = false;
       last = view; drawRound(view.airlock);
     } else {
-      sheet = null; scanning = false; last = null; ctx.renderView(view); if (view?.me?.role) ctx.el.append(myCardFooter(view.me.role)); }
+      sheet = null; scanning = false; abdicating = false; last = null; ctx.renderView(view); if (view?.me?.role) ctx.el.append(myCardFooter(view.me.role)); }
   });
 
   function myCardFooter(role) {
@@ -74,9 +76,11 @@ export default function (ctx) {
       h('div.al-head',
         h('div', h('b', a.roomName), h('span.al-dim', ` · Round ${a.round}/${a.rounds}`)),
         clock),
-      h('div.al-chief', '★ Chief: ', h('b', chiefName),
-        iAmChief ? h('span.al-dim', ' · you pick who leaves') : null,
-        a.myVotes ? h('span.al-dim', ` · ${a.myVotes} back${a.myVotes === 1 ? 's' : ''} you`) : null),
+      h('div.al-chief',
+        h('div', '★ Chief: ', h('b', chiefName),
+          iAmChief ? h('span.al-dim', ' · you pick who leaves') : null,
+          a.myVotes ? h('span.al-dim', ` · ${a.myVotes} back${a.myVotes === 1 ? 's' : ''} you`) : null),
+        iAmChief && a.mates.length ? h('button.al-btn.al-abdicate', { onclick: () => { abdicating = true; redraw(); } }, 'Abdicate') : null),
       a.flash ? h('div.al-flash', a.flash) : null,
       mine,
       a.powerLeft ? h('button.big.al-power', { onclick: () => { scanning = true; redraw(); } },
@@ -91,6 +95,7 @@ export default function (ctx) {
 
     if (sheet) ctx.el.append(shareSheet(sheet));
     else if (scanning) ctx.el.append(scanSheet(a));
+    else if (abdicating) ctx.el.append(abdicateSheet(a));
     else {
       const fresh = a.seen[0];
       if (fresh && fresh.seq > dismissed) popup(fresh, false, a);
@@ -102,7 +107,7 @@ export default function (ctx) {
   function overlay(...kids) {
     return h('div.al-over', { onclick: (e) => { if (e.target === e.currentTarget) close(); } }, h('div.al-sheet', ...kids));
   }
-  function close() { sheet = null; scanning = false; redraw(); }
+  function close() { sheet = null; scanning = false; abdicating = false; redraw(); }
 
   function shareSheet(m) {
     const send = (what) => { ctx.send({ a: 'show', to: m.id, what }); sheet = null; redraw(); };
@@ -120,6 +125,16 @@ export default function (ctx) {
       h('p.al-dim', 'You see their card. They are not told. One use per game.'),
       h('div.choices', a.mates.map((m) => h('button.choice', {
         onclick: () => { ctx.send({ a: 'power', target: m.id }); scanning = false; redraw(); },
+      }, m.name))),
+      h('button.ghost', { onclick: close }, 'Cancel'));
+  }
+
+  function abdicateSheet(a) {
+    return overlay(
+      h('h2', 'Step down as chief'),
+      h('p.al-dim', 'Choose who takes over leadership of your module.'),
+      h('div.choices', a.mates.map((m) => h('button.choice', {
+        onclick: () => { ctx.send({ a: 'abdicate', to: m.id }); abdicating = false; redraw(); },
       }, m.name))),
       h('button.ghost', { onclick: close }, 'Cancel'));
   }
@@ -159,8 +174,9 @@ function injectCss() {
   .al-clock.urgent { color: var(--err); }
   .al-dim { color: var(--dim); }
   .al-tip { font-size: .8em; margin: 0; }
-  .al-chief { background: var(--bg2); border-radius: 12px; padding: 8px 12px; }
+  .al-chief { background: var(--bg2); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .al-chief b { color: #ffd34d; }
+  .al-abdicate { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 6px 12px; font-size: .85em; flex: none; }
   .al-flash { background: #ffd34d; color: #120f1d; font-weight: 800; padding: 8px 12px; border-radius: 12px; }
   .al-mycard { display: flex; gap: 14px; align-items: center; text-align: left; background: var(--card);
     border: 2px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; }
