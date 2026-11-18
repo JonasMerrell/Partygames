@@ -7,6 +7,7 @@ import { TALES } from './tales.js';
 
 const WRITE_TIME = 45;
 const PICK_TIME = 25;
+const LIKE_TIME = 10;
 const QUESTIONS = [3, 3]; // per round
 
 const norm = (s) => String(s).toLowerCase().replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
@@ -82,18 +83,42 @@ export default async function (ctx) {
         if (got.has(p.id)) picks.set(p.id, got.get(p.id));
       }));
       stopP();
+
+      // --- optional "Like" vote on funny lies ---
+      const likesBy = shown.map(() => []);
+      if (shown.some((o) => o.authors.length > 0)) {
+        ctx.el.replaceChildren(fact(blank()), h('p.tt-dim', '👍 Like a funny lie on your phone!'),
+          h('div.tt-opts', shown.map((o) => h('div.tt-opt', o.text))));
+        const stopL = ctx.clock(LIKE_TIME);
+        await Promise.all(players.map(async (p) => {
+          const got = await ctx.ask(p, {
+            title: '👍 Like a funny lie? (optional)', text: t.q,
+            choices: [
+              ...shown.map((o, i) => ({ label: `👍 ${o.text}`, value: i, disabled: o.authors.includes(p.id) })),
+              { label: 'Skip', value: -1 },
+            ],
+          }, { timeout: LIKE_TIME, clock: false, after: { wait: 'Noted!' } });
+          const v = got.get(p.id);
+          if (typeof v === 'number' && v >= 0 && shown[v] && !shown[v].authors.includes(p.id)) likesBy[v].push(p.id);
+        }));
+        stopL();
+      }
       ctx.show('all', { wait: 'The truth is on the TV…' });
 
       // --- reveal: lies first, truth last ---
       const pickedBy = shown.map(() => []);
       for (const [id, i] of picks) if (shown[i] && !shown[i].authors.includes(id)) pickedBy[i].push(id);
-      const order = shown.map((_, i) => i).filter((i) => pickedBy[i].length || shown[i].truth)
+      const order = shown.map((_, i) => i)
+        .filter((i) => pickedBy[i].length || (!shown[i].truth && likesBy[i].length) || shown[i].truth)
         .sort((a, b) => (shown[a].truth ? 1 : 0) - (shown[b].truth ? 1 : 0));
       const fooledCount = new Map();
+      const likeBonusMap = new Map();
       for (const i of order) {
         const o = shown[i];
         const names = pickedBy[i].map((id) => ctx.player(id)?.name).filter(Boolean);
+        const likes = likesBy[i].length;
         let tag;
+        let likeEl = null;
         if (o.truth) {
           for (const id of pickedBy[i]) add(id, 1000 * mult);
           tag = h('div.tt-tag.tt-true', 'THE TRUTH');
@@ -101,28 +126,36 @@ export default async function (ctx) {
           const truthSet = new Set(pickedBy[i]);
           for (const p of players) {
             const f = fooledCount.get(p.id) || 0;
+            const lb = likeBonusMap.get(p.id) || 0;
             const fooledNote = f ? `Fooled ${f} player${f === 1 ? '' : 's'} (+${500 * mult * f} pts). ` : '';
+            const likeNote = lb ? `👍 +${lb} pts. ` : '';
             if (truthSet.has(p.id)) {
               ctx.show(p, {
                 title: `Found the truth! +${1000 * mult} pts`,
-                wait: `${fooledNote}Total: ${score.get(p.id)} pts`,
+                wait: `${fooledNote}${likeNote}Total: ${score.get(p.id)} pts`,
                 buzz: true,
               });
             } else {
               ctx.show(p, {
                 title: 'The truth was…',
-                wait: `"${o.text}". ${fooledNote || 'Fooled 0 players. '}Total: ${score.get(p.id)} pts`,
+                wait: `"${o.text}". ${fooledNote || 'Fooled 0 players. '}${likeNote}Total: ${score.get(p.id)} pts`,
               });
             }
           }
         } else {
           const n = pickedBy[i].length;
+          const foolPts = 500 * mult * n;
+          const likePts = o.authors.length ? 100 * mult * likes : 0;
           for (const a of o.authors) {
-            add(a, 500 * mult * n);
-            fooledCount.set(a, (fooledCount.get(a) || 0) + n);
+            add(a, foolPts + likePts);
+            if (n > 0) fooledCount.set(a, (fooledCount.get(a) || 0) + n);
+            if (likePts > 0) likeBonusMap.set(a, (likeBonusMap.get(a) || 0) + likePts);
+            const parts = [];
+            if (n > 0) parts.push(`Fooled ${n} player${n === 1 ? '' : 's'}`);
+            if (likePts > 0) parts.push(`${likes} 👍`);
             ctx.show(a, {
-              title: `You fooled ${n} player${n === 1 ? '' : 's'}! +${500 * mult * n} pts`,
-              wait: `${names.join(', ')} fell for "${o.text}". Total: ${score.get(a)} pts`,
+              title: `${parts.join(' & ')}! +${foolPts + likePts} pts`,
+              wait: `${names.length ? `${names.join(', ')} fell for ` : 'Liked: '}"${o.text}". Total: ${score.get(a)} pts`,
               buzz: true,
             });
           }
@@ -134,10 +167,13 @@ export default async function (ctx) {
             });
           }
           tag = h('div.tt-tag.tt-lie', o.house ? 'A HOUSE LIE' : `A TALL TALE by ${authorNames}`);
+          if (o.authors.length && likes > 0) {
+            likeEl = h('p.tt-likes', `👍 ${likes} Like${likes === 1 ? '' : 's'} (+${likePts} pts)`);
+          }
           ctx.sfx?.('lose');
         }
         ctx.el.replaceChildren(fact(h('span.tt-fill' + (o.truth ? '.tt-good' : ''), o.text)),
-          h('p.tt-picked', names.length ? `Believed by ${names.join(', ')}` : 'Nobody believed it'), tag);
+          h('p.tt-picked', names.length ? `Believed by ${names.join(', ')}` : 'Nobody believed it'), tag, likeEl);
         await ctx.sleep(o.truth ? 4500 : 3500);
       }
     }
@@ -172,6 +208,7 @@ document.head.append(Object.assign(document.createElement('style'), { id: 'tall-
   .tt-opt { background: #f3e6c8; color: #3b2a10; border-radius: 10px; padding: 16px; font-weight: 900; font-size: 1.3em;
     box-shadow: 0 5px 0 #b59b62; animation: pop .3s ease-out; font-family: Georgia, 'Times New Roman', serif; }
   .tt-picked { font-size: 1.4em; color: var(--dim); }
+  .tt-likes { font-size: 1.3em; font-weight: 800; color: #ffe14d; margin: 4px 0 0; }
   .tt-tag { font-weight: 900; font-size: 1.5em; padding: 10px 24px; border-radius: 14px; letter-spacing: .05em; }
   .tt-true { background: #5df08a; color: #10301a; }
   .tt-lie { background: #ff5d73; color: #3a0d15; }

@@ -9,6 +9,7 @@ import { TITLES } from './titles.js';
 const DRAW_TIME = 90;
 const FAKE_TIME = 45;
 const PICK_TIME = 25;
+const LIKE_TIME = 10;
 
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -108,14 +109,37 @@ export default async function (ctx) {
       const pickedBy = shown.map(() => []);
       for (const [id, i] of picks) if (shown[i] && !shown[i].authors.includes(id)) pickedBy[i].push(id);
 
+      // Optional "Like" reaction on funny fake titles.
+      const likedBy = shown.map(() => []);
+      if (others.length && shown.some((pl) => pl.authors.length > 0)) {
+        ctx.el.replaceChildren(h('div.gl-row', frame(), h('div', h('h2', '❤️ Like a funny title!'), list())));
+        ctx.show(w.by, { title: 'Sit tight', wait: 'Visitors are reacting to the placards.' });
+        const stopLike = ctx.clock(LIKE_TIME);
+        await Promise.all(others.map(async (p) => {
+          const got = await ctx.ask(p, {
+            title: '❤️ Like a funny title? (optional)', image: w.png,
+            choices: [
+              ...shown.map((pl, i) => ({ label: `❤️ ${i + 1}. ${pl.text}`, value: i, disabled: pl.authors.includes(p.id) })),
+              { label: 'Skip', value: -1 },
+            ],
+          }, { timeout: LIKE_TIME, clock: false, after: { wait: 'Noted!' } });
+          const v = got.get(p.id);
+          if (typeof v === 'number' && v >= 0 && shown[v] && !shown[v].authors.includes(p.id)) likedBy[v].push(p.id);
+        }));
+        stopLike();
+      }
+
       // Reveal fakes first, the real one last.
-      const order = shown.map((pl, i) => i).filter((i) => pickedBy[i].length || shown[i].real)
+      const order = shown.map((pl, i) => i)
+        .filter((i) => pickedBy[i].length || (!shown[i].real && likedBy[i].length) || shown[i].real)
         .sort((a, b) => (shown[a].real ? 1 : 0) - (shown[b].real ? 1 : 0));
       ctx.show('all', { wait: 'The truth is on the TV…' });
       for (const i of order) {
         const pl = shown[i];
         const names = pickedBy[i].map((id) => ctx.player(id)?.name).filter(Boolean);
+        const likedNames = likedBy[i].map((id) => ctx.player(id)?.name).filter(Boolean);
         let verdict;
+        let likeShout = null;
         if (pl.real) {
           for (const id of pickedBy[i]) add(id, 500);
           add(w.by.id, 300 * pickedBy[i].length);
@@ -123,6 +147,11 @@ export default async function (ctx) {
           verdict = h('div.gl-verdict.gl-true', `THE REAL TITLE, drawn by ${w.by.name}`);
         } else {
           for (const a of pl.authors) add(a, 400 * pickedBy[i].length);
+          if (pl.authors.length && likedBy[i].length) {
+            const likeBonus = 100 * likedBy[i].length;
+            for (const a of pl.authors) add(a, likeBonus);
+            likeShout = h('div.gl-likes', `❤️ Liked by ${likedNames.join(', ')} (+${likeBonus} pts)`);
+          }
           ctx.sfx?.('lose');
           verdict = h('div.gl-verdict.gl-fake', pl.authors.length
             ? `A forgery by ${pl.authors.map((a) => ctx.player(a)?.name).join(', ')}`
@@ -131,7 +160,8 @@ export default async function (ctx) {
         ctx.el.replaceChildren(h('div.gl-row', frame(), h('div.gl-reveal',
           h('div.gl-placard.gl-big', pl.text),
           h('p', names.length ? `Picked by ${names.join(', ')}` : 'Nobody picked it'),
-          verdict)));
+          verdict,
+          likeShout)));
         await ctx.sleep(4000);
       }
       const isLast = idx === gallery.length - 1;
@@ -176,6 +206,7 @@ document.head.append(Object.assign(document.createElement('style'), { id: 'galle
   .gl-verdict { font-weight: 900; font-size: 1.2em; padding: 10px 16px; border-radius: 14px; }
   .gl-true { background: #5df08a; color: #10301a; }
   .gl-fake { background: #ff5d73; color: #3a0d15; }
+  .gl-likes { font-weight: 800; color: #ff8fb1; font-size: 1.05em; }
   .gl-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
   .gl-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
   .gl-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

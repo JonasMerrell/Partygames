@@ -10,6 +10,7 @@ const DRAW_TIME = 100;
 const MOTTO_TIME = 60;
 const STITCH_TIME = 45;
 const VOTE_TIME = 30;
+const DUEL_TIME = 15;
 const HAND = 3;
 
 const MOTTO_PROMPTS = [
@@ -246,13 +247,89 @@ export default async function (ctx) {
 
     const tally = shown.map(() => 0);
     for (const [pid, list] of votes) for (const i of new Set(list || [])) if (shown[i] && shown[i].maker.id !== pid) tally[i]++;
-    shown.forEach((pt, i) => {
-      add(pt.maker.id, tally[i] * 300);
-      add(pt.design.by.id, tally[i] * 200);
-      add(pt.motto.by.id, tally[i] * 200);
-    });
+    const awardPatch = (pt, makerPts, artPts, mottoPts) => {
+      add(pt.maker.id, makerPts);
+      add(pt.design.by.id, artPts);
+      add(pt.motto.by.id, mottoPts);
+    };
+    shown.forEach((pt, i) => awardPatch(pt, tally[i] * 300, tally[i] * 200, tally[i] * 200));
 
     const order = shown.map((pt, i) => ({ pt, i, v: tally[i] })).sort((a, b) => b.v - a.v);
+
+    // Optional 1v1 Gauntlet Finale (VIP chooses after wall votes; fast wall finish stays available).
+    let champion = order[0];
+    let wonGauntlet = false;
+    const vip = ctx.connected[0];
+    if (vip && order.length >= 2) {
+      const bracketLabel = order.length >= 4 ? 'Top 4 1v1 Gauntlet' : 'Top 2 Championship Duel';
+      ctx.el.replaceChildren(
+        h('h2', 'Wall votes are in!'),
+        h('p.pp-dim', `${vip.name} is choosing: ${bracketLabel} or fast finish?`),
+        h('div.pp-wall', order.slice(0, 4).map(({ pt, i, v }) =>
+          patchEl(pt, i, h('div.pp-pinned.pp-votes', h('span.pp-safety-pin'), h('span', `${v} vote${v === 1 ? '' : 's'}`)))))
+      );
+      ctx.show(ctx.connected.filter((p) => p.id !== vip.id), { title: 'Wall votes are in!', wait: `${vip.name} is choosing the finale mode…` });
+      const modeAns = await ctx.ask(vip, {
+        title: 'Choose the Finale',
+        text: order.length >= 4
+          ? 'Run a 1v1 Gauntlet bracket with the Top 4 patches, or finish fast with the wall winner?'
+          : 'Run a 1v1 Championship Duel between the Top 2 patches, or finish fast?',
+        choices: [
+          { label: `⚔️ ${bracketLabel}`, value: 'gauntlet' },
+          { label: '⚡ Fast finish (wall winner)', value: 'fast' },
+        ],
+      }, { timeout: 12, after: { wait: 'Locked in!' } });
+
+      if (modeAns.get(vip.id) === 'gauntlet') {
+        const duel = async (a, b, label, isFinal = false) => {
+          ctx.el.replaceChildren(
+            h('h2', label),
+            h('div.pp-duel',
+              patchEl(a.pt, a.i),
+              h('div.pp-vs', 'VS'),
+              patchEl(b.pt, b.i))
+          );
+          const got = await ctx.ask(ctx.connected, {
+            title: label,
+            text: 'Head-to-head! Pick the better patch.',
+            choices: [
+              { label: `#${a.i + 1}: ${a.pt.motto.text}`, value: 'a' },
+              { label: `#${b.i + 1}: ${b.pt.motto.text}`, value: 'b' },
+            ],
+          }, { timeout: DUEL_TIME, after: { wait: 'Vote locked in!' } });
+          let va = 0, vb = 0;
+          for (const v of got.values()) {
+            if (v === 'a') va++;
+            else if (v === 'b') vb++;
+          }
+          const winner = va > vb ? a : vb > va ? b : (a.v >= b.v ? a : b);
+          if (isFinal) awardPatch(winner.pt, 500, 300, 300);
+          else awardPatch(winner.pt, 200, 100, 100);
+          snd.sfx('steam_press.wav', 0.85);
+          ctx.el.replaceChildren(
+            h('h2', `${label} Winner: #${winner.i + 1}!`),
+            h('div.pp-duel',
+              h('div' + (winner === a ? '.pp-duel-win' : ''),
+                patchEl(a.pt, a.i, h('div.pp-pinned.pp-votes', h('span.pp-safety-pin'), h('span', `${va} vote${va === 1 ? '' : 's'}`)))),
+              h('div.pp-vs', 'VS'),
+              h('div' + (winner === b ? '.pp-duel-win' : ''),
+                patchEl(b.pt, b.i, h('div.pp-pinned.pp-votes', h('span.pp-safety-pin'), h('span', `${vb} vote${vb === 1 ? '' : 's'}`)))))
+          );
+          await ctx.sleep(2800);
+          return winner;
+        };
+
+        if (order.length >= 4) {
+          const w1 = await duel(order[0], order[3], 'Semi-Final 1');
+          const w2 = await duel(order[1], order[2], 'Semi-Final 2');
+          champion = await duel(w1, w2, '🏆 Grand Final', true);
+        } else {
+          champion = await duel(order[0], order[1], '🏆 Championship Duel', true);
+        }
+        wonGauntlet = true;
+      }
+    }
+
     snd.sfx('steam_press.wav', 0.9);
     ctx.sfx?.('win');
     const credit = (pt) => h('div.pp-credit',
@@ -261,11 +338,12 @@ export default async function (ctx) {
       h('span', { style: { color: pt.motto.by.color } }, `motto: ${pt.motto.by.name}`));
 
     ctx.el.replaceChildren(
-      h('h2', 'Patch of the night'),
-      h('div.pp-solo', patchEl(order[0].pt, order[0].i,
-        h('div.pp-pinned.pp-votes', h('span.pp-safety-pin'), h('span', `${order[0].v} vote${order[0].v === 1 ? '' : 's'}`)),
+      h('h2', wonGauntlet ? '🏆 Gauntlet Champion' : 'Patch of the night'),
+      h('div.pp-solo', patchEl(champion.pt, champion.i,
+        h('div.pp-pinned.pp-votes', h('span.pp-safety-pin'),
+          h('span', wonGauntlet ? `Champion! (${champion.v} wall vote${champion.v === 1 ? '' : 's'})` : `${champion.v} vote${champion.v === 1 ? '' : 's'}`)),
         { solo: true, pressed: true })),
-      credit(order[0].pt)
+      credit(champion.pt)
     );
     await ctx.sleep(6500);
 
@@ -322,6 +400,9 @@ function installCss() {
     .pp-dim { color: #d48b28; font-weight: 700; font-size: 1.15em; text-shadow: 0 2px 4px #000; }
     .pp-wall { display: flex; flex-wrap: wrap; gap: 2.2vw; justify-content: center; max-width: 1600px; margin: 0 auto; }
     .pp-solo { transform: scale(1.45); margin: 6vh auto; display: flex; flex-direction: column; align-items: center; }
+    .pp-duel { display: flex; align-items: center; justify-content: center; gap: 4vw; margin: 3vh auto; flex-wrap: wrap; }
+    .pp-vs { font-size: 2.6em; font-weight: 900; color: #ffd700; text-shadow: 0 4px 12px #000; letter-spacing: .08em; }
+    .pp-duel-win { transform: scale(1.12); filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.7)); transition: transform .3s ease; }
 
     /* Patches & Badges */
     .pp-patch { position: relative; display: flex; flex-direction: column; align-items: center; width: 13.5em; }
