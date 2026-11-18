@@ -28,6 +28,7 @@ export default async function (ctx) {
     const topic = topics.pop();
 
     // --- entries (two each in small games) ---
+    ctx.music?.('think');
     const per = players.length <= 3 ? 2 : 1;
     const entries = [];
     const done = new Set();
@@ -45,7 +46,7 @@ export default async function (ctx) {
             title: per > 1 ? `Entry ${k + 1} of ${per}` : 'Your entry',
             text: topic.q + (note ? `\n\n${note}` : ''),
             input: { placeholder: 'A contender', max: 40, submit: 'Enter the ring' },
-          }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: 'Entered! Waiting for the others…' } });
+          }, { timeout: (deadline - Date.now()) / 1000, clock: false, onAnswer: () => ctx.sfx?.('pop'), after: { wait: 'Entered! Waiting for the others…' } });
           if (!got.has(p.id)) break;
           const v = got.get(p.id).trim();
           if (!v) { note = 'Please type an entry.'; continue; }
@@ -94,6 +95,7 @@ export default async function (ctx) {
     stopB();
 
     // --- matches ---
+    ctx.music?.('tense');
     while (field.length > 1) {
       const next = [];
       const label = field.length === 2 ? 'FINAL' : field.length === 4 ? 'Semi-final' : 'Quarter-final';
@@ -143,6 +145,7 @@ export default async function (ctx) {
     }
 
     // --- champion ---
+    ctx.music?.('party');
     const champ = field[0];
     if (champ.by) add(champ.by.id, 1000);
     const winners = [...bets].filter(([, e]) => e === champ).map(([id]) => ctx.player(id)).filter(Boolean);

@@ -43,7 +43,7 @@ export default async function (ctx) {
         score.set(p.id, score.get(p.id) || 0);
       }
     }
-    ctx.sfx?.('ding');
+    ctx.sfx?.(right.length ? 'ding' : 'lose');
     right.sort((a, b) => a.secs - b.secs);
     for (const p of players) {
       const r = right.find((x) => x.p.id === p.id);
@@ -67,6 +67,7 @@ export default async function (ctx) {
   const fastest = Math.min(...tied.map((p) => totalSecs.get(p.id) ?? Infinity));
   const winners = tied.filter((p) => (totalSecs.get(p.id) ?? Infinity) === fastest).map((p) => p.name);
   const tieBreak = tied.length > 1 && winners.length < tied.length;
+  ctx.sfx?.('win');
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, tieBreak ? 'won the tiebreaker on speed!' : 'can tell a fact from a fib', 6000);
 }

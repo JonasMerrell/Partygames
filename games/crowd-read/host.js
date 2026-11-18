@@ -28,6 +28,7 @@ export default async function (ctx) {
       h('div.chips', players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
         { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name))));
     board();
+    ctx.music?.('think');
 
     const said = new Map();
     const guess = new Map();
@@ -57,12 +58,14 @@ export default async function (ctx) {
 
     const yes = [...said.values()].filter(Boolean).length;
     // Suspense: count up.
+    ctx.music?.('tense');
     for (let k = 0; k <= yes; k++) {
       ctx.el.replaceChildren(h('h1.cr-q', q), h('div.cr-count', String(k)), h('p.cr-dim', `of ${said.size} said yes`));
       ctx.sfx?.('tick');
       await ctx.sleep(k === yes ? 1200 : 450);
     }
     ctx.sfx?.('ding');
+    ctx.music?.('party');
     const rows = players.map((p) => {
       const g = guess.get(p.id);
       const off = g == null ? null : Math.abs(g - yes);

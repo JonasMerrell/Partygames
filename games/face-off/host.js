@@ -31,6 +31,7 @@ export default async function (ctx) {
     }));
 
     // --- writing ---
+    ctx.music?.('think');
     const done = new Set();
     const board = () => ctx.el.replaceChildren(
       h('h1', 'Write your answers!'),
@@ -58,6 +59,7 @@ export default async function (ctx) {
     ctx.show('all', { wait: 'Look at the big screen!' });
 
     // --- voting ---
+    ctx.music?.('tense');
     for (const m of ctx.shuffle(matchups)) {
       const A = m.answers[m.a.id] ?? '(no answer)';
       const B = m.answers[m.b.id] ?? '(no answer)';
@@ -84,17 +86,20 @@ export default async function (ctx) {
         txt, h('div.by', { style: { color: who.color } }, who.name),
         h('div.votes', `${v} vote${v === 1 ? '' : 's'} · +${gain}`),
         sweep(v) ? h('div.sweep', 'CLEAN SWEEP!') : null);
+      ctx.sfx?.(sweep(vA) || sweep(vB) ? 'win' : 'ding');
       ctx.el.replaceChildren(
         h('h2.prompt', m.prompt),
         h('div.vs', reveal(A, m.a, vA, gainA, 'left'), h('span.vsword', 'VS'), reveal(B, m.b, vB, gainB, 'right')));
       await ctx.sleep(5500);
     }
 
+    ctx.music?.('party');
     await scoreboard(ctx, score, round === 2 ? 'Final scores' : 'Scores after round 1', 7000);
   }
 
   const best = Math.max(...score.values());
   const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
+  ctx.sfx?.('win');
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won. Back to the lobby soon…` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'wins Face-Off!', 8000);
 }
