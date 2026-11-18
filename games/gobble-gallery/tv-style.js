@@ -117,8 +117,14 @@ export function addStyles() {
   }
   .gg-easel:not(.done) .gg-canvas { animation: gg-wiggle 0.6s steps(6, end) infinite; }
   .gg-easel.done .gg-canvas { background: #e3f6d8; border-color: var(--c); }
+  .gg-easel.turn .gg-canvas { border-color: var(--c); box-shadow: inset 0 3px 0 rgba(255,255,255,0.7), inset 0 -3px 0 rgba(0,0,0,0.2), 0 calc(.9 * var(--fh)) 0 #4a2a12, 0 0 calc(2.2 * var(--fh)) var(--c); }
   .gg-easel > span { color: var(--c); text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
   .gg-eava { font-size: 1.3em; }
+  .gg-ephone {
+    position: absolute; left: -.35em; top: -.35em; font-size: .5em; background: var(--cream); border-radius: 99px;
+    width: 1.5em; height: 1.5em; display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 3px 0 #2a1205; border: 2px solid var(--c);
+  }
   .gg-emark {
     position: absolute; right: -.35em; bottom: -.35em; font-size: .55em; background: var(--cream); border-radius: 99px;
     width: 1.5em; height: 1.5em; display: grid; place-items: center;

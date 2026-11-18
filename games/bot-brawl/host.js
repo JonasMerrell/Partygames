@@ -108,6 +108,7 @@ export default async function (ctx) {
   while (!started) await ctx.sleep(150);
   state = createGame(humans, settings);
   arena = createArena(ctx);
+  let emptyRounds = 0;
   while (!state.done) {
     beginRound(state);
     currentBeat = -1; phase = 'program'; programs = new Map(); locked = new Set();
@@ -122,11 +123,14 @@ export default async function (ctx) {
     const earliest = Date.now() + 1200;
     try {
       while (Date.now() < endsAt) {
+        const anyHumanOnline = humans.some((p) => online(p.id));
         const waiting = state.bots.filter((b) => !b.cpu && b.alive && online(b.id) && !locked.has(b.id));
-        if (!waiting.length && Date.now() >= earliest) break;
+        if (anyHumanOnline && !waiting.length && Date.now() >= earliest) break;
         await ctx.sleep(150);
       }
     } finally { stopClock(); }
+    if (humans.some((p) => online(p.id))) emptyRounds = 0;
+    else if (++emptyRounds > 1) return ctx.say('Shift abandoned', 'All human operators disconnected.', 4000);
     phase = 'resolve';
     for (const b of state.bots) if (b.alive && !programs.has(b.id)) {
       programs.set(b.id, planBot(state, b));

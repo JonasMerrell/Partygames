@@ -71,7 +71,8 @@ export default async function (ctx) {
     };
     panel.append(h('div.bb-phone-status', h('b', a.locked ? '✓ Program locked' : 'Queue your four moves'), ' · ', clock),
       h('div.bb-note', h('strong', a.event.label), a.event.help),
-      a.collapse ? h('div.bb-note.warning', h('strong', '! Floor collapse after beat 4'), 'Orange-striped tiles become instant-wreck pits. Move inward!') : h('p', `You move ${a.priority}${a.priority === 1 ? 'st' : a.priority === 2 ? 'nd' : a.priority === 3 ? 'rd' : 'th'} in priority this round.`),
+      ...(a.collapse ? [h('div.bb-note.warning', h('strong', '! Floor collapse after beat 4'), 'Orange-striped tiles become instant-wreck pits. Move inward!')] : []),
+      h('p', `You move ${a.priority}${a.priority === 1 ? 'st' : a.priority === 2 ? 'nd' : a.priority === 3 ? 'rd' : 'th'} in priority this round.`),
       slots(cards, !a.locked && !pending));
     const expired = Date.now() >= a.endsAt;
     if (a.locked) {

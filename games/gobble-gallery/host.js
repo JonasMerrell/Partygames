@@ -123,7 +123,8 @@ export default async function (ctx) {
   // up and sends what it has; anything still missing GRACE seconds later is
   // skipped. Resolves to Map(seatId → answer).
   let phaseSeq = 0;
-  async function collect(jobs, seconds, { after, onAnswer, grace = GRACE, handoff = true } = {}) {
+  let activeTurns = new Set();
+  async function collect(jobs, seconds, { after, onAnswer, onTurn, grace = GRACE, handoff = true } = {}) {
     const phase = `g${++phaseSeq}`;
     const now0 = Date.now();
     const phones = new Map();   // phoneId → { phone, turns, ends, warned }
@@ -140,6 +141,16 @@ export default async function (ctx) {
       ph.secs = secs;
     }
     const answers = new Map();
+    const updateActive = () => {
+      activeTurns = new Set();
+      for (const ph of phones.values()) {
+        if (ph.turns.length <= 1 || !ctx.player(ph.phone.id)?.connected) continue;
+        const next = ph.turns.find((t) => !answers.has(t.sid));
+        if (next) activeTurns.add(next.sid);
+      }
+    };
+    updateActive();
+    onTurn?.();
     const view = (ph) => ({ gg: 'turns', phase, handoff: handoff && ph.turns.length > 1, seconds: ph.secs, ends: ph.ends,
       turns: ph.turns.filter((t) => !answers.has(t.sid)) });
     collecting = {
@@ -149,6 +160,7 @@ export default async function (ctx) {
         const t = ph?.turns.find((x) => x.sid === sid);
         if (!t || answers.has(sid)) return;
         answers.set(sid, value);
+        updateActive();
         const left = ph.turns.filter((x) => !answers.has(x.sid));
         if (left.length) lastView.set(p.id, view(ph));   // a reload carries on with the next turn
         else if (after) show(p, after);
@@ -167,7 +179,7 @@ export default async function (ctx) {
         }
         await ctx.sleep(150);
       }
-    } finally { stopClock(); collecting = null; }
+    } finally { stopClock(); collecting = null; activeTurns = new Set(); }
     return answers;
   }
 
@@ -240,6 +252,7 @@ export default async function (ctx) {
     const picks = await collect(here.map((s) => ({ seat: s, view: { gg: 'pick', cards: hands.get(s.id) } })), PICK_TIME, {
       grace: 1,
       after: { gg: 'wait', emoji: '🖍️', text: 'Got it! Get your crayons ready…' },
+      onTurn: pickBoard,
       onAnswer: (s) => { picked.add(s.id); sfx('pop'); playSfx('sfx_clay_smack.wav', 0.55); pickBoard(); },
     });
     const cardOf = new Map(here.map((s) => [s.id, hands.get(s.id)[picks.get(s.id) === 1 ? 1 : 0]]));
@@ -256,6 +269,7 @@ export default async function (ctx) {
     say('Everybody draw!');
     const got = await collect(here.map((s) => ({ seat: s, view: { gg: 'draw', card: cardOf.get(s.id) } })), pace.draw, {
       after: { gg: 'wait', emoji: '🖼️', text: 'Beautiful! Waiting for the other artists…' },
+      onTurn: drawBoard,
       onAnswer: (s) => { drawn.add(s.id); sfx('ding'); playSfx('sfx_clay_smack.wav', 0.55); drawBoard(); },
     });
     const art = [];
@@ -525,9 +539,13 @@ export default async function (ctx) {
   }
 
   function easels(list, done) {
-    return h('div.gg-easels' + (list.length > 10 ? '.many' : ''), list.map((s, k) => h('div.gg-easel' + (done.has(s.id) ? '.done' : '') + (online(s) ? '' : '.away'),
-      { style: { '--c': s.color, '--r': `${((k * 37) % 7) - 3}deg` } },
-      h('div.gg-canvas', h('span.gg-eava', s.avatar), h('span.gg-emark', done.has(s.id) ? '✓' : '🖍️')), h('span', s.name))));
+    return h('div.gg-easels' + (list.length > 10 ? '.many' : ''), list.map((s, k) => {
+      const isTurn = activeTurns.has(s.id) && !done.has(s.id) && online(s);
+      return h('div.gg-easel' + (done.has(s.id) ? '.done' : '') + (online(s) ? '' : '.away') + (isTurn ? '.turn' : ''),
+        { style: { '--c': s.color, '--r': `${((k * 37) % 7) - 3}deg` } },
+        h('div.gg-canvas', h('span.gg-eava', s.avatar), isTurn ? h('span.gg-ephone', { title: 'Drawing on shared phone' }, '📱') : null, h('span.gg-emark', done.has(s.id) ? '✓' : '🖍️')),
+        h('span', s.name));
+    }));
   }
 
   function turkey(cls) {

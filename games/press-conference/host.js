@@ -6,7 +6,7 @@ export default async function (ctx) {
     return ctx.say('Gather the press', 'Press Conference needs 4–12 players.', 4000);
   }
   const { h } = ctx;
-  const s = createSession(ctx.shuffle(ctx.connected), ctx.shuffle(PREMISES), crypto.randomUUID());
+  let s = createSession(ctx.shuffle(ctx.connected), ctx.shuffle(PREMISES), crypto.randomUUID());
   const style = h('link', { rel: 'stylesheet', href: ctx.asset('host.css') });
   const styleReady = new Promise((resolve, reject) => {
     style.addEventListener('load', resolve, { once: true });
@@ -31,6 +31,11 @@ export default async function (ctx) {
       { disabled, onclick: () => perform(id, action, revision) }, label);
   }
   function wrap() { done = true; }
+  function replay() {
+    if (ctx.connected.length < 4) return;
+    s = createSession(ctx.shuffle(ctx.connected), ctx.shuffle(PREMISES), crypto.randomUUID());
+    perform(captain(), 'start', s.revision);
+  }
   function figures() {
     return [h('div.pc-figure', { 'aria-hidden': 'true' }, h('div.pc-body'), h('div.pc-tie'), h('div.pc-head', h('span', '?'))),
       h('div.pc-mics', { 'aria-hidden': 'true' }, [1, 2, 3].map(() => h('i.pc-mic'))),
@@ -69,7 +74,9 @@ export default async function (ctx) {
         sub('A remarkable day for local journalism.'),
         h('div.pc-result-grid', s.results.map((x) => h('div.pc-result-row', h('b', x.name),
           h('span', x.outcome === 'away' ? 'Away' : `${x.outcome === 'solved' ? 'Solved' : 'Revealed'} · ${x.questions} Q · ${x.seconds}s`)))),
-        h('button.pc-button', { onclick: wrap }, 'Back to the lobby')];
+        controls(
+          h('button.pc-button', { disabled: ctx.connected.length < 4, onclick: replay }, 'Play again (same players) →'),
+          h('button.pc-button.secondary', { onclick: wrap }, 'Back to the lobby'))];
       lowerName = 'BROADCAST COMPLETE'; lowerSub = 'Every spokesperson has had their moment.'; label = 'SIGNING OFF';
     } else {
       const waiting = v.paused;

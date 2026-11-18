@@ -82,7 +82,9 @@ export default async function (ctx) {
     return { kind: 'role', title, text, image: ctx.asset(r === 'crew' ? 'crew.svg' : r + '.svg'),
       color: r === 'crew' ? CREW : r === 'mutineer' ? RED : GOLD };
   };
-  const sendRole = (p) => { try { ctx.send(p, roleInfo(p)); } catch {} };
+  const sendRole = (p) => {
+    try { ctx.send(p, S.dead.has(p.id) ? { kind: 'role', hide: true } : roleInfo(p)); } catch {}
+  };
   ctx.on('message', (p, d) => { if (p && d?.kind === 'hello' && role.has(p.id)) sendRole(p); });
   ctx.on('join', (p) => { if (role.has(p.id)) sendRole(p); render(); });
   ctx.on('leave', () => render());
@@ -439,6 +441,7 @@ export default async function (ctx) {
       }, 120, () => ctx.pick(others).id);
       const t = seats.find((p) => p.id === id) || ctx.pick(others);
       S.dead.add(t.id);
+      sendRole(t);
       ctx.sfx('whoosh');
       if (S.appointed?.id === t.id) S.appointed = null;
       ctx.show(t, idle(t));
