@@ -3,7 +3,7 @@
 // the squad votes on who the Glitch is, and a caught Glitch gets one last chance to guess the word.
 
 import { CATEGORIES } from './words.js';
-import { CSS, ransom, terminalText, paperCard, terminalCard, glitchReveal, crtOverlays, CRT_COLORS } from './crt.js';
+import { CSS, ransom, terminalText, paperCard, terminalCard, wordGrid, glitchReveal, crtOverlays, CRT_COLORS } from './crt.js';
 
 const CLUE_TIME = 60;
 const TALK_TIME = 40;
@@ -104,9 +104,11 @@ export default async function (ctx) {
       playSfx('crt_degauss');
       await title(ctx, `Round ${round}`, `Category: ${category}`, 3000);
 
+      const grid = CATEGORIES[category];
       const done = new Set();
       const writing = () => ctx.el.replaceChildren(
         h('div.gs-banner', terminalText(h, `// ${category.toUpperCase()}`)),
+        wordGrid(h, grid),
         h('p.gs-note', '> AWAITING CLUE TRANSMISSIONS FROM SQUAD NODES... ', h('span.gs-cursor')),
         h('div.gs-board', players.map((p, i) => paperCard(h, i, p.name,
           done.has(p.id) ? '[✓ CLUE_LOCKED]' : '[...WAITING]', done.has(p.id) ? '' : '.gs-dim'))));
@@ -168,7 +170,7 @@ export default async function (ctx) {
       ctx.show('all', { title: 'Who is the Glitch?', wait: 'Read the clues and argue it out!' });
       const order = ctx.shuffle(players);
       const board = h('div.gs-board');
-      ctx.el.replaceChildren(h('div.gs-banner', terminalText(h, `// ${category.toUpperCase()}`)), board);
+      ctx.el.replaceChildren(h('div.gs-banner', terminalText(h, `// ${category.toUpperCase()}`)), wordGrid(h, grid), board);
       for (const [i, p] of order.entries()) {
         board.append(paperCard(h, i, clues.get(p.id) || '(silence)', p.name, '.gs-big'));
         playSfx('modem_chirp');
@@ -233,10 +235,11 @@ export default async function (ctx) {
       if (caught) {
         ctx.el.replaceChildren(
           glitchReveal(h, glitch.name),
+          wordGrid(h, grid),
           h('p.gs-note', `Glitch caught! But the intruder attempts a decrypt override...`));
         playSfx('bitcrush_glitch', 1.0);
         ctx.sfx('glitch');
-        const options = ctx.shuffle([word, ...ctx.shuffle(CATEGORIES[category].filter((w) => w !== word)).slice(0, 5)]);
+        const options = ctx.shuffle([...grid]);
         squad.forEach((p) => ctx.show(p, { title: 'Glitch caught!', wait: `${glitch.name} is guessing the word…` }));
         const g = await ctx.ask(glitch, {
           title: 'Last chance!', text: `Category: ${category}\nWhich one is the secret word?`,
