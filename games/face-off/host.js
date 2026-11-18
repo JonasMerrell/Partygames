@@ -1,9 +1,13 @@
-// Face-Off: the sample game. Each prompt goes to two players; everyone else
-// votes for the better answer. Two rounds, the second worth double.
+// Face-Off: each prompt goes to two players; everyone else votes for the
+// better answer. Two rounds (2nd worth double), plus a Round 3 "Last Lash"
+// shared-prompt finale with top-3 podium voting and triple points.
 import { PROMPTS } from './prompts.js';
 
 const ANSWER_TIME = 75;   // seconds to write both answers
 const VOTE_TIME = 20;
+const LAST_LASH_TIME = 60;
+const LAST_LASH_VOTE_TIME = 25;
+const PODIUM_BONUS = [1500, 750, 500];
 
 export default async function (ctx) {
   const { h } = ctx;
@@ -94,14 +98,129 @@ export default async function (ctx) {
     }
 
     ctx.music?.('party');
-    await scoreboard(ctx, score, round === 2 ? 'Final scores' : 'Scores after round 1', 7000);
+    await scoreboard(ctx, score, `Scores after round ${round}`, 7000);
   }
+
+  if (ctx.connected.length >= 3) await lastLash(ctx, score, deck);
 
   const best = Math.max(...score.values());
   const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
   ctx.sfx?.('win');
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won. Back to the lobby soon…` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'wins Face-Off!', 8000);
+}
+
+async function lastLash(ctx, score, deck) {
+  const { h } = ctx;
+  await ctx.say('Round 3: Last Lash', 'One shared prompt. Vote for your top picks — 3x points + podium bonuses!', 4500);
+  if (!deck.length) deck.push(...ctx.shuffle(PROMPTS));
+  const prompt = deck.pop();
+
+  const players = ctx.shuffle(ctx.connected);
+  const done = new Set();
+  const board = () => ctx.el.replaceChildren(
+    h('h1', 'Last Lash!'),
+    h('h2.prompt', prompt),
+    h('div.chips', players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
+      { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name))));
+  ctx.music?.('think');
+  board();
+
+  const got = await ctx.ask(players, {
+    title: 'Last Lash — Final Prompt',
+    text: prompt,
+    input: { placeholder: 'Your best answer', max: 80, submit: 'Send' },
+  }, {
+    timeout: LAST_LASH_TIME,
+    progress: false,
+    after: { wait: 'Locked in! Waiting for everyone else…' },
+    onAnswer: (p) => { done.add(p.id); board(); },
+  });
+  ctx.show('all', { wait: 'Look at the big screen!' });
+
+  const entries = ctx.shuffle(players.filter((p) => got.has(p.id)).map((p) => ({ p, text: got.get(p.id) })));
+  if (!entries.length) {
+    await ctx.say('No answers!', 'Everyone froze on the Last Lash.', 3500);
+  } else if (entries.length === 1) {
+    const only = entries[0];
+    const gain = 3000;
+    score.set(only.p.id, (score.get(only.p.id) || 0) + gain);
+    ctx.sfx?.('win');
+    ctx.el.replaceChildren(
+      h('h1', 'Last Lash Winner!'),
+      h('h2.prompt', prompt),
+      h('div.podium', h('div.ans.win', `🥇 ${only.text}`,
+        h('div.by', { style: { color: only.p.color } }, only.p.name),
+        h('div.votes', `Only answer · +${gain}`))));
+    await ctx.sleep(6000);
+  } else {
+    ctx.music?.('tense');
+    ctx.el.replaceChildren(
+      h('h1', 'Last Lash — Vote for your favourites!'),
+      h('h2.prompt', prompt),
+      h('div.lash-grid', entries.map((e) => h('div.lash-card', e.text))));
+
+    const voteCounts = new Map(entries.map((e) => [e.p.id, 0]));
+    const voters = ctx.connected;
+    const stopClock = ctx.clock(LAST_LASH_VOTE_TIME);
+    const allVotes = await Promise.all(voters.map(async (v) => {
+      const opts = entries.filter((e) => e.p.id !== v.id);
+      if (!opts.length) return [];
+      const maxPicks = Math.min(3, opts.length);
+      const view = {
+        title: maxPicks > 1 ? `Pick up to ${maxPicks} favourites!` : 'Pick your favourite!',
+        text: prompt,
+        choices: opts.map((e) => ({ label: e.text, value: e.p.id })),
+        ...(maxPicks > 1 ? { multi: { min: 1, max: maxPicks, submit: 'Cast votes' } } : {}),
+      };
+      const res = await ctx.ask(v, view, {
+        timeout: LAST_LASH_VOTE_TIME,
+        clock: false,
+        after: { wait: 'Votes counted!' },
+      });
+      const picked = res.get(v.id);
+      return Array.isArray(picked) ? picked : picked ? [picked] : [];
+    }));
+    stopClock();
+
+    for (const picks of allVotes) {
+      for (const pid of picks) {
+        if (voteCounts.has(pid)) voteCounts.set(pid, voteCounts.get(pid) + 1);
+      }
+    }
+    const totalVotes = [...voteCounts.values()].reduce((a, b) => a + b, 0) || 1;
+    const ranked = [...entries].sort((a, b) => voteCounts.get(b.p.id) - voteCounts.get(a.p.id));
+
+    let rankIdx = -1;
+    let prevVotes = Infinity;
+    const results = ranked.map((e) => {
+      const v = voteCounts.get(e.p.id);
+      if (v < prevVotes) { rankIdx++; prevVotes = v; }
+      const base = Math.round((v / totalVotes) * 1000 * 3);
+      const bonus = v > 0 && rankIdx < 3 ? PODIUM_BONUS[rankIdx] : 0;
+      const gain = base + bonus;
+      score.set(e.p.id, (score.get(e.p.id) || 0) + gain);
+      return { ...e, v, gain, bonus, rankIdx };
+    });
+
+    const medals = ['🥇', '🥈', '🥉'];
+    const podium = results.slice(0, 3);
+    ctx.sfx?.('win');
+    ctx.el.replaceChildren(
+      h('h1', 'Last Lash Podium'),
+      h('h2.prompt', prompt),
+      h('div.podium', podium.map((r) =>
+        h('div.ans' + (r.rankIdx === 0 && r.v > 0 ? '.win' : ''),
+          h('div.medal', medals[r.rankIdx] || ''),
+          r.text,
+          h('div.by', { style: { color: r.p.color } }, r.p.name),
+          h('div.votes', `${r.v} vote${r.v === 1 ? '' : 's'} · +${r.gain}`),
+          r.bonus ? h('div.sweep', `+${r.bonus} PODIUM BONUS!`) : null))));
+    await ctx.sleep(7500);
+  }
+
+  ctx.music?.('party');
+  await scoreboard(ctx, score, 'Final scores', 7000);
 }
 
 async function scoreboard(ctx, score, title, ms) {
@@ -135,5 +254,11 @@ css.textContent = `
   .sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
   .sbar div { height: 100%; border-radius: 99px; transition: width .8s; }
   .spts { text-align: right; font-variant-numeric: tabular-nums; }
+  .lash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: min(1200px, 100%); }
+  .lash-card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 2vh 1.5vw;
+    font-size: 1.3em; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+  .podium { display: flex; gap: 2vw; align-items: stretch; justify-content: center; width: 100%; max-width: 1400px; flex-wrap: wrap; }
+  .podium .ans { min-width: 260px; max-width: 420px; }
+  .medal { font-size: 1.5em; }
 `;
 document.head.append(css);
