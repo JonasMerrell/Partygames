@@ -18,25 +18,36 @@ export default function (ctx) {
     let digits = '';
     const shown = h('div.lsp-num');
     const go = h('button.big', { disabled: true, onclick: () => digits && answer(view, Number(digits)) }, k.submit || 'Lock in');
+    const fmtDigits = (s) => {
+      if (!s) return '0';
+      if (k.year) return s;
+      const [intPart, fracPart] = s.split('.');
+      const intFormatted = intPart ? Number(intPart).toLocaleString('en-US') : '0';
+      return fracPart !== undefined ? `${intFormatted}.${fracPart}` : intFormatted;
+    };
     const upd = () => {
-      shown.textContent = !digits ? '0' : k.year ? digits : Number(digits).toLocaleString('en-US');
+      shown.textContent = fmtDigits(digits);
       shown.classList.toggle('empty', !digits);
       go.disabled = !digits;
     };
     const press = (d) => {
       if (d === 'del') digits = digits.slice(0, -1);
       else if (d === 'clr') digits = '';
-      else if (digits.length < 12) digits = (digits === '0' ? '' : digits) + d;
+      else if (d === '.') {
+        if (!k.year && !digits.includes('.') && digits.length < 11) {
+          digits = (digits || '0') + '.';
+        }
+      } else if (digits.length < 12) digits = (digits === '0' ? '' : digits) + d;
       if (navigator.vibrate) navigator.vibrate(8);
       upd();
     };
-    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clr', '0', 'del'];
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del', 'clr'];
     ctx.el.replaceChildren(h('div.view',
       view.title && h('h2', view.title),
       h('p.view-text', k.question),
       h('div.lsp-display', shown, k.unit && h('span.lsp-unit', k.unit)),
-      h('div.lsp-keys', keys.map((d) => h('button.lsp-key' + (d.length > 1 ? '.fn' : ''),
-        { onclick: () => press(d) }, d === 'del' ? '⌫' : d === 'clr' ? 'C' : d))),
+      h('div.lsp-keys', keys.map((d) => h('button.lsp-key' + (d.length > 1 ? '.fn' : '') + (d === 'clr' ? '.wide' : ''),
+        { disabled: d === '.' && k.year, onclick: () => press(d) }, d === 'del' ? '⌫' : d === 'clr' ? 'Clear' : d))),
       go));
     upd();
   }
@@ -81,7 +92,10 @@ export default function (ctx) {
       if (mode === 'chips') {
         if (chips.length >= 2) chips.shift();
         chips.push(i);
-      } else if (stakeAmt > 0) stakeSlot = i;
+      } else {
+        if (stakeAmt === 0 && amounts.length) stakeAmt = amounts[0];
+        if (stakeAmt > 0) stakeSlot = i;
+      }
       if (navigator.vibrate) navigator.vibrate(10);
       draw();
     };
@@ -107,6 +121,8 @@ export default function (ctx) {
     .lsp-key { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 0; font-size: 1.6em; font-weight: 900; cursor: pointer; touch-action: manipulation; }
     .lsp-key:active { background: var(--accent); color: #120f1d; }
     .lsp-key.fn { color: var(--dim); }
+    .lsp-key.wide { grid-column: 1 / -1; padding: 10px 0; font-size: 1.1em; }
+    .lsp-key:disabled { opacity: .25; cursor: default; }
     .lsp-help { margin: 0; }
     .lsp-hint { margin: 0; color: var(--dim); font-size: .95em; }
     .lsp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

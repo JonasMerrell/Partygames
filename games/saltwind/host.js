@@ -248,7 +248,9 @@ export default async function (ctx) {
   while (game.phase.name !== 'over') {
     await ctx.sleep(400);
     tick();
-    if (Date.now() - rollAnim < 1600) render();
+    if (Date.now() - rollAnim >= 1500) {
+      ctx.el.querySelector('.sw-dice.sw-roll')?.classList.remove('sw-roll');
+    }
   }
   stopClock?.();
   render();

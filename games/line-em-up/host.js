@@ -25,43 +25,55 @@ export default async function (ctx) {
     const correct = [...items].sort((a, b) => a.v - b.v).map((x) => x.name);
     const fmt = (v) => (set.unit ? `${v.toLocaleString()}${set.unit}` : fmtYear(v));
     const done = new Set();
-    const board = () => ctx.el.replaceChildren(h('div.le-num', `${round} / ${ROUNDS}`), h('h1', set.q),
+    const chipsEl = h('div.chips');
+    const board = () => chipsEl.replaceChildren(
+      ...players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
+        { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name)),
+    );
+    ctx.el.replaceChildren(h('div.le-num', `${round} / ${ROUNDS}`), h('h1', set.q),
       h('div.le-row', items.map((x) => h('div.le-card', x.name))),
       h('p.le-dim', `${set.low} → ${set.high}`),
-      h('div.chips', players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
-        { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name))));
+      chipsEl);
     board();
 
     const lines = new Map();
+    const drafts = new Map();
     const when = new Map();
     const start = Date.now();
-    const deadline = start + TIME * 1000;
     const stop = ctx.clock(TIME);
-    await Promise.all(players.map(async (p) => {
-      const line = [];
-      while (line.length < items.length - 1 && Date.now() < deadline) {
-        const left = items.filter((x) => !line.includes(x.name));
-        const got = await ctx.ask(p, {
-          title: `${set.q}`,
-          text: `Tap the ${line.length ? 'next' : set.low.toLowerCase()} one.${line.length ? `\n\nSo far: ${line.join(' → ')}` : ''}`,
-          choices: left.map((x) => ({ label: x.name, value: x.name })),
-        }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: '…' } });
-        if (!got.has(p.id)) break;
-        line.push(got.get(p.id));
+    const off = ctx.on('message', (p, data) => {
+      if (data?.kind === 'lineup-draft' && data.round === round && Array.isArray(data.line)) {
+        drafts.set(p.id, data.line);
       }
-      if (line.length === items.length - 1) {
-        line.push(items.find((x) => !line.includes(x.name)).name);
-        lines.set(p.id, line);
-        when.set(p.id, Date.now() - start);
-        ctx.show(p, { title: 'Your line', text: line.join('\n↓\n'), wait: 'Waiting for the others…' });
-      }
-      done.add(p.id); board();
-    }));
+    });
+    await ctx.ask(players, {
+      lineup: {
+        round,
+        q: set.q,
+        low: set.low,
+        high: set.high,
+        items: items.map((x) => x.name),
+      },
+    }, {
+      timeout: TIME,
+      clock: false,
+      progress: false,
+      after: { wait: 'Waiting for the others…' },
+      onAnswer: (p, val) => {
+        if (Array.isArray(val)) {
+          lines.set(p.id, val);
+          when.set(p.id, Date.now() - start);
+        }
+        done.add(p.id);
+        board();
+      },
+    });
+    off();
     stop();
 
-    // Score
+    // Score (including partial drafts on timeout)
     const results = players.map((p) => {
-      const line = lines.get(p.id);
+      const line = lines.get(p.id) || drafts.get(p.id);
       const right = line ? line.filter((n, i) => correct[i] === n).length : 0;
       const perfect = right === items.length;
       return { p, line, right, perfect, ms: when.get(p.id) ?? Infinity };

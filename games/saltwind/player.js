@@ -223,12 +223,17 @@ export default function (ctx) {
     if (mode === 'charts') return { pick, panel: chartsPanel(me) };
 
     if (s.offer?.from === me.id) panel.push(myOfferCard());
+    const bestRate = Math.min(...RES.map((r) => me.rates[r]));
+    const twoToOne = RES.filter((r) => me.rates[r] === 2).map((r) => RES_INFO[r].icon).join('');
+    const harbourBadge = bestRate < 4
+      ? h('div.sw-cost', twoToOne ? `⚓ 2:1 ${twoToOne}` : '⚓ 3:1')
+      : null;
     panel.push(h('div.sw-actions',
       btn(h('span', '🌉 Bridge', costLine(COST.bridge)), buildMode('bridge'), { disabled: !can(COST.bridge) || !left.bridge }),
       btn(h('span', '🛖 Hut', costLine(COST.hut)), buildMode('hut'), { disabled: !can(COST.hut) || !left.hut }),
       btn(h('span', '🗼 Lighthouse', costLine(COST.lighthouse)), buildMode('lighthouse'), { disabled: !can(COST.lighthouse) || !left.lighthouse || !me.legal.lighthouses.length }),
       btn(h('span', '📜 Buy chart', costLine(COST.chart)), () => act({ a: 'chart' }), { disabled: !can(COST.chart) || !s.deck }),
-      btn('🤝 Trade', () => { mode = 'trade'; render(); }),
+      btn(h('span', '🤝 Trade', harbourBadge), () => { mode = 'trade'; render(); }),
       btn(`🗺️ My charts (${me.charts.length + me.newCharts.length})`, () => { mode = 'charts'; render(); }),
     ), btn('End turn ⏭', () => act({ a: 'end' }), { cls: 'end' }));
     return { pick, panel };
