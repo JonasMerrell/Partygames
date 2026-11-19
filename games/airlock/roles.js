@@ -1,45 +1,45 @@
 // Airlock: teams and roles. Shared by host.js (TV) and player.js (phones).
 
 export const TEAMS = {
-  crew: { name: 'Crew', color: '#3fd6c6', dark: '#0d3b3a' },
-  swarm: { name: 'Swarm', color: '#ff4f9a', dark: '#4a0f2c' },
-  drift: { name: 'Drifter', color: '#b9b2d6', dark: '#2e2a40' },
+  crew: { name: 'Blue Team', color: '#3b82f6', dark: '#0f2454' },
+  swarm: { name: 'Red Team', color: '#ef4444', dark: '#4a0e12' },
+  drift: { name: 'Grey', color: '#9ca3af', dark: '#262b36' },
 };
 
 export const ROLES = {
   captain: {
-    name: 'Captain', team: 'crew', key: true,
-    goal: 'Team Crew. Stay away from the Mimic. The Crew wins if you end the game in a different module from the Mimic.',
+    name: 'President', team: 'crew', key: true,
+    goal: 'Blue Team. Stay away from the Bomber. The Blue Team wins if you end the game in a different room from the Bomber.',
   },
   mimic: {
-    name: 'Mimic', team: 'swarm', key: true,
-    goal: 'Team Swarm. Hunt the Captain. The Swarm wins if you end the game in the same module as the Captain.',
+    name: 'Bomber', team: 'swarm', key: true,
+    goal: 'Red Team. Hunt the President. The Red Team wins if you end the game in the same room as the President.',
   },
   deckhand: {
-    name: 'Deckhand', team: 'crew',
-    goal: 'Team Crew. Find the Captain and keep the Mimic out of their module.',
+    name: 'Blue Team', team: 'crew',
+    goal: 'Blue Team. Find the President and keep the Bomber out of their room.',
   },
   spawn: {
-    name: 'Spawn', team: 'swarm',
-    goal: 'Team Swarm. Find the Captain and get the Mimic into the same module.',
+    name: 'Red Team', team: 'swarm',
+    goal: 'Red Team. Find the President and get the Bomber into the same room.',
   },
   scanner: {
-    name: 'Scanner', team: 'crew', power: true,
-    goal: 'Team Crew. Keep the Mimic away from the Captain. Once per game you can secretly scan the card of someone in your module. They will not know.',
+    name: 'Blue Spy', team: 'crew', power: true,
+    goal: 'Blue Team. Keep the Bomber away from the President. Once per game you can secretly scan the card of someone in your room. They will not know.',
   },
   lurker: {
-    name: 'Lurker', team: 'swarm', power: true,
-    goal: 'Team Swarm. Get the Mimic to the Captain. Once per game you can secretly peek at the card of someone in your module. They will not know.',
+    name: 'Red Spy', team: 'swarm', power: true,
+    goal: 'Red Team. Get the Bomber to the President. Once per game you can secretly peek at the card of someone in your room. They will not know.',
   },
   drifter: {
-    name: 'Drifter', team: 'drift',
-    goal: 'No team. You are on nobody\'s side. You win alone if you end the game in a different module from the Mimic.',
+    name: 'Survivor', team: 'drift',
+    goal: 'Grey team. You are on nobody\'s side. You win alone if you end the game in a different room from the Bomber.',
   },
 };
 
-export const MODULES = { A: 'Module A', B: 'Module B' };
+export const MODULES = { A: 'Room A', B: 'Room B' };
 
-/** Cards for n players: always a Captain and a Mimic, equal teams, a Drifter if n is odd. */
+/** Cards for n players: always a President and a Bomber, equal teams, a Survivor if n is odd. */
 export function dealRoles(n, shuffle) {
   const roles = ['captain', 'mimic'];
   let each = Math.floor(n / 2) - 1;
@@ -49,7 +49,7 @@ export function dealRoles(n, shuffle) {
   return shuffle(roles);
 }
 
-/** How many people each chief sends through the airlock, per round. */
+/** How many people each leader sends through the airlock, per round. */
 export function transfers(n) {
   if (n >= 14) return [2, 2, 1];
   if (n >= 10) return [2, 1, 1];

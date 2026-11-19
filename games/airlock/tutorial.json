@@ -1,18 +1,18 @@
 [
   {
     "title": "Two rooms, two teams",
-    "text": "Everyone gets a secret card: Crew or Swarm. Split into two real rooms, the station modules.",
+    "text": "Everyone gets a secret card: Blue Team or Red Team. Split into two real rooms.",
     "scene": [
       {
-        "icon": "\ud83e\uddd1\u200d\ud83d\ude80",
-        "label": "Crew"
+        "icon": "🔵",
+        "label": "Blue Team"
       },
       {
-        "icon": "\ud83d\udc7e",
-        "label": "Swarm"
+        "icon": "🔴",
+        "label": "Red Team"
       },
       {
-        "tv": "Module A | Module B"
+        "tv": "Room A | Room B"
       }
     ],
     "audio": "audio/tut_1.wav",
@@ -20,17 +20,17 @@
   },
   {
     "title": "Two key cards",
-    "text": "The Crew has the Captain. The Swarm has the Mimic. Everyone else is a regular member of a team.",
+    "text": "The Blue Team has the President. The Red Team has the Bomber. Everyone else is a regular member of a team.",
     "scene": [
       {
-        "card": "CAPTAIN",
-        "color": "#5fa8d3",
-        "label": "Crew"
+        "card": "PRESIDENT",
+        "color": "#3b82f6",
+        "label": "Blue Team"
       },
       {
-        "card": "MIMIC",
-        "color": "#e8553d",
-        "label": "Swarm",
+        "card": "BOMBER",
+        "color": "#ef4444",
+        "label": "Red Team",
         "fx": "shake"
       }
     ],
@@ -42,7 +42,7 @@
     "text": "Show your card to people you trust, from your phone, or keep it hidden. Talk, bluff and work out who is who.",
     "scene": [
       {
-        "phone": "Your card: Crew",
+        "phone": "Your card: Blue Team",
         "buttons": [
           "Show card",
           "Show colour only"
@@ -53,7 +53,7 @@
         "icon": "\ud83e\udd1d"
       },
       {
-        "phone": "Ben showed you: Crew"
+        "phone": "Ben showed you: Blue Team"
       }
     ],
     "flow": true,
@@ -61,11 +61,11 @@
     "ms": 8740
   },
   {
-    "title": "Chiefs and the airlock",
-    "text": "Each room elects a chief. At the end of every round the chiefs send people through the airlock to the other room.",
+    "title": "Leaders and the airlock",
+    "text": "Each room elects a leader. At the end of every round the leaders send people through the airlock to the other room.",
     "scene": [
       {
-        "phone": "Vote for chief",
+        "phone": "Vote for leader",
         "buttons": [
           "Ana",
           "Cy",
@@ -89,22 +89,22 @@
   },
   {
     "title": "Who wins",
-    "text": "After the last round: if the Mimic is in the same room as the Captain, the Swarm wins. Otherwise the Crew wins.",
+    "text": "After the last round: if the Bomber is in the same room as the President, the Red Team wins. Otherwise the Blue Team wins.",
     "scene": [
       {
-        "card": "MIMIC",
-        "color": "#e8553d"
+        "card": "BOMBER",
+        "color": "#ef4444"
       },
       {
         "icon": "\u2795"
       },
       {
-        "card": "CAPTAIN",
-        "color": "#5fa8d3"
+        "card": "PRESIDENT",
+        "color": "#3b82f6"
       },
       {
-        "icon": "\ud83d\udc7e",
-        "label": "Swarm wins"
+        "icon": "💣",
+        "label": "Red Team wins"
       }
     ],
     "audio": "audio/tut_5.wav",

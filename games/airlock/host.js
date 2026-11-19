@@ -20,12 +20,12 @@ const MOVE_TIME = 20;
 export default async function (ctx) {
   const { h } = ctx;
   injectCss();
-  const card = (role) => ctx.asset(`cards/${role}.svg`);
+  const card = (role) => ctx.asset(`cards/${role}.png`);
   const teamCard = (team) => ctx.asset(`cards/team-${team}.svg`);
 
   const everyone = ctx.shuffle(ctx.connected);
   const n = everyone.length;
-  if (n < 6) return ctx.say('Not enough crew', 'Airlock needs at least 6 players.', 5000);
+  if (n < 6) return ctx.say('Not enough players', 'Airlock needs at least 6 players.', 5000);
 
   // ---------- state ----------
   const S = {
@@ -76,7 +76,7 @@ export default async function (ctx) {
       drawRound();
     } else if (d.a === 'abdicate' && S.chief[r] === me && sameRoom(d.to)) {
       S.chief[r] = d.to;
-      flash(`${name(me)} stepped down — ${name(d.to)} is the new chief of ${MODULES[r]}!`);
+      flash(`${name(me)} stepped down — ${name(d.to)} is the new leader of ${MODULES[r]}!`);
       sfx('ding');
       pushAll();
       drawRound();
@@ -106,7 +106,7 @@ export default async function (ctx) {
   put(h('div.al-say',
     h('img.al-back', { src: card('back') }),
     h('h1', 'Check your card'),
-    h('p.sub', 'Keep it secret. Then look at which module you start in.')));
+    h('p.sub', 'Keep it secret. Then look at which room you start in.')));
   await Promise.all(ids.map((id) => {
     const role = ROLES[S.role.get(id)];
     return ctx.ask(id, {
@@ -117,7 +117,7 @@ export default async function (ctx) {
       me: meOf(id),
     }, { timeout: 40, clock: false, after: {
       title: `Go to ${MODULES[S.room.get(id)]}`,
-      text: S.room.get(id) === 'A' ? 'Module A is the room with the TV.' : 'Module B is the other room.',
+      text: S.room.get(id) === 'A' ? 'Room A is the room with the TV.' : 'Room B is the other room.',
       wait: 'Waiting for everyone to read their card…',
       me: meOf(id),
     } });
@@ -128,22 +128,22 @@ export default async function (ctx) {
   for (const id of ids) {
     ctx.show(id, {
       title: `Go to ${MODULES[S.room.get(id)]}`,
-      text: S.room.get(id) === 'A' ? 'Module A is the room with the TV.' : 'Module B is the other room. Take your phone!',
+      text: S.room.get(id) === 'A' ? 'Room A is the room with the TV.' : 'Room B is the other room. Take your phone!',
       wait: 'Round 1 starts in a moment…', buzz: true, me: meOf(id),
     });
   }
-  drawModules('Split up!', 'Go to your module. Module A stays with the TV.');
+  drawModules('Split up!', 'Go to your room. Room A stays with the TV.');
   await ctx.countdown(MOVE_TIME);
 
   // ---------- election ----------
   S.phase = 'elect';
   S.endsAt = Date.now() + ELECT_TIME * 1000;
-  drawModules('Elect your chiefs', 'Vote on your phone. Chiefs decide who goes through the airlock.');
+  drawModules('Elect your leaders', 'Vote on your phone. Leaders decide who goes through the airlock.');
   await Promise.all(['A', 'B'].map(async (r) => {
     const mem = members(r);
     const got = await ctx.ask(mem, {
-      title: 'Elect your chief',
-      text: `Who leads ${MODULES[r]}? The chief picks who gets sent through the airlock. You can switch your vote later.`,
+      title: 'Elect your leader',
+      text: `Who leads ${MODULES[r]}? The leader picks who gets sent through the airlock. You can switch your vote later.`,
       choices: mem.map((id) => ({ label: name(id), value: id })),
       endsAt: S.endsAt,
     }, { timeout: ELECT_TIME, after: { wait: 'Vote in. Waiting for the others…', endsAt: S.endsAt } });
@@ -178,10 +178,10 @@ export default async function (ctx) {
     const k = Math.min(hostages[round - 1], members('A').length - 1, members('B').length - 1);
     for (const id of ids) {
       if (id !== S.chief.A && id !== S.chief.B) ctx.show(id, {
-        title: 'Airlock cycling', wait: `Your chief, ${name(S.chief[S.room.get(id)])}, is choosing who goes…`, me: meOf(id), endsAt: S.endsAt,
+        title: 'Airlock cycling', wait: `Your leader, ${name(S.chief[S.room.get(id)])}, is choosing who goes…`, me: meOf(id), endsAt: S.endsAt,
       });
     }
-    drawModules('Airlock cycling', `Chiefs: pick ${k} ${k === 1 ? 'person' : 'people'} to send to the other module.`);
+    drawModules('Airlock cycling', `Leaders: pick ${k} ${k === 1 ? 'person' : 'people'} to send to the other room.`);
     const sent = {};
     await Promise.all(['A', 'B'].map(async (r) => {
       const chief = S.chief[r];
@@ -232,33 +232,33 @@ export default async function (ctx) {
     ctx.show(id, {
       title: won(id) ? 'You won!' : 'You lost',
       image: card(S.role.get(id)),
-      text: together ? 'The Mimic reached the Captain. The Swarm takes the station.' : 'The Captain escaped the Mimic. The Crew holds the station.',
-      color: won(id) ? TEAMS[role.team].color : '#a9a2c8', buzz: true,
+      text: together ? 'The Bomber reached the President. Red Team wins.' : 'The President escaped the Bomber. Blue Team wins.',
+      color: won(id) ? TEAMS[role.team].color : '#9ca3af', buzz: true,
     });
   }
-  put(h('div.al-say', h('h1', 'Where is the Captain?')));
+  put(h('div.al-say', h('h1', 'Where is the President?')));
   await ctx.sleep(2500);
   put(h('div.al-reveal',
-    revealCard(captain, 'The Captain')),
+    revealCard(captain, 'The President')),
   h('p.sub', `${name(captain)} ended in ${MODULES[S.room.get(captain)]}`));
   await ctx.sleep(3500);
-  put(h('div.al-say', h('h1', 'And the Mimic?')));
+  put(h('div.al-say', h('h1', 'And the Bomber?')));
   await ctx.sleep(2500);
-  put(h('div.al-reveal', revealCard(captain, 'The Captain'), revealCard(mimic, 'The Mimic')),
-    h('h1.al-result', { style: { color: TEAMS[winner].color } }, together ? 'The Swarm takes the station!' : 'The Crew holds the station!'),
-    h('p.sub', together ? `Both in ${MODULES[S.room.get(captain)]}.` : 'They ended in different modules.'));
+  put(h('div.al-reveal', revealCard(captain, 'The President'), revealCard(mimic, 'The Bomber')),
+    h('h1.al-result', { style: { color: TEAMS[winner].color } }, together ? 'Red Team wins!' : 'Blue Team wins!'),
+    h('p.sub', together ? `Both in ${MODULES[S.room.get(captain)]}.` : 'They ended in different rooms.'));
   sfx('win');
   await ctx.sleep(6000);
-  // everyone's cards, by module
+  // everyone's cards, by room
   put(
-    h('h1.al-result', { style: { color: TEAMS[winner].color } }, together ? 'Swarm wins' : 'Crew wins'),
+    h('h1.al-result', { style: { color: TEAMS[winner].color } }, together ? 'Red Team wins' : 'Blue Team wins'),
     h('div.al-ship.al-final', ['A', 'B'].map((r) => h('div.al-mod',
       h('h2', MODULES[r]),
       h('div.al-cards', members(r).map((id) => h('div.al-mini' + (won(id) ? '.won' : ''),
         h('img', { src: card(S.role.get(id)) }),
         h('span', { style: { color: color(id) } }, name(id)))))))),
     ids.some((id) => S.role.get(id) === 'drifter')
-      ? h('p.sub', ids.filter((id) => S.role.get(id) === 'drifter').map((id) => `Drifter ${name(id)} ${won(id) ? 'got away from the Mimic and wins too.' : 'got stuck with the Mimic.'}`).join(' '))
+      ? h('p.sub', ids.filter((id) => S.role.get(id) === 'drifter').map((id) => `Survivor ${name(id)} ${won(id) ? 'got away from the Bomber and wins too.' : 'got stuck with the Bomber.'}`).join(' '))
       : null);
   await ctx.sleep(15000);
 
@@ -281,12 +281,12 @@ export default async function (ctx) {
     put(h('div.al-intro',
       h('div.al-introcards', ['captain', 'back', 'mimic'].map((r) => h('img', { src: card(r) }))),
       h('h1', 'Airlock'),
-      h('p.lead', 'The station is split into two modules: this room and another one. Somewhere on board are the Captain and a shapeshifting Mimic.'),
+      h('p.lead', 'The game is split into two rooms: this room and another one. Somewhere among you are the President and the Bomber.'),
       h('ul.al-rules',
-        h('li', h('b', { style: { color: TEAMS.crew.color } }, 'Crew'), ' wins if the Captain ends up in a different module from the Mimic.'),
-        h('li', h('b', { style: { color: TEAMS.swarm.color } }, 'Swarm'), ' wins if the Mimic ends up in the same module as the Captain.'),
-        h('li', 'Use your phone to show your card or just your colour to someone in your module. Trust carefully.'),
-        h('li', 'Each module elects a chief. When the timer runs out, chiefs send people through the airlock.'),
+        h('li', h('b', { style: { color: TEAMS.crew.color } }, 'Blue Team'), ' wins if the President ends up in a different room from the Bomber.'),
+        h('li', h('b', { style: { color: TEAMS.swarm.color } }, 'Red Team'), ' wins if the Bomber ends up in the same room as the President.'),
+        h('li', 'Use your phone to show your card or just your colour to someone in your room. Trust carefully.'),
+        h('li', 'Each room elects a leader. When the timer runs out, leaders send people through the airlock.'),
         h('li', 'Three rounds, then the airlock seals for good. Then the cards are revealed.')),
       h('p.sub', 'Pick a game length:'),
       h('div.row', Object.entries(LENGTHS).map(([k, v]) => h('button' + (k === 'standard' ? '.big' : '.ghost'),
@@ -330,7 +330,7 @@ export default async function (ctx) {
     for (const id of mem) {
       if (id !== S.chief[r] && voteCount(id) > mem.length / 2) {
         S.chief[r] = id;
-        flash(`${name(id)} is the new chief of ${MODULES[r]}!`);
+        flash(`${name(id)} is the new leader of ${MODULES[r]}!`);
         sfx('ding');
         return true;
       }
@@ -375,7 +375,7 @@ export default async function (ctx) {
     if (S.phase !== 'round') return;
     const k = Math.min(hostages[S.round - 1], members('A').length - 1);
     drawModules(`Round ${S.round} of ${S.rounds}`,
-      `When time runs out, each chief sends ${k} ${k === 1 ? 'person' : 'people'} through the airlock.`,
+      `When time runs out, each leader sends ${k} ${k === 1 ? 'person' : 'people'} through the airlock.`,
       h('div.row',
         S.round === S.rounds ? h('p.al-last', 'Last round! The airlock seals after this.') : null,
         h('button.ghost.sm', { onclick: () => S.doSkip?.() }, 'Open the airlock now')));
@@ -409,7 +409,7 @@ export default async function (ctx) {
         h('div.al-mod', h('h2', 'A → B'), h('div.al-people', sent.A.map((id) => h('div.chip.al-chip.al-go', { style: { '--c': color(id) } }, name(id))))),
         h('div.al-lock.open', h('img', { src: card('back') })),
         h('div.al-mod', h('h2', 'B → A'), h('div.al-people', sent.B.map((id) => h('div.chip.al-chip.al-go', { style: { '--c': color(id) } }, name(id)))))),
-      h('p.sub', last ? 'Final positions are locked in…' : 'Go to your new module now.'));
+      h('p.sub', last ? 'Final positions are locked in…' : 'Go to your new room now.'));
   }
 
 }

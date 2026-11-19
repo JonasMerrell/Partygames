@@ -1,9 +1,9 @@
 {
   "name": "Airlock",
   "inspiredBy": "Two Rooms and a Boom",
-  "description": "Hidden teams in two rooms. Show your card to people you trust, elect a chief, and trade crew through the airlock. Will the Mimic reach the Captain?",
-  "icon": "🛰️",
-  "color": "#3fd6c6",
+  "description": "Hidden teams in two rooms. Show your card to people you trust, elect a leader, and trade players through the airlock. Will the Bomber reach the President?",
+  "icon": "💣",
+  "color": "#3b82f6",
   "minPlayers": 6,
   "maxPlayers": 16,
   "music": "think"

@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4f9a"/><stop offset="1" stop-color="#4a0f2c"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#4a0e12"/></linearGradient></defs>
 <rect x="4" y="4" width="292" height="412" rx="26" fill="url(#g)" stroke="#120f1d" stroke-width="8"/>
-<circle cx="150" cy="190" r="90" fill="none" stroke="#120f1d" stroke-width="8" opacity=".5"/>
-<circle cx="150" cy="190" r="56" fill="#120f1d" opacity=".35"/>
-<text x="150" y="384" text-anchor="middle" font-family="Nunito, ui-rounded, system-ui, sans-serif" font-weight="900" font-size="30" letter-spacing="6" fill="#120f1d">SWARM</text>
+<circle cx="150" cy="200" r="76" fill="#4a0e12" fill-opacity=".5" stroke="#120f1d" stroke-width="8"/>
+<path d="M180 132 Q196 108 214 114" fill="none" stroke="#ffd34d" stroke-width="8" stroke-linecap="round"/>
+<circle cx="218" cy="116" r="10" fill="#ffd34d" stroke="#120f1d" stroke-width="4"/>
+<polygon points="150,152 162,184 196,184 168,204 178,238 150,218 122,238 132,204 104,184 138,184" fill="#fee2e2" stroke="#120f1d" stroke-width="5" stroke-linejoin="round"/>
+<rect x="20" y="350" width="260" height="48" rx="14" fill="#120f1d"/>
+<text x="150" y="384" text-anchor="middle" font-family="Nunito, ui-rounded, system-ui, sans-serif" font-weight="900" font-size="24" letter-spacing="4" fill="#ef4444">RED TEAM</text>
 </svg>

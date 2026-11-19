@@ -7,7 +7,7 @@ export default function (ctx) {
   const { h } = ctx;
   injectCss();
   ctx.el.classList.add('al-game');
-  const card = (role) => ctx.asset(`cards/${role}.svg`);
+  const card = (role) => ctx.asset(`cards/${role}.png`);
   const teamCard = (team) => ctx.asset(`cards/team-${team}.svg`);
   const KEY = `airlock.seen.${ctx.me.id}`;
   let dismissed = 0;
@@ -72,24 +72,24 @@ export default function (ctx) {
         s.what === 'card' ? `${ROLES[s.role].name} (${TEAMS[s.team].name})` : `${TEAMS[s.team].name} colour`,
         s.scan ? ' · scanned' : ''))) : [h('p.al-dim', 'Nobody has shown you anything yet.')];
 
-    ctx.el.replaceChildren(h('div.al-phone', { style: { '--accent': '#9aa6ff' } },
+    ctx.el.replaceChildren(h('div.al-phone', { style: { '--accent': '#3b82f6' } },
       h('div.al-head',
         h('div', h('b', a.roomName), h('span.al-dim', ` · Round ${a.round}/${a.rounds}`)),
         clock),
       h('div.al-chief',
-        h('div', '★ Chief: ', h('b', chiefName),
+        h('div', '★ Leader: ', h('b', chiefName),
           iAmChief ? h('span.al-dim', ' · you pick who leaves') : null,
           a.myVotes ? h('span.al-dim', ` · ${a.myVotes} back${a.myVotes === 1 ? 's' : ''} you`) : null),
         iAmChief && a.mates.length ? h('button.al-btn.al-abdicate', { onclick: () => { abdicating = true; redraw(); } }, 'Abdicate') : null),
       a.flash ? h('div.al-flash', a.flash) : null,
       mine,
       a.powerLeft ? h('button.big.al-power', { onclick: () => { scanning = true; redraw(); } },
-        a.role === 'scanner' ? 'Use scanner: see one card secretly' : 'Lurk: peek at one card secretly') : null,
-      h('h3', 'In your module'),
+        a.role === 'scanner' ? 'Blue Spy: scan one card secretly' : 'Red Spy: peek at one card secretly') : null,
+      h('h3', 'In your room'),
       a.mates.length ? h('div.al-rows', rows) : h('p.al-dim', 'Nobody else is here.'),
       h('button.al-btn.vote.self' + (a.vote === ctx.me.id ? '.on' : ''), { onclick: () => ctx.send({ a: 'vote', for: ctx.me.id }) },
-        a.vote === ctx.me.id ? 'You back yourself as chief' : 'Back yourself as chief'),
-      h('p.al-dim.al-tip', 'A player backed by more than half the module becomes chief.'),
+        a.vote === ctx.me.id ? 'You back yourself as leader' : 'Back yourself as leader'),
+      h('p.al-dim.al-tip', 'A player backed by more than half the room becomes leader.'),
       h('h3', 'Shown to you'),
       h('div.al-seenlist', seen)));
 
@@ -131,8 +131,8 @@ export default function (ctx) {
 
   function abdicateSheet(a) {
     return overlay(
-      h('h2', 'Step down as chief'),
-      h('p.al-dim', 'Choose who takes over leadership of your module.'),
+      h('h2', 'Step down as leader'),
+      h('p.al-dim', 'Choose who takes over leadership of your room.'),
       h('div.choices', a.mates.map((m) => h('button.choice', {
         onclick: () => { ctx.send({ a: 'abdicate', to: m.id }); abdicating = false; redraw(); },
       }, m.name))),
@@ -189,7 +189,7 @@ function injectCss() {
     border-radius: 14px; padding: 8px 8px 8px 14px; }
   .al-name { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .al-name small { color: var(--dim); font-weight: 700; }
-  .al-btn { background: var(--accent); color: #120f1d; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
+  .al-btn { background: var(--accent); color: #ffffff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
   .al-btn.done { background: var(--bg2); color: var(--dim); }
   .al-btn.vote { background: var(--bg2); color: var(--fg); border: 2px solid #ffd34d55; }
   .al-btn.vote.on { background: #ffd34d; color: #120f1d; }
