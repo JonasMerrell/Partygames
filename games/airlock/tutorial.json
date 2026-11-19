@@ -61,8 +61,8 @@
     "ms": 8740
   },
   {
-    "title": "Leaders and the airlock",
-    "text": "Each room elects a leader. At the end of every round the leaders send people through the airlock to the other room.",
+    "title": "Leaders and hostages",
+    "text": "Each room elects a leader. At the end of every round the leaders swap hostages between rooms.",
     "scene": [
       {
         "phone": "Vote for leader",
@@ -75,7 +75,7 @@
       },
       {
         "icon": "\ud83d\udeaa",
-        "label": "airlock",
+        "label": "hostages",
         "fx": "pulse"
       },
       {

@@ -1,4 +1,4 @@
-// Airlock: teams and roles. Shared by host.js (TV) and player.js (phones).
+// Two Rooms and a Boom: teams and roles. Shared by host.js (TV) and player.js (phones).
 
 export const TEAMS = {
   crew: { name: 'Blue Team', color: '#3b82f6', dark: '#0f2454' },
@@ -24,12 +24,24 @@ export const ROLES = {
     goal: 'Red Team. Find the President and get the Bomber into the same room.',
   },
   scanner: {
-    name: 'Blue Spy', team: 'crew', power: true,
-    goal: 'Blue Team. Keep the Bomber away from the President. Once per game you can secretly scan the card of someone in your room. They will not know.',
+    name: 'Blue Spy', team: 'crew', apparentTeam: 'swarm',
+    goal: 'Blue Team, but you look like Red Team! When you colour-share, you appear as Red Team. Keep the Bomber away from the President.',
   },
   lurker: {
-    name: 'Red Spy', team: 'swarm', power: true,
-    goal: 'Red Team. Get the Bomber to the President. Once per game you can secretly peek at the card of someone in your room. They will not know.',
+    name: 'Red Spy', team: 'swarm', apparentTeam: 'crew',
+    goal: 'Red Team, but you look like Blue Team! When you colour-share, you appear as Blue Team. Get the Bomber to the President.',
+  },
+  doctor: {
+    name: 'Doctor', team: 'crew',
+    goal: 'Blue Team. You MUST full-card share with the President before the game ends, or Blue Team loses!',
+  },
+  engineer: {
+    name: 'Engineer', team: 'swarm',
+    goal: 'Red Team. You MUST full-card share with the Bomber before the game ends, or Red Team loses!',
+  },
+  gambler: {
+    name: 'Gambler', team: 'drift',
+    goal: 'Grey Team. Before the final reveal, bet on whether Blue Team, Red Team, or Neither team won. Guess right to win!',
   },
   drifter: {
     name: 'Survivor', team: 'drift',
@@ -39,17 +51,18 @@ export const ROLES = {
 
 export const MODULES = { A: 'Room A', B: 'Room B' };
 
-/** Cards for n players: always a President and a Bomber, equal teams, a Survivor if n is odd. */
-export function dealRoles(n, shuffle) {
+/** Cards for n players: always a President and a Bomber, balanced teams, optional Doctor/Engineer & Grey role. */
+export function dealRoles(n, shuffle, opts = {}) {
   const roles = ['captain', 'mimic'];
   let each = Math.floor(n / 2) - 1;
-  if (n >= 8) { roles.push('scanner', 'lurker'); each--; }
+  if (opts.doctorEngineer && each > 0) { roles.push('doctor', 'engineer'); each--; }
+  if (n >= 8 && each > 0) { roles.push('scanner', 'lurker'); each--; }
   for (let i = 0; i < each; i++) roles.push('deckhand', 'spawn');
-  if (n % 2) roles.push('drifter');
+  if (n % 2 === 1) roles.push(opts.grey === 'survivor' ? 'drifter' : 'gambler');
   return shuffle(roles);
 }
 
-/** How many people each leader sends through the airlock, per round. */
+/** How many hostages each leader swaps per round. */
 export function transfers(n) {
   if (n >= 14) return [2, 2, 1];
   if (n >= 10) return [2, 1, 1];

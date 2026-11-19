@@ -1,5 +1,5 @@
-// Airlock phone screen. During a round the host sends a view with an
-// `airlock` field: your card, the people in your module, chief votes and the
+// Two Rooms and a Boom phone screen. During a round the host sends a view with an
+// `airlock` field: your card, the people in your room, leader votes and the
 // cards people have shown you. Everything else is a standard view.
 import { ROLES, TEAMS } from './roles.js';
 
@@ -15,20 +15,36 @@ export default function (ctx) {
   let tick = null;
   let peek = false;
   let sheet = null;       // { id, name } of the person you're about to show something to
-  let scanning = false;
   let abdicating = false;
   let last = null;
+
+  function startClock(el, endsAt) {
+    const upd = () => {
+      const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+      el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      el.classList.toggle('urgent', left <= 10);
+    };
+    upd();
+    tick = setInterval(upd, 500);
+  }
 
   ctx.on('view', (view) => {
     clearInterval(tick);
     if (view?.airlock) {
-      // Keep an open share/scan sheet across live updates, unless that person left.
+      // Keep an open share/abdicate sheet across live updates, unless that person left.
       if (sheet && !view.airlock.mates.some((m) => m.id === sheet.id)) sheet = null;
-      if (scanning && !view.airlock.powerLeft) scanning = false;
       if (abdicating && (view.airlock.chief !== ctx.me.id || !view.airlock.mates.length)) abdicating = false;
       last = view; drawRound(view.airlock);
     } else {
-      sheet = null; scanning = false; abdicating = false; last = null; ctx.renderView(view); if (view?.me?.role) ctx.el.append(myCardFooter(view.me.role)); }
+      sheet = null; abdicating = false; last = null;
+      ctx.renderView(view);
+      if (view?.endsAt) {
+        const subclock = h('div.al-subclock');
+        startClock(subclock, view.endsAt);
+        ctx.el.prepend(subclock);
+      }
+      if (view?.me?.role) ctx.el.append(myCardFooter(view.me.role));
+    }
   });
 
   function myCardFooter(role) {
@@ -40,14 +56,8 @@ export default function (ctx) {
 
   function drawRound(a) {
     const role = ROLES[a.role];
-    const team = TEAMS[role.team];
     const clock = h('span.al-clock');
-    const upd = () => {
-      const left = Math.max(0, Math.round((a.endsAt - Date.now()) / 1000));
-      clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-      clock.classList.toggle('urgent', left <= 10);
-    };
-    upd(); tick = setInterval(upd, 500);
+    startClock(clock, a.endsAt);
 
     const iAmChief = a.chief === ctx.me.id;
     const chiefName = iAmChief ? 'You' : a.mates.find((m) => m.chief)?.name || '?';
@@ -69,8 +79,7 @@ export default function (ctx) {
     const seen = a.seen.length ? a.seen.map((s) => h('button.al-seen', { onclick: () => popup(s, true) },
       h('img', { src: s.what === 'card' ? card(s.role) : teamCard(s.team) }),
       h('span', h('b', s.name), h('br'),
-        s.what === 'card' ? `${ROLES[s.role].name} (${TEAMS[s.team].name})` : `${TEAMS[s.team].name} colour`,
-        s.scan ? ' · scanned' : ''))) : [h('p.al-dim', 'Nobody has shown you anything yet.')];
+        s.what === 'card' ? `${ROLES[s.role].name} (${TEAMS[s.team].name})` : `${TEAMS[s.team].name} colour`))) : [h('p.al-dim', 'Nobody has shown you anything yet.')];
 
     ctx.el.replaceChildren(h('div.al-phone', { style: { '--accent': '#3b82f6' } },
       h('div.al-head',
@@ -83,8 +92,6 @@ export default function (ctx) {
         iAmChief && a.mates.length ? h('button.al-btn.al-abdicate', { onclick: () => { abdicating = true; redraw(); } }, 'Abdicate') : null),
       a.flash ? h('div.al-flash', a.flash) : null,
       mine,
-      a.powerLeft ? h('button.big.al-power', { onclick: () => { scanning = true; redraw(); } },
-        a.role === 'scanner' ? 'Blue Spy: scan one card secretly' : 'Red Spy: peek at one card secretly') : null,
       h('h3', 'In your room'),
       a.mates.length ? h('div.al-rows', rows) : h('p.al-dim', 'Nobody else is here.'),
       h('button.al-btn.vote.self' + (a.vote === ctx.me.id ? '.on' : ''), { onclick: () => ctx.send({ a: 'vote', for: ctx.me.id }) },
@@ -94,7 +101,6 @@ export default function (ctx) {
       h('div.al-seenlist', seen)));
 
     if (sheet) ctx.el.append(shareSheet(sheet));
-    else if (scanning) ctx.el.append(scanSheet(a));
     else if (abdicating) ctx.el.append(abdicateSheet(a));
     else {
       const fresh = a.seen[0];
@@ -107,7 +113,7 @@ export default function (ctx) {
   function overlay(...kids) {
     return h('div.al-over', { onclick: (e) => { if (e.target === e.currentTarget) close(); } }, h('div.al-sheet', ...kids));
   }
-  function close() { sheet = null; scanning = false; abdicating = false; redraw(); }
+  function close() { sheet = null; abdicating = false; redraw(); }
 
   function shareSheet(m) {
     const send = (what) => { ctx.send({ a: 'show', to: m.id, what }); sheet = null; redraw(); };
@@ -116,16 +122,6 @@ export default function (ctx) {
       h('p.al-dim', 'Hold your phone so only they can see it.'),
       h('button.big', { onclick: () => send('card') }, 'My whole card'),
       h('button.big.al-alt', { onclick: () => send('team') }, 'Just my colour'),
-      h('button.ghost', { onclick: close }, 'Cancel'));
-  }
-
-  function scanSheet(a) {
-    return overlay(
-      h('h2', 'Pick someone to scan'),
-      h('p.al-dim', 'You see their card. They are not told. One use per game.'),
-      h('div.choices', a.mates.map((m) => h('button.choice', {
-        onclick: () => { ctx.send({ a: 'power', target: m.id }); scanning = false; redraw(); },
-      }, m.name))),
       h('button.ghost', { onclick: close }, 'Cancel'));
   }
 
@@ -151,7 +147,7 @@ export default function (ctx) {
     const showBack = (what) => { ctx.send({ a: 'show', to: s.from, what }); done(); };
     el = h('div.al-over', { onclick: (e) => { if (manual && e.target === e.currentTarget) el.remove(); } },
       h('div.al-sheet.al-reveal',
-        h('h2', s.scan ? `You scanned ${s.name}` : `${s.name} shows you`),
+        h('h2', `${s.name} shows you`),
         h('img.al-pcard', { src: s.what === 'card' ? card(s.role) : teamCard(s.team) }),
         h('p', s.what === 'card' ? `${ROLES[s.role].name}, ${TEAMS[s.team].name}` : `Their colour: ${TEAMS[s.team].name}`),
         back && !back.shownCard ? h('div.row',
@@ -168,6 +164,9 @@ function injectCss() {
   const css = Object.assign(document.createElement('style'), { id: 'airlock-phone-css' });
   css.textContent = `
   .al-game .view-img { max-height: 46vh; width: auto; align-self: center; }
+  .al-subclock { text-align: center; width: fit-content; margin: 0 auto 10px; padding: 4px 14px; border-radius: 99px;
+    background: var(--bg2); border: 1px solid var(--line); font-weight: 900; font-size: 1.35em; font-variant-numeric: tabular-nums; }
+  .al-subclock.urgent { color: var(--err); border-color: var(--err); }
   .al-phone { display: flex; flex-direction: column; gap: 12px; }
   .al-head { display: flex; justify-content: space-between; align-items: center; font-size: 1.1em; }
   .al-clock { font-weight: 900; font-size: 1.5em; font-variant-numeric: tabular-nums; }
@@ -194,7 +193,6 @@ function injectCss() {
   .al-btn.vote { background: var(--bg2); color: var(--fg); border: 2px solid #ffd34d55; }
   .al-btn.vote.on { background: #ffd34d; color: #120f1d; }
   .al-btn.self { width: 100%; }
-  .al-power { background: #ffd34d; }
   .al-seenlist { display: flex; flex-direction: column; gap: 8px; }
   .al-seen { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 0;
     border-radius: 14px; padding: 8px; cursor: pointer; }
