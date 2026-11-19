@@ -24,22 +24,66 @@ export const EVENTS = [
   { id: 'overdrive', label: 'Laser inspection', help: 'Factory lasers deal two damage instead of one.' },
   { id: 'blackout', label: 'Someone unplugged it', help: 'Factory lasers are off. Robot lasers still work.' },
 ];
+const DECK_COUNTS = { forward: 18, left: 10, right: 10, back: 6, uturn: 6, laser: 8 };
 const BOT_NAMES = ['Clank Sinatra', 'Rusty Business', 'Sir Scrap-a-Lot', 'Beep Trouble', 'Tin Diesel', 'Wheely Bad', 'Nuts & Bolts', 'Oops.exe'];
 const COLORS = ['#ffb547', '#54d8d0', '#f17ca5', '#a9b9ff', '#bce466', '#ff895c', '#db9cff', '#77caff'];
 export const copy = (value) => JSON.parse(JSON.stringify(value));
-export const validProgram = (cards) => Array.isArray(cards) && cards.length === 4 && cards.every((c) => Object.hasOwn(CARDS, c));
+export function validProgram(cards, hand) {
+  if (Array.isArray(hand)) {
+    if (Array.isArray(cards)) {
+      if (cards.length !== 4 || new Set(cards).size !== 4) return false;
+      const byId = new Map(hand.map((item) => [item.id, item]));
+      return cards.every((id) => {
+        const item = byId.get(id);
+        return !!item && Object.hasOwn(CARDS, item.card);
+      });
+    }
+    if (cards && typeof cards === 'object' && Array.isArray(cards.handIds)) return validProgram(cards.handIds, hand);
+    if (cards && typeof cards === 'object' && Array.isArray(cards.cards) && Array.isArray(cards.prios)) {
+      if (cards.cards.length !== 4 || cards.prios.length !== 4) return false;
+      const used = new Set();
+      for (let i = 0; i < 4; i++) {
+        const idx = hand.findIndex((item, k) => !used.has(k) && item.card === cards.cards[i] && item.prio === cards.prios[i]);
+        if (idx === -1) return false;
+        used.add(idx);
+      }
+      return true;
+    }
+    return false;
+  }
+  return Array.isArray(cards) && cards.length === 4 && cards.every((c) => Object.hasOwn(CARDS, c));
+}
 export const tileAt = (s, x, y) => s.tiles[y]?.[x] ?? { type: 'pit' };
 export const botAt = (s, x, y) => s.bots.find((b) => b.alive && b.x === x && b.y === y);
 export const activeBots = (s) => s.bots.filter((b) => s.mode === 'race' || b.lives > 0);
 const distance = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+function shuffle(list, random) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+function buildCardPool(random) {
+  const pool = [];
+  for (const [card, count] of Object.entries(DECK_COUNTS)) {
+    for (let i = 0; i < count; i++) pool.push(card);
+  }
+  return shuffle(pool, random);
+}
 
 export function createGame(players, options = {}, random = Math.random) {
   const mode = options.mode === 'survival' ? 'survival' : 'race';
+  const deck = options.deck === 'hand' ? 'hand' : 'palette';
+  const checkpoints = options.checkpoints === 'sequential' ? 'sequential' : 'moving';
   const humans = players.slice(0, 8);
   const count = Math.max(2, Math.min(8, humans.length + (Number(options.bots) || 0)));
   const { arena, tiles, emitters } = buildArena(options.arena);
+  const pads = mode === 'race' && checkpoints === 'sequential'
+    ? FLAG_ROUTE.slice(0, 3).map(([x, y], i) => ({ n: i + 1, x, y }))
+    : null;
   const s = {
-    mode, size: 9, round: 0, beat: -1, maxRounds: mode === 'race' ? 10 : 8,
+    mode, deck, checkpoints, pads, size: 9, round: 0, beat: -1, maxRounds: mode === 'race' ? 10 : 8,
     arena, tiles, bots: [], crates: [], flag: null, flagIndex: 0, flagClaimed: false,
     event: EVENTS[0], priority: [], beams: [], events: [], collapse: 0, winnerIds: [], done: false,
     emitters,
@@ -51,7 +95,7 @@ export function createGame(players, options = {}, random = Math.random) {
       id: p?.id ?? `cpu-${i}`, name: p?.name ?? BOT_NAMES[i - humans.length],
       color: p?.color || COLORS[i], cpu: !p, number: i + 1, x, y, dir,
       home: { x, y, dir }, hp: 3, lives: 3, alive: true, flags: 0, kos: 0, falls: 0,
-      power: null, shield: 0, boost: false, lastHit: null, deathRound: 0,
+      power: null, shield: 0, boost: false, lastHit: null, deathRound: 0, hand: null,
     });
   }
   return s;
@@ -85,7 +129,13 @@ function collect(s, b) {
     b.power = s.crates.splice(crate, 1)[0].power;
     log(s, 'pickup', `${b.name} found ${POWERS[b.power].label.toLowerCase()}.`, { bot: b.id });
   }
-  if (s.mode === 'race' && !s.flagClaimed && s.flag?.x === b.x && s.flag?.y === b.y) {
+  if (s.mode === 'race' && s.checkpoints === 'sequential') {
+    const pad = s.pads?.[b.flags];
+    if (pad && pad.x === b.x && pad.y === b.y) {
+      b.flags++;
+      log(s, 'flag', `${b.name} reached Checkpoint ${pad.n}/3!`, { bot: b.id });
+    }
+  } else if (s.mode === 'race' && !s.flagClaimed && s.flag?.x === b.x && s.flag?.y === b.y) {
     s.flagClaimed = true; b.flags++;
     log(s, 'flag', `${b.name} clocks in! Flag ${b.flags}/3.`, { bot: b.id });
   }
@@ -170,7 +220,7 @@ export function beginRound(s, random = Math.random) {
   const offset = (s.round - 1) % order.length;
   s.priority = [...order.slice(offset), ...order.slice(0, offset)];
   s.flagIndex = (s.round - 1) % FLAG_ROUTE.length;
-  s.flag = s.mode === 'race' ? { x: FLAG_ROUTE[s.flagIndex][0], y: FLAG_ROUTE[s.flagIndex][1] } : null;
+  s.flag = s.mode === 'race' && s.checkpoints === 'moving' ? { x: FLAG_ROUTE[s.flagIndex][0], y: FLAG_ROUTE[s.flagIndex][1] } : null;
   s.flagClaimed = false;
   if (s.round >= 2) replenishCrates(s, random);
   for (const b of s.bots) {
@@ -178,12 +228,27 @@ export function beginRound(s, random = Math.random) {
     if (!b.alive && (s.mode === 'race' || b.lives > 0)) respawn(s, b);
     collect(s, b);
   }
+  if (s.deck === 'hand') {
+    const prios = shuffle(Array.from({ length: 80 }, (_, i) => 100 + i * 10), random);
+    let pool = buildCardPool(random);
+    let seq = 0;
+    for (const b of s.bots) {
+      if (!b.alive) { b.hand = null; continue; }
+      b.hand = [];
+      for (let i = 0; i < 9; i++) {
+        if (!pool.length) pool = buildCardPool(random);
+        b.hand.push({ id: `${s.round}-${seq++}`, card: pool.pop(), prio: prios.pop() });
+      }
+    }
+  } else {
+    for (const b of s.bots) b.hand = null;
+  }
 }
 
 function respawn(s, b) {
   const safe = [];
   for (let y = 0; y < s.size; y++) for (let x = 0; x < s.size; x++) {
-    if (['floor', 'belt'].includes(tileAt(s, x, y).type) && !botAt(s, x, y)) safe.push({ x, y });
+    if (['floor', 'belt', 'gear_cw', 'gear_ccw', 'repair'].includes(tileAt(s, x, y).type) && !botAt(s, x, y)) safe.push({ x, y });
   }
   safe.sort((a, c) => distance(a, b.home) - distance(c, b.home) || distance(a, { x: 4, y: 4 }) - distance(c, { x: 4, y: 4 }));
   if (!safe.length) return;
@@ -194,7 +259,8 @@ function respawn(s, b) {
 function replenishCrates(s, random) {
   const options = [];
   for (let y = 1; y < 8; y++) for (let x = 1; x < 8; x++) {
-    if (tileAt(s, x, y).type !== 'floor' || botAt(s, x, y) || s.crates.some((c) => c.x === x && c.y === y) || (x === s.flag?.x && y === s.flag?.y)) continue;
+    if (tileAt(s, x, y).type !== 'floor' || botAt(s, x, y) || s.crates.some((c) => c.x === x && c.y === y)
+      || (x === s.flag?.x && y === s.flag?.y) || s.pads?.some((p) => p.x === x && p.y === y)) continue;
     options.push({ x, y });
   }
   while (s.crates.length < 5 && options.length) {
@@ -224,12 +290,17 @@ export function* resolveBeat(s, programs, beat) {
     }
     if (s.events.length) yield { kind: 'power', active: null };
   }
-  for (const id of s.priority) {
+  const order = s.deck === 'hand'
+    ? [...s.priority].sort((a, b) => (programs.get(b)?.prios?.[beat] ?? 0) - (programs.get(a)?.prios?.[beat] ?? 0)
+      || s.priority.indexOf(a) - s.priority.indexOf(b))
+    : s.priority;
+  for (const id of order) {
     const b = s.bots.find((p) => p.id === id);
     if (!b.alive) continue;
     s.events = []; s.beams = [];
     const program = programs.get(id)?.cards;
     const card = validProgram(program) ? program[beat] : 'laser';
+    const prio = s.deck === 'hand' ? programs.get(id)?.prios?.[beat] ?? null : null;
     if (card === 'left') b.dir = (b.dir + 3) % 4;
     else if (card === 'right') b.dir = (b.dir + 1) % 4;
     else if (card === 'uturn') b.dir = (b.dir + 2) % 4;
@@ -243,7 +314,7 @@ export function* resolveBeat(s, programs, beat) {
       if (boosted && b.alive) hurt(s, b, 1, b.id, 'rocket heat');
     }
     collect(s, b);
-    yield { kind: 'action', active: id, card };
+    yield { kind: 'action', active: id, card, prio };
   }
   s.events = []; s.beams = [];
   // A bot gets exactly one belt ride per belt pass, even when pushed onto a
@@ -255,6 +326,17 @@ export function* resolveBeat(s, programs, beat) {
     yield { kind: 'belts', active: null };
     s.events = [];
   }
+  let rotated = false;
+  for (const b of s.bots) {
+    if (!b.alive) continue;
+    const type = tileAt(s, b.x, b.y).type;
+    if (type === 'gear_cw' || type === 'gear_ccw') {
+      b.dir = (b.dir + (type === 'gear_cw' ? 1 : 3)) % 4;
+      rotated = true;
+      log(s, 'gear', `${b.name} spins ${type === 'gear_cw' ? 'clockwise' : 'counter-clockwise'} on a gear.`, { bot: b.id });
+    }
+  }
+  if (rotated) yield { kind: 'gears', active: null };
   s.beams = []; s.events = [];
   if (s.event.id !== 'blackout') {
     for (const laser of s.emitters) fire(s, laser, s.event.id === 'overdrive' ? 2 : 1, null);
@@ -267,6 +349,10 @@ export function endRound(s) {
   for (const b of s.bots) if (b.alive && b.shield) {
     b.shield = 0;
     hurt(s, b, 1, b.id, 'shield overload');
+  }
+  for (const b of s.bots) if (b.alive && tileAt(s, b.x, b.y).type === 'repair' && b.hp < 3) {
+    b.hp++;
+    log(s, 'repair', `${b.name} repairs +1 hull (${b.hp}/3) in a repair bay.`, { bot: b.id });
   }
   const collapse = collapseCells(s);
   for (const { x, y } of collapse) s.tiles[y][x] = { type: 'pit' };
@@ -294,29 +380,45 @@ export function standings(s) { return [...s.bots].sort((a, b) => compareBots(s, 
 // A small beam search plans four cards against known terrain, factory effects
 // and stationary opponents. It cannot see anybody else's secret program.
 export function planBot(s, bot, random = Math.random) {
-  let candidates = (bot.power ? [false, true] : [false]).map((power) => ({ s: copy(s), cards: [], value: 0, power }));
+  const fromHand = s.deck === 'hand' && Array.isArray(bot.hand) && bot.hand.length >= 4;
+  let candidates = (bot.power ? [false, true] : [false]).map((power) => ({
+    s: copy(s), cards: [], handIds: [], prios: [], value: 0, power,
+  }));
   const keys = Object.keys(CARDS);
   for (let beat = 0; beat < 4; beat++) {
     const next = [];
-    for (const candidate of candidates) for (const card of keys) {
-      const sim = copy(candidate.s);
-      const b = sim.bots.find((p) => p.id === bot.id);
-      sim.priority = [bot.id];
-      const cards = [...candidate.cards, card];
-      const program = [...cards, ...Array(4 - cards.length).fill('laser')];
-      for (const frame of resolveBeat(sim, new Map([[bot.id, { cards: program, power: candidate.power }]]), beat)) { void frame; }
-      if (beat === 3) endRound(sim);
-      const target = sim.flag && !sim.flagClaimed ? sim.flag : { x: 4, y: 4 };
-      const edge = Math.min(b.x, b.y, 8 - b.x, 8 - b.y);
-      const onDoomedFloor = collapseCells(sim).some((c) => c.x === b.x && c.y === b.y);
-      const survival = s.mode === 'survival';
-      const value = (b.alive ? survival ? 40 : 15 : survival ? -120 : -10) + b.hp * (survival ? 4 : 1) + b.flags * 60 + b.kos * 12
-        - (s.mode === 'race' ? distance(b, target) * 3 : Math.max(0, 3 - edge) * 4)
-        - (onDoomedFloor ? 60 : 0) + (b.power ? 2 : 0)
-        + candidate.value * 0.2 + random() * 1.5;
-      next.push({ s: sim, cards, value, power: candidate.power });
+    for (const candidate of candidates) {
+      const choices = fromHand
+        ? bot.hand.filter((item) => !candidate.handIds.includes(item.id))
+        : keys.map((card) => ({ id: null, card, prio: 0 }));
+      for (const choice of choices) {
+        const sim = copy(candidate.s);
+        const b = sim.bots.find((p) => p.id === bot.id);
+        sim.priority = [bot.id];
+        const cards = [...candidate.cards, choice.card];
+        const handIds = fromHand ? [...candidate.handIds, choice.id] : candidate.handIds;
+        const prios = fromHand ? [...candidate.prios, choice.prio] : candidate.prios;
+        const program = [...cards, ...Array(4 - cards.length).fill('laser')];
+        const progPrios = fromHand ? [...prios, ...Array(4 - prios.length).fill(0)] : undefined;
+        for (const frame of resolveBeat(sim, new Map([[bot.id, { cards: program, prios: progPrios, power: candidate.power }]]), beat)) { void frame; }
+        if (beat === 3) endRound(sim);
+        const target = (sim.checkpoints === 'sequential'
+          ? sim.pads?.[b.flags]
+          : sim.flag && !sim.flagClaimed ? sim.flag : null) || { x: 4, y: 4 };
+        const edge = Math.min(b.x, b.y, 8 - b.x, 8 - b.y);
+        const onDoomedFloor = collapseCells(sim).some((c) => c.x === b.x && c.y === b.y);
+        const survival = s.mode === 'survival';
+        const value = (b.alive ? survival ? 40 : 15 : survival ? -120 : -10) + b.hp * (survival ? 4 : 1) + b.flags * 60 + b.kos * 12
+          - (s.mode === 'race' ? distance(b, target) * 3 : Math.max(0, 3 - edge) * 4)
+          - (onDoomedFloor ? 60 : 0) + (b.power ? 2 : 0)
+          + candidate.value * 0.2 + random() * 1.5;
+        next.push({ s: sim, cards, handIds, prios, value, power: candidate.power });
+      }
     }
     candidates = next.sort((a, b) => b.value - a.value).slice(0, 7);
   }
-  return { cards: candidates[0].cards, power: candidates[0].power };
+  const best = candidates[0];
+  return fromHand
+    ? { cards: best.cards, handIds: best.handIds, prios: best.prios, power: best.power }
+    : { cards: best.cards, power: best.power };
 }

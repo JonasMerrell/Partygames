@@ -57,7 +57,7 @@ export function createArena(ctx) {
     root,
     draw(s, ui = {}) {
       round.replaceChildren(`${s.mode === 'race' ? 'FLAG RACE' : 'FACTORY SURVIVAL'} · ROUND ${s.round}/${s.maxRounds}`, h('br'),
-        s.mode === 'race' ? 'First to 3 flags · 3 hull' : '3 lives · 3 hull per life');
+        s.mode === 'race' ? (s.checkpoints === 'sequential' ? 'Checkpoints 1→2→3 · 3 hull' : 'First to 3 flags · 3 hull') : '3 lives · 3 hull per life');
       arenaName.textContent = `${s.arena.name.toUpperCase()} · ZERO DAYS WITHOUT AN INCIDENT`;
       const off = s.event.id === 'blackout';
       const firing = s.beams.some((beam) => beam.factory);
@@ -73,8 +73,14 @@ export function createArena(ctx) {
         const tile = s.tiles[y][x], cell = cells[y * 9 + x];
         cell.className = `bb-cell ${tile.type}${doomed.has(`${x},${y}`) ? ' doom' : ''}${lanes.has(`${x},${y}`) ? ' lane' : ''}`;
         cell.title = tileDescription(tile, s.event, { doomed: doomed.has(`${x},${y}`), lane: lanes.has(`${x},${y}`) });
-        cell.replaceChildren(...(tile.type === 'belt' ? [h('span.bb-belt-arrow', ARROWS[(tile.dir + (s.event.id === 'reverse' ? 2 : 0)) % 4]),
-          ...(s.event.id === 'double' ? [h('span.bb-belt-speed', '×2')] : [])] : tile.type === 'pit' ? [h('span.bb-pit-symbol', '×')] : []));
+        const children = tile.type === 'belt'
+          ? [h('span.bb-belt-arrow', ARROWS[(tile.dir + (s.event.id === 'reverse' ? 2 : 0)) % 4]), ...(s.event.id === 'double' ? [h('span.bb-belt-speed', '×2')] : [])]
+          : tile.type === 'pit' ? [h('span.bb-pit-symbol', '×')]
+          : tile.type === 'gear_cw' ? [h('span.bb-gear-symbol.cw', '↻')]
+          : tile.type === 'gear_ccw' ? [h('span.bb-gear-symbol.ccw', '↺')]
+          : tile.type === 'repair' ? [h('span.bb-repair-symbol', '🔧')]
+          : [];
+        cell.replaceChildren(...children);
       }
       paths.replaceChildren(...(off ? [] : rays.filter((ray) => ray.cells.length).map(({ emitter, cells }) => {
         const end = cells[cells.length - 1];
@@ -89,9 +95,17 @@ export function createArena(ctx) {
         gun.innerHTML = emitterArt();
         return gun;
       }));
-      props.replaceChildren(...s.crates.map((c) => h('div.bb-prop', { style: position(c.x, c.y) },
-        h('span.bb-crate-mark', POWERS[c.power].icon))),
-      s.flag && !s.flagClaimed ? h('div.bb-prop', { style: position(s.flag.x, s.flag.y) }, h('span.bb-flag-mark', '⚑')) : h('span'));
+      const flagProps = s.mode === 'race' && s.checkpoints === 'sequential' && Array.isArray(s.pads)
+        ? s.pads.map((pad) => h('div.bb-prop', { style: position(pad.x, pad.y) },
+          h('span.bb-flag-mark.bb-pad-mark', `⚑${pad.n}`)))
+        : s.flag && !s.flagClaimed
+          ? [h('div.bb-prop', { style: position(s.flag.x, s.flag.y) }, h('span.bb-flag-mark', '⚑'))]
+          : [];
+      props.replaceChildren(
+        ...s.crates.map((c) => h('div.bb-prop', { style: position(c.x, c.y) },
+          h('span.bb-crate-mark', POWERS[c.power].icon))),
+        ...flagProps,
+      );
       for (const b of s.bots) {
         if (!robots.has(b.id)) {
           const bot = h('div.bb-bot', { style: { '--bot-color': b.color } });
@@ -136,8 +150,11 @@ export function createArena(ctx) {
       guide.replaceChildren(...hazardRules(s.event).map((rule) => h(`div.bb-hazard-row.${rule.kind}`,
         h('span.bb-hazard-icon', rule.icon), h('div', h('b', rule.label), h('span', rule.text)))));
       replay.hidden = !ui.replay;
-      footer.replaceChildren(h('span', `Move priority: ${s.priority.map((id) => `#${s.bots.find((b) => b.id === id).number}`).join(' → ')}`),
-        h('span', ui.planning ? 'Dashed red = potential laser path. First bot blocks each beam.' : 'Moves → belts → factory lasers. First bot blocks each beam.'));
+      footer.replaceChildren(
+        h('span', s.deck === 'hand'
+          ? 'Action order: card priority (high → low)'
+          : `Move priority: ${s.priority.map((id) => `#${s.bots.find((b) => b.id === id).number}`).join(' → ')}`),
+        h('span', ui.planning ? 'Dashed red = potential laser path. First bot blocks each beam.' : 'Moves → belts → gears → factory lasers. First bot blocks each beam.'));
     },
   };
 }
