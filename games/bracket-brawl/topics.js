@@ -45,3 +45,104 @@ export const TOPICS = [
   { q: 'The best karaoke song', house: ['Bohemian Rhapsody', 'Mr. Brightside', 'Don\'t Stop Believin\'', 'I Want It That Way', 'Sweet Caroline', 'Living on a Prayer'] },
   { q: 'The worst thing to hear at 3 AM', house: ['A child laughing in an empty house', 'The front door unlocking', 'Your microwave starting by itself', 'A cat about to throw up on the rug', 'Scratching inside the wall', '"Did you remember to lock the back door?"'] },
 ];
+
+// Blind-bracket setups: players only see `setup` while writing; `twist` reveals
+// before betting/early rounds, and `finalTwist` flips the criteria for the Final.
+export const BLIND_TOPICS = [
+  {
+    setup: 'Name an everyday household object',
+    twist: 'Which one would you trust MOST to defend you from a bear?',
+    finalTwist: 'Wait — which one would be WORST to accidentally swallow?',
+    house: ['A toaster', 'A soggy sponge', 'A broom', 'An ironing board', 'A plunger', 'A scented candle', 'A wooden spoon', 'A stapler'],
+  },
+  {
+    setup: 'Name a famous fictional character',
+    twist: 'Who would get fired fastest on their first day at a coffee shop?',
+    finalTwist: 'Plot flip: who would you actually trust as your surgeon?',
+    house: ['Shrek', 'Batman', 'Mary Poppins', 'Darth Vader', 'SpongeBob', 'Gandalf', 'Mr. Bean', 'Sherlock Holmes'],
+  },
+  {
+    setup: 'Name an animal (real or mythical)',
+    twist: 'Which one would be the MOST polite roommate?',
+    finalTwist: 'Final twist: which one would win a high-stakes poker tournament?',
+    house: ['A capybara', 'An angry goose', 'A polite penguin', 'A sleepy sloth', 'A tiny dragon', 'A raccoon', 'A unicorn', 'A golden retriever'],
+  },
+  {
+    setup: 'Name a food or snack',
+    twist: 'Which one would make the WORST shampoo scent?',
+    finalTwist: 'Actually — which one would make the BEST medieval shield?',
+    house: ['Garlic bread', 'Canned sardines', 'A warm croissant', 'Extra-spicy nachos', 'Peanut butter', 'Pickled eggs', 'Mashed potato', 'A frozen waffle'],
+  },
+  {
+    setup: 'Name a job or profession',
+    twist: 'Who would be the WORST person to invite on a silent meditation retreat?',
+    finalTwist: 'Wait — who would you trust MOST to plan a museum heist?',
+    house: ['Bagpipe instructor', 'Used car salesperson', 'Wedding DJ', 'Tooth fairy', 'Mime', 'Auctioneer', 'Circus clown', 'Librarian'],
+  },
+  {
+    setup: 'Name a mode of transport',
+    twist: 'Which one makes the MOST dramatic entrance to a wedding?',
+    finalTwist: 'Final twist: which one would be WORST in a high-speed police chase?',
+    house: ['A unicycle', 'A hot air balloon', 'A shopping trolley', 'A pogo stick', 'A tractor', 'A kayak', 'A tandem bicycle', 'A mobility scooter'],
+  },
+  {
+    setup: 'Name a musical instrument',
+    twist: 'Which one is MOST annoying to hear your neighbour practise at 6 AM?',
+    finalTwist: 'Actually — which one makes the BEST emergency canoe paddle?',
+    house: ['Bagpipes', 'A kazoo', 'A tuba', 'A triangle', 'An accordion', 'A gong', 'A recorder', 'A grand piano'],
+  },
+  {
+    setup: 'Name an item of clothing or accessory',
+    twist: 'Which one would look MOST ridiculous on a serious superhero?',
+    finalTwist: 'Final twist: which one would you wear to accept a Nobel Prize?',
+    house: ['Crocs with socks', 'A tuxedo onesie', 'A bicycle helmet', 'Fluffy bunny slippers', 'Cargo shorts', 'A sequined poncho', 'Oven mitts', 'Ski goggles'],
+  },
+  {
+    setup: 'Name a hobby or pastime',
+    twist: 'Which one sounds MOST suspicious if you only do it at 3 AM?',
+    finalTwist: 'Wait — which one would make the WORST Olympic spectator sport?',
+    house: ['Birdwatching', 'Scrapbooking', 'Competitive juggling', 'Baking sourdough', 'Metal detecting', 'Knitting', 'Trainspotting', 'Collecting stamps'],
+  },
+  {
+    setup: 'Name a famous place or landmark',
+    twist: 'Which one is the WORST location for a quiet romantic first date?',
+    finalTwist: 'Final twist: which one would survive an alien invasion longest?',
+    house: ['The Eiffel Tower', 'A crowded laundromat', 'Area 51', 'Stonehenge', 'An IKEA showroom', 'The Sahara Desert', 'Times Square', 'A submarine'],
+  },
+  {
+    setup: 'Name something you might find in a garage or shed',
+    twist: 'Which one should NEVER be given to a toddler as a toy?',
+    finalTwist: 'Plot flip: which one would fetch the HIGHEST price in an art gallery?',
+    house: ['A leaf blower', 'A half-empty tin of paint', 'A rusty bicycle', 'Duct tape', 'A lawnmower', 'A jar of mystery screws', 'A rubber mallet', 'Spiderwebs'],
+  },
+  {
+    setup: 'Name a weird or funny sound',
+    twist: 'Which one would be MOST terrifying to hear from under your bed?',
+    finalTwist: 'Actually — which one makes the BEST phone ringtone in a quiet meeting?',
+    house: ['A wet squelch', 'A polite throat-clear', 'Dial-up modem screech', 'Squeaky clown shoes', 'A foghorn', 'Knuckles cracking', 'Bubble wrap popping', 'A duck quack'],
+  },
+  {
+    setup: 'Name a fictional superpower',
+    twist: 'Which one would ruin your social life the fastest?',
+    finalTwist: 'Final twist: which one is actually MOST useful for grocery shopping?',
+    house: ['Reading minds', 'Talking to pigeons', 'Turning invisible on sneeze', 'Super-smell', '3-second time freeze', 'Glowing in the dark', 'Spoon-only telekinesis', 'Never needing sleep'],
+  },
+  {
+    setup: 'Name a holiday or celebration',
+    twist: 'Which one would be MOST chaotic if everyone forgot the rules?',
+    finalTwist: 'Wait — which one makes the BEST theme for a dentist waiting room?',
+    house: ['Halloween', 'New Year\'s Eve', 'April Fools\' Day', 'Thanksgiving', 'Valentine\'s Day', 'A surprise birthday', 'Boxing Day', 'Pancake Day'],
+  },
+  {
+    setup: 'Name something you carry in a bag or pocket',
+    twist: 'Which one is HARDEST to explain at airport security?',
+    finalTwist: 'Final twist: which one would you trade for a medieval kingdom?',
+    house: ['A loose boiled egg', 'Three pairs of sunglasses', 'A pocket knife', 'Expired coupons', 'A rubber duck', 'Loose glitter', 'A spare house key', 'Half a sandwich'],
+  },
+  {
+    setup: 'Name a famous villain or monster',
+    twist: 'Who would be the WORST guest on a daytime cooking show?',
+    finalTwist: 'Actually — who would give the BEST life advice over a cup of tea?',
+    house: ['Count Dracula', 'Godzilla', 'Cruella de Vil', 'A werewolf', 'The Grinch', 'Medusa', 'Bowser', 'Frankenstein\'s monster'],
+  },
+];
