@@ -1,6 +1,6 @@
 // Blanktastic's cards. All written for this game, all kid-safe.
-// A prompt has exactly one blank, written ___. Answers are short noun phrases
-// that drop into any blank. Add as many as you like.
+// Prompts have one or two blanks, written ___. Answers are short noun phrases
+// that drop into any blank. ADJECTIVES power Classic Apples mode.
 
 export const PROMPTS = [
   'The school principal banned ___ after what happened at lunch.',
@@ -120,6 +120,19 @@ export const PROMPTS = [
   'I sneezed so hard I launched ___.',
   'The hamster wheel is powered by ___.',
   'My future job: professional ___ tester.',
+  // 2-blank prompts
+  'Forget peanut butter and jelly — the best sandwich is ___ and ___.',
+  'I tried to trade ___ for ___, and somehow we both felt cheated.',
+  'The wizard\'s potion called for ___ mixed with ___.',
+  'My dream birthday party has ___ on the table and ___ in the backyard.',
+  'Scientists combined ___ with ___ and accidentally made a new pet.',
+  '___ is fun, until someone brings ___.',
+  'In the movie trailer, ___ teams up with ___ to save summer vacation.',
+  'Mom told me to put away ___ before asking about ___.',
+  'The museum\'s weirdest exhibit puts ___ right next to ___.',
+  'First came ___. Then, out of nowhere, ___.',
+  'Never bring ___ to a sleepover unless you also have ___.',
+  'Our new family rule: no ___ anywhere near ___.',
 ];
 
 export const ANSWERS = [
@@ -438,6 +451,60 @@ export const ANSWERS = [
   'a dragon sleepover',
   'a llama in pajamas',
   'the bottom of the toy box',
+];
+
+// Green-card adjectives for Classic Apples mode.
+export const ADJECTIVES = [
+  { word: 'Ridiculous', hints: 'absurd, goofy, silly' },
+  { word: 'Adorable', hints: 'cute, lovable, sweet' },
+  { word: 'Awkward', hints: 'clumsy, uncomfortable, weird' },
+  { word: 'Bizarre', hints: 'strange, odd, eccentric' },
+  { word: 'Boring', hints: 'dull, snooze-worthy, plain' },
+  { word: 'Brave', hints: 'bold, courageous, fearless' },
+  { word: 'Brilliant', hints: 'clever, dazzling, smart' },
+  { word: 'Chaotic', hints: 'wild, messy, out of control' },
+  { word: 'Cheesy', hints: 'corny, goofy, over-the-top' },
+  { word: 'Clumsy', hints: 'bumbling, awkward, trip-prone' },
+  { word: 'Colorful', hints: 'bright, vivid, lively' },
+  { word: 'Complicated', hints: 'tricky, tangled, puzzling' },
+  { word: 'Cozy', hints: 'snug, warm, comfy' },
+  { word: 'Creepy', hints: 'spooky, eerie, unsettling' },
+  { word: 'Crunchy', hints: 'crispy, noisy, snappy' },
+  { word: 'Dangerous', hints: 'risky, thrilling, unsafe' },
+  { word: 'Delicious', hints: 'tasty, yummy, mouthwatering' },
+  { word: 'Dramatic', hints: 'theatrical, intense, extra' },
+  { word: 'Dreamy', hints: 'magical, gentle, wishful' },
+  { word: 'Embarrassing', hints: 'cringe, awkward, blushing' },
+  { word: 'Energetic', hints: 'hyper, peppy, bouncy' },
+  { word: 'Epic', hints: 'grand, legendary, heroic' },
+  { word: 'Expensive', hints: 'fancy, pricey, luxurious' },
+  { word: 'Fancy', hints: 'posh, dressed-up, classy' },
+  { word: 'Fluffy', hints: 'soft, poofy, fuzzy' },
+  { word: 'Fragile', hints: 'delicate, breakable, gentle' },
+  { word: 'Friendly', hints: 'kind, welcoming, warm' },
+  { word: 'Frightening', hints: 'scary, shocking, spooky' },
+  { word: 'Fuzzy', hints: 'furry, soft, blurry' },
+  { word: 'Gigantic', hints: 'huge, massive, towering' },
+  { word: 'Glamorous', hints: 'sparkly, stylish, dazzling' },
+  { word: 'Goofy', hints: 'silly, wacky, playful' },
+  { word: 'Gross', hints: 'yucky, slimy, icky' },
+  { word: 'Grumpy', hints: 'cranky, moody, grouchy' },
+  { word: 'Hilarious', hints: 'funny, hysterical, laugh-out-loud' },
+  { word: 'Legendary', hints: 'famous, mythic, unforgettable' },
+  { word: 'Loud', hints: 'noisy, booming, ear-splitting' },
+  { word: 'Magical', hints: 'enchanted, mystical, wondrous' },
+  { word: 'Messy', hints: 'sloppy, cluttered, untidy' },
+  { word: 'Mysterious', hints: 'secretive, puzzling, hidden' },
+  { word: 'Nervous', hints: 'jittery, jumpy, worried' },
+  { word: 'Outrageous', hints: 'wild, shocking, unbelievable' },
+  { word: 'Peaceful', hints: 'calm, quiet, gentle' },
+  { word: 'Playful', hints: 'fun, spirited, frisky' },
+  { word: 'Powerful', hints: 'mighty, strong, unstoppable' },
+  { word: 'Shiny', hints: 'sparkly, glossy, gleaming' },
+  { word: 'Sleepy', hints: 'drowsy, cozy, ready for a nap' },
+  { word: 'Slimy', hints: 'gooey, slippery, squishy' },
+  { word: 'Smelly', hints: 'stinky, funky, pungent' },
+  { word: 'Sneaky', hints: 'sly, tiptoeing, mischievous' },
 ];
 
 // Words a custom card can't contain. Swapped for a halo so the game stays kid-safe.
