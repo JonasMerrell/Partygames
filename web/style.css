@@ -74,6 +74,22 @@ body.phone main { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(24px
 .swatches { display: flex; gap: 10px; justify-content: center; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; }
 .swatch.on { border-color: var(--fg); transform: scale(1.15); }
+.draw-tools { display: flex; gap: 8px; justify-content: center; }
+.draw-tools button.ghost.sm.on { border-color: var(--accent); color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.ok { background: color-mix(in srgb, #4ade80 18%, transparent); border: 1px solid #4ade80;
+  padding: .6em .9em; border-radius: 12px; text-align: center; font-weight: 700; }
+.modal-bg { position: fixed; inset: 0; background: rgba(10, 8, 18, .75); display: flex;
+  align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.modal { width: 100%; max-width: 440px; background: var(--bg2); border: 2px solid var(--line);
+  border-radius: 20px; padding: 18px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-head h3 { margin: 0; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg-btn { background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+  padding: 10px; font-weight: 700; cursor: pointer; color: var(--dim); }
+.seg-btn.on { border-color: var(--accent); color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
 
 /* ---------- TV ---------- */
 /* The TV is always a 16:9 frame, letterboxed into any window. Font sizes
@@ -229,6 +245,18 @@ body.tv .tag { font-size: .8em; padding: 4px 12px; }
 }
 .lobby.lobby-press-conference .roomcode { color: #facc15; background: #dc2626; padding: .06em .28em; border-radius: 6px; box-shadow: 0 6px 20px rgba(220,38,38,.45); }
 .lobby.lobby-press-conference button.big { background: #dc2626; color: #fff; text-transform: uppercase; letter-spacing: .06em; }
+
+/* 13. Codswallop — Victorian Broadsheet & Penny-Dreadful Tabloid */
+.lobby.lobby-codswallop {
+  background: radial-gradient(circle at 50% 25%, #f7efe0 0%, #e7d8bc 72%, #d5c19b 100%);
+  color: #1f1710; font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  border: 6px double #2b2016; box-shadow: inset 0 0 50px rgba(43,32,22,.22);
+}
+.lobby.lobby-codswallop .sub, .lobby.lobby-codswallop .inspired { color: #594734; font-style: italic; }
+.lobby.lobby-codswallop .roomcode { color: #9e1f24; text-shadow: 2px 2px 0 #fff7e8; border-top: 3px double #2b2016; border-bottom: 3px double #2b2016; padding: .05em .22em; }
+.lobby.lobby-codswallop .chip { background: #fdf8ee; border: 2px dashed #5a4630; color: #1f1710; border-radius: 6px; box-shadow: 3px 3px 0 rgba(31,23,16,.2); }
+.lobby.lobby-codswallop button.big { background: #9e1f24; color: #fdf8ee; border: 2px solid #1f1710; border-radius: 6px; box-shadow: 4px 4px 0 #1f1710; }
+.lobby.lobby-codswallop button.ghost { border: 2px dashed #5a4630; color: #1f1710; border-radius: 6px; background: rgba(255,250,240,.6); }
 .lobby-head { display: flex; gap: 6vw; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
 .url { font-size: 2em; font-weight: 900; }
 .qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
