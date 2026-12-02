@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Codswallop Gazette — Sample Screens</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #12101a; color: #f4f1ff; font-family: system-ui, sans-serif; padding: 20px; }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 18px; }
+  .nav button { background: #262138; color: #f4f1ff; border: 2px solid #3f3761; border-radius: 99px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+  .nav button.on { background: #9e1f24; border-color: #f8f1e1; color: #fdf8ee; }
+  .wrap { display: flex; gap: 24px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+  .tv-frame { width: min(960px, 94vw); aspect-ratio: 16 / 9; font-size: clamp(10px, 1.45vw, 15px); }
+  .phone-frame { width: 320px; border: 6px solid #2b2016; border-radius: 28px; overflow: hidden; box-shadow: 0 12px 36px rgba(0,0,0,.55); }
+  .phone-inner {
+    background: radial-gradient(circle at 50% 0%, #f7efe0 0%, #e6d7b9 100%);
+    color: #211912; font-family: Georgia, "Palatino Linotype", serif; padding: 18px 16px 24px; min-height: 520px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .phone-inner h2 { margin: 0; font-size: 1.25em; border-bottom: 2px solid #211912; padding-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .phone-inner input { width: 100%; background: #fdf9f0; color: #1b140e; border: 2px solid #5a4630; border-radius: 6px; padding: 10px; font: inherit; }
+  .phone-inner .pbtn { background: #9e1f24; color: #fdf8ec; border: 2px solid #211912; border-radius: 6px; padding: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; box-shadow: 0 4px 0 #211912; text-align: center; }
+  .phone-inner .pchoice { background: #fdf9f0; border: 2px dashed #6b563d; border-radius: 8px; padding: 10px 12px; box-shadow: 3px 3px 0 rgba(33,25,18,.18); }
+
+  /* Exact Codswallop Gazette TV CSS */
+  .cw-gazette {
+    width: 100%; height: 100%; padding: .9em 1.6em;
+    background: radial-gradient(circle at 50% 20%, #f8f1e1 0%, #eadbc0 70%, #d8c39e 100%);
+    color: #1f1710; font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+    border: 6px double #2b2016; border-radius: .6em;
+    box-shadow: inset 0 0 60px rgba(43,32,22,.22), 0 10px 30px rgba(0,0,0,.45);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .cw-masthead { border-bottom: 4px double #2b2016; padding-bottom: .45em; margin-bottom: .75em; text-align: center; }
+  .cw-meta { display: flex; justify-content: space-between; align-items: center; font-size: .68em; font-weight: 800; letter-spacing: .14em; color: #5c4934; text-transform: uppercase; }
+  .cw-paper-title { font-size: 2.05em; font-weight: 900; letter-spacing: .06em; line-height: 1.05; color: #19120b; margin: .08em 0; }
+  .cw-tagline { justify-content: center; gap: 1.2em; border-top: 1px solid #5c4934; padding-top: .25em; }
+  .cw-special-badge { background: #9e1f24; color: #fdf8ee; padding: .12em .7em; border-radius: 3px; }
+  .cw-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8em; text-align: center; }
+  .cw-headline-big { font-size: 2.35em; font-weight: 900; line-height: 1.08; color: #19120b; text-transform: uppercase; border-bottom: 3px solid #2b2016; padding-bottom: .15em; }
+  .cw-headline-sub { font-size: 1.8em; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; border-bottom: 2px solid #2b2016; padding-bottom: .15em; }
+  .cw-rules { text-align: left; font-size: 1.12em; line-height: 1.65; margin: .3em 0 0; padding-left: 1.4em; max-width: 34em; }
+  .cw-rules b { color: #9e1f24; }
+  .cw-dim { color: #594734; font-style: italic; margin: 0; font-size: 1.02em; }
+  .cw-ink-name { font-weight: 900; color: #19120b; border-bottom: 3px solid var(--c, #9e1f24); padding: 0 .15em; font-style: normal; }
+  .cw-cats { display: flex; gap: .9em; flex-wrap: wrap; justify-content: center; }
+  .cw-cat { background: #fdf8ee; border: 2px dashed #5a4630; border-radius: 8px; padding: .9em 1.2em; font-weight: 900; font-size: 1.15em; display: flex; flex-direction: column; gap: .25em; min-width: 8.5em; box-shadow: 4px 4px 0 rgba(31,23,16,.18); }
+  .cw-caticon { font-size: 1.7em; }
+  .cw-prompt { display: flex; flex-direction: column; align-items: center; gap: .35em; max-width: 92%; }
+  .cw-catline { font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #9e1f24; font-size: .82em; }
+  .cw-word { font-style: italic; font-size: 3.3em; font-weight: 900; line-height: 1.05; color: #19120b; }
+  .cw-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .65em .9em; width: min(52em, 100%); }
+  .cw-opt { background: #fdf8ee; color: #1f1710; border: 2px solid #4a3a28; border-radius: 6px; padding: .65em .9em; text-align: left; font-size: 1.05em; display: flex; gap: .65em; align-items: baseline; box-shadow: 4px 4px 0 rgba(31,23,16,.2); }
+  .cw-letter { font-weight: 900; color: #9e1f24; font-size: 1.15em; min-width: 1.1em; }
+  .cw-reveal { background: #fdf8ee; color: #1f1710; border: 3px double #2b2016; border-radius: 8px; padding: 1.4em 2em; width: min(44em, 95%); position: relative; display: flex; flex-direction: column; align-items: center; gap: .55em; box-shadow: 6px 6px 0 rgba(31,23,16,.22); }
+  .cw-reveal.real { border-color: #1f6f43; box-shadow: 6px 6px 0 rgba(31,111,67,.28), 0 0 36px rgba(212,172,13,.35); }
+  .cw-revtext { font-size: 1.65em; font-weight: 700; line-height: 1.25; }
+  .cw-by { font-weight: 800; font-size: 1.05em; color: #2b2016; }
+  .cw-by b { color: #9e1f24; }
+  .cw-stamp { position: absolute; top: .45em; right: .7em; font-family: "Arial Black", Impact, sans-serif; font-weight: 900; font-size: 1.25em; color: #9e1f24; border: 4px solid currentColor; border-radius: 6px; padding: .08em .45em; transform: rotate(8deg); letter-spacing: .08em; background: rgba(253,248,238,.9); }
+  .cw-stamp.true { color: #1f6f43; border-color: #1f6f43; transform: rotate(-6deg); }
+  .cw-chips { display: flex; flex-wrap: wrap; gap: .45em; justify-content: center; }
+  .cw-chip { background: rgba(253,248,238,.65); border: 2px dashed #8a755b; color: #6e5c47; border-radius: 5px; padding: .22em .65em; font-weight: 800; font-size: .82em; }
+  .cw-chip.done { background: #fdf8ee; border: 2px solid var(--c, #2b2016); color: #19120b; box-shadow: 2px 2px 0 rgba(31,23,16,.2); }
+  .cw-scores { width: min(38em, 96%); display: flex; flex-direction: column; gap: .55em; }
+  .cw-srow { display: grid; grid-template-columns: 8em 1fr 4.5em; gap: .8em; align-items: center; font-weight: 800; text-align: left; }
+  .cw-sbar { height: 1.2em; background: rgba(43,32,22,.14); border: 1px solid #5a4630; border-radius: 4px; overflow: hidden; }
+  .cw-sbar div { height: 100%; }
+  .cw-spts { text-align: right; color: #9e1f24; }
+</style>
+</head>
+<body>
+<div class="nav" id="nav"></div>
+<div class="wrap">
+  <div class="tv-frame" id="tv"></div>
+  <div class="phone-frame"><div class="phone-inner" id="phone"></div></div>
+</div>
+<script>
+const SCREENS = [
+  {
+    name: '1. Front Page (Title)',
+    edition: 'EDITION I', badge: '',
+    tv: `<div class="cw-headline-big">EXTRA! EXTRA! READ ALL ABOUT IT!</div>
+         <ol class="cw-rules">
+           <li>A bizarre word, odd law or strange fact hits the front page.</li>
+           <li>File a convincing fake report on your phone.</li>
+           <li>Spot the verified truth shuffled among the lies.</li>
+           <li><b>+1000</b> for finding the truth, <b>+500</b> for every reader you fool.</li>
+         </ol>`,
+    phone: `<h2>The Codswallop Gazette</h2><p style="font-style:italic;color:#5c4b37">Look at the front page!</p><div class="pchoice">Room code: <b>ABCD</b></div>`
+  },
+  {
+    name: '2. Category Pick',
+    edition: 'EDITION 1 OF 6', badge: '',
+    tv: `<p class="cw-dim"><span class="cw-ink-name" style="--c:#e07a5f">Ana</span> is selecting the column…</p>
+         <div class="cw-cats">
+           <div class="cw-cat"><span class="cw-caticon">📖</span>Obscure Words</div>
+           <div class="cw-cat"><span class="cw-caticon">⚖️</span>Odd Laws</div>
+           <div class="cw-cat"><span class="cw-caticon">🎩</span>Strange Facts</div>
+           <div class="cw-cat"><span class="cw-caticon">🕰️</span>Curious Things</div>
+         </div>`,
+    phone: `<h2>Pick a Gazette Column</h2>
+            <div class="pchoice">📖 Obscure Words</div>
+            <div class="pchoice">⚖️ Odd Laws</div>
+            <div class="pchoice">🎩 Strange Facts</div>`
+  },
+  {
+    name: '3. Writing Lies',
+    edition: 'EDITION 4 OF 6', badge: 'DOUBLE EDITION · 2× POINTS',
+    tv: `<div class="cw-prompt">
+           <div class="cw-catline">📖 OBSCURE WORDS</div>
+           <div class="cw-word">Bumfuzzle</div>
+           <div class="cw-dim">What does this word mean?</div>
+         </div>
+         <div class="cw-chips">
+           <div class="cw-chip done" style="--c:#e07a5f">✓ Ana</div>
+           <div class="cw-chip done" style="--c:#3d9970">✓ Cy</div>
+           <div class="cw-chip">✎ Sam</div>
+           <div class="cw-chip">✎ Mia</div>
+         </div>`,
+    phone: `<h2>Bumfuzzle</h2>
+            <p>Write a fake definition for “Bumfuzzle”.</p>
+            <input value="A woollen hat worn by prize sheep" readonly>
+            <div class="pbtn">File Report!</div>`
+  },
+  {
+    name: '4. Voting Columns',
+    edition: 'EDITION 6 OF 6', badge: 'SPECIAL EDITION · FINAL FIB (3×)',
+    tv: `<div class="cw-prompt">
+           <div class="cw-catline">📖 OBSCURE WORDS</div>
+           <div class="cw-word">Bumfuzzle</div>
+         </div>
+         <div class="cw-opts">
+           <div class="cw-opt"><span class="cw-letter">A</span><span>A woollen hat worn by prize sheep</span></div>
+           <div class="cw-opt"><span class="cw-letter">B</span><span>To confuse or perplex completely</span></div>
+           <div class="cw-opt"><span class="cw-letter">C</span><span>A tiny wooden boat for carrying mail</span></div>
+           <div class="cw-opt"><span class="cw-letter">D</span><span>The squeak a wet boot makes on marble</span></div>
+         </div>`,
+    phone: `<h2>Which Report Is True?</h2>
+            <div class="pchoice">A. A woollen hat worn by prize sheep (your lie)</div>
+            <div class="pchoice" style="border-color:#9e1f24;border-style:solid;background:#f2dfb8">B. To confuse or perplex completely</div>
+            <div class="pchoice">C. A tiny wooden boat for carrying mail</div>`
+  },
+  {
+    name: '5. Reveal: CODSWALLOP!',
+    edition: 'EDITION 6 OF 6', badge: 'SPECIAL EDITION · FINAL FIB (3×)',
+    tv: `<div class="cw-reveal">
+           <div class="cw-stamp">CODSWALLOP!</div>
+           <div class="cw-revtext">“A woollen hat worn by prize sheep”</div>
+           <p class="cw-dim">Fooled 2 readers:</p>
+           <div class="cw-chips">
+             <div class="cw-chip done" style="--c:#3d9970">Cy</div>
+             <div class="cw-chip done" style="--c:#7d8cff">Mia</div>
+           </div>
+           <div class="cw-by">Fabricated by <span class="cw-ink-name" style="--c:#e07a5f">Ana</span> <b>+3000</b></div>
+         </div>`,
+    phone: `<h2>+3000 pts</h2><p style="font-style:italic">Look at the front page!</p>`
+  },
+  {
+    name: '6. Reveal: VERIFIED TRUTH',
+    edition: 'EDITION 6 OF 6', badge: 'SPECIAL EDITION · FINAL FIB (3×)',
+    tv: `<div class="cw-reveal real">
+           <div class="cw-stamp true">VERIFIED TRUTH</div>
+           <p class="cw-dim">The Verified Truth is…</p>
+           <div class="cw-revtext">“To confuse or perplex completely”</div>
+           <p class="cw-dim">Spotted by 1 · +3000 each</p>
+           <div class="cw-chips"><div class="cw-chip done" style="--c:#f2b544">Sam</div></div>
+         </div>`,
+    phone: `<h2>+3000 pts</h2><p style="font-style:italic">You spotted the verified truth!</p>`
+  },
+  {
+    name: '7. Society Ledger',
+    edition: 'EDITION 6 OF 6', badge: 'FINAL EDITION',
+    tv: `<div class="cw-headline-sub">Final Society Ledger</div>
+         <div class="cw-scores">
+           <div class="cw-srow"><span>Ana</span><div class="cw-sbar"><div style="width:100%;background:#e07a5f"></div></div><span class="cw-spts">6500</span></div>
+           <div class="cw-srow"><span>Sam</span><div class="cw-sbar"><div style="width:78%;background:#f2b544"></div></div><span class="cw-spts">5000</span></div>
+           <div class="cw-srow"><span>Cy</span><div class="cw-sbar"><div style="width:52%;background:#3d9970"></div></div><span class="cw-spts">3500</span></div>
+           <div class="cw-srow"><span>Mia</span><div class="cw-sbar"><div style="width:30%;background:#7d8cff"></div></div><span class="cw-spts">2000</span></div>
+         </div>`,
+    phone: `<h2>Presses Stopped!</h2><p>Ana won the Final Society Ledger!</p>`
+  }
+];
+const nav = document.getElementById('nav'), tv = document.getElementById('tv'), phone = document.getElementById('phone');
+function show(i) {
+  const s = SCREENS[i];
+  [...nav.children].forEach((b, k) => b.classList.toggle('on', k === i));
+  tv.innerHTML = `<div class="cw-gazette">
+    <header class="cw-masthead">
+      <div class="cw-meta"><span>LONDON · EST. 1889</span><span>${s.edition}</span><span>PRICE: 1 FARTHING</span></div>
+      <div class="cw-paper-title">THE CODSWALLOP GAZETTE</div>
+      <div class="cw-meta cw-tagline"><span>ALL THE FIBS FIT TO PRINT</span>${s.badge ? `<span class="cw-special-badge">${s.badge}</span>` : ''}</div>
+    </header>
+    <div class="cw-body">${s.tv}</div>
+  </div>`;
+  phone.innerHTML = s.phone;
+}
+SCREENS.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.textContent = s.name;
+  b.onclick = () => show(i);
+  nav.append(b);
+});
+show(0);
+</script>
+</body>
+</html>

@@ -5,7 +5,8 @@ export const paused = (s) => !presenter(s)?.connected || !reporter(s)?.connected
 
 export function createSession(seats, premises, match) {
   return { seats: seats.map((p) => ({ ...p })), premises, match, revision: 0,
-    phase: 'setup', round: 0, turn: 0, questions: 1, guesses: 0, started: 0, results: [] };
+    phase: 'setup', round: 0, turn: 0, questions: 1, guesses: 0, started: 0,
+    scores: Object.fromEntries(seats.map((p) => [p.id, 0])), results: [] };
 }
 
 function advance(s) {
@@ -53,8 +54,16 @@ export function act(s, id, action, revision, now = Date.now()) {
     s.phase = 'live';
   } else if (((s.phase === 'guess' && action === 'correct' && isReporter) ||
       (['live', 'guess'].includes(s.phase) && action === 'reveal' && isPresenter)) && !paused(s)) {
-    s.results.push({ name: presenter(s).name, outcome: action === 'correct' ? 'solved' : 'revealed',
-      questions: s.questions, seconds: Math.max(0, Math.floor((now - s.started) / 1000)) });
+    const solved = action === 'correct';
+    const points = solved ? Math.max(200, 1000 - (s.questions - 1) * 100) : 0;
+    const helper = solved ? reporter(s) : null;
+    if (solved) {
+      s.scores[presenter(s).id] = (s.scores[presenter(s).id] || 0) + points;
+      if (helper) s.scores[helper.id] = (s.scores[helper.id] || 0) + 200;
+    }
+    s.results.push({ name: presenter(s).name, outcome: solved ? 'solved' : 'revealed',
+      questions: s.questions, seconds: Math.max(0, Math.floor((now - s.started) / 1000)),
+      points, helper: helper?.name || null });
     s.phase = 'reveal';
   } else if (s.phase === 'reveal' && action === 'continue' && id === captain) {
     advance(s);
@@ -64,9 +73,11 @@ export function act(s, id, action, revision, now = Date.now()) {
 }
 
 export function publicView(s) {
+  const scores = s.seats.map((p) => ({ id: p.id, name: p.name, score: s.scores[p.id] || 0 }))
+    .sort((a, b) => b.score - a.score);
   return { phase: s.phase, round: s.round + 1, total: s.seats.length, questions: s.questions,
     presenter: presenter(s), reporter: reporter(s), reporters: reporters(s), paused: paused(s),
-    results: s.results, premise: s.phase === 'reveal' ? s.premises[s.round] : null };
+    scores, results: s.results, premise: s.phase === 'reveal' ? s.premises[s.round] : null };
 }
 
 export function phoneView(s, id) {
@@ -74,7 +85,8 @@ export function phoneView(s, id) {
   const presenting = id === p?.id;
   const v = { match: s.match, revision: s.revision, phase: s.phase,
     round: s.round + 1, total: s.seats.length, presenter: p?.name, reporter: r?.name,
-    presenting, active: id === r?.id, paused: paused(s), questions: s.questions, actions: [] };
+    presenting, active: id === r?.id, paused: paused(s), questions: s.questions,
+    score: s.scores[id] || 0, actions: [] };
   if (s.phase === 'setup') {
     if (id === captain && s.seats.filter((p) => p.connected).length >= 4) v.actions = [['start', 'Go live']];
   } else if (s.phase === 'finished') {

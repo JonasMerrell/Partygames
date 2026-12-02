@@ -39,13 +39,13 @@
   },
   {
     "title": "Share carefully",
-    "text": "Show your card to people you trust, from your phone, or keep it hidden. Talk, bluff and work out who is who.",
+    "text": "Propose a card or colour share to people you trust from your phone — when they accept, you both see each other's card or colour at the same time.",
     "scene": [
       {
         "phone": "Your card: Blue Team",
         "buttons": [
-          "Show card",
-          "Show colour only"
+          "Propose Card Share",
+          "Propose Colour Share"
         ],
         "tap": 1
       },
@@ -53,7 +53,7 @@
         "icon": "\ud83e\udd1d"
       },
       {
-        "phone": "Ben showed you: Blue Team"
+        "phone": "You & Ben shared: Blue Team"
       }
     ],
     "flow": true,

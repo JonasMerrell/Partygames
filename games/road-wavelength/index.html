@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b101b" />
+  <title>Roadtrip Wavelength</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0b101b;
+    }
+  </style>
+</head>
+<body>
+  <nav style="padding:10px 14px 0;"><a href="/host" style="color:#94a3b8;text-decoration:none;font:600 14px/1 system-ui,sans-serif;">← Party Hall</a></nav>
+  <main id="app" class="rw-root"></main>
+  <script type="module">
+    import { mountRoadWavelength } from './app.js';
+    mountRoadWavelength(document.getElementById('app'), { onExit: () => { location.href = '/host'; } });
+  </script>
+</body>
+</html>

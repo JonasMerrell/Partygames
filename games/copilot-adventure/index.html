@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <meta name="theme-color" content="#0b0f17" />
+    <title>Co-Pilot Adventure</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <nav style="margin-bottom:8px;"><a href="/host" style="color:#94a3b8;text-decoration:none;font:600 14px/1 system-ui,sans-serif;">← Party Hall</a></nav>
+      <!-- Start / Hub Screen -->
+      <section id="screen-home" class="app-screen">
+        <header class="hero">
+          <div class="hero-badge">🎧 Road-Trip RPG · 2 Players</div>
+          <h1>Co-Pilot Adventure</h1>
+          <p>One phone for the Passenger. One private earbud for the Driver.</p>
+        </header>
+
+        <div class="card">
+          <div class="roles-grid">
+            <div class="role-box">
+              <strong>📱 Passenger (Co-Pilot)</strong>
+              <span>Reads scenes aloud, rolls dice, tracks gear, and taps the Driver's choices.</span>
+            </div>
+            <div class="role-box">
+              <strong>🎧 Driver (The Hero)</strong>
+              <span>Keeps eyes on the road and hears secret earbud whispers nobody else sees.</span>
+            </div>
+          </div>
+          <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <button id="btn-earbud-check" class="btn-whisper" type="button">
+              <span>🎧</span>
+              <span>Earbud Audio Check</span>
+            </button>
+            <div id="earbud-feedback" class="audio-feedback" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div id="resume-container" class="card resume-card hidden">
+          <div class="resume-info">
+            <strong id="resume-title">Resume Trip</strong>
+            <span id="resume-subtitle">Saved at rest stop</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-shrink: 0;">
+            <button id="btn-resume" class="btn-primary" type="button" style="min-height: 44px;">Resume</button>
+            <button id="btn-discard-save" class="btn-subtle" type="button" title="Discard saved progress">✕</button>
+          </div>
+        </div>
+
+        <div class="section-title">Choose Your Adventure</div>
+        <div id="adventure-list" class="adventure-list"></div>
+      </section>
+
+      <!-- Active Gameplay Screen -->
+      <section id="screen-play" class="app-screen hidden">
+        <div class="topbar">
+          <div class="status-pills">
+            <span class="pill" id="pill-adventure">🚂</span>
+            <span class="pill" id="pill-health">❤️ 3/3</span>
+          </div>
+          <button id="btn-exit" class="btn-subtle" type="button">Pause &amp; Menu</button>
+        </div>
+
+        <article class="card scene-card">
+          <div class="scene-meta">
+            <span class="read-aloud-hint">📖 Read Aloud</span>
+            <span class="mood-badge" id="scene-mood">Scene</span>
+          </div>
+          <h2 class="scene-title" id="scene-title">Scene Title</h2>
+          <p class="scene-text" id="scene-text"></p>
+
+          <div id="scene-events" class="hidden"></div>
+
+          <!-- Driver Private Whisper -->
+          <div id="whisper-box" class="whisper-box hidden">
+            <div class="whisper-header">
+              <strong id="whisper-source">🎧 Driver's Earbud Only</strong>
+              <button id="btn-peek-whisper" class="btn-subtle" type="button" style="min-height: 32px; padding: 4px 10px; font-size: 0.78rem;">
+                👁️ Peek / Fallback
+              </button>
+            </div>
+            <button id="btn-play-whisper" class="btn-whisper" type="button">
+              <span>🎧</span>
+              <span id="btn-play-whisper-label">Whisper to Driver</span>
+            </button>
+            <div id="whisper-status" class="whisper-status">
+              Hidden on screen so only the Driver hears it.
+            </div>
+            <div id="whisper-peek-text" class="whisper-peek-text hidden"></div>
+          </div>
+
+          <!-- Dice / Skill Check -->
+          <div id="check-box" class="check-box hidden">
+            <div style="font-weight: 700; font-size: 0.96rem;" id="check-label">Roll 2d6</div>
+            <button id="btn-roll-dice" class="btn-primary" type="button">
+              <span>🎲</span>
+              <span>Roll 2d6</span>
+            </button>
+            <div id="dice-result" class="dice-result hidden">
+              <div>
+                <div class="dice-numbers" id="dice-numbers">🎲 0 + 0 = 0</div>
+                <div id="dice-detail" style="font-size: 0.85rem; color: var(--muted);"></div>
+              </div>
+              <div id="dice-outcome" class="dice-outcome"></div>
+            </div>
+            <p id="check-outcome-text" class="hidden" style="margin: 0; font-size: 0.96rem;"></p>
+            <button id="btn-check-continue" class="btn-primary hidden" type="button">Continue →</button>
+          </div>
+
+          <!-- Ending Banner -->
+          <div id="ending-box" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+            <div id="ending-banner" class="ending-banner good">
+              <div class="ending-badge" id="ending-type">Ending</div>
+              <strong id="ending-title" style="font-size: 1.2rem;">Ending Title</strong>
+              <span id="ending-summary" style="font-size: 0.92rem; color: var(--muted);"></span>
+            </div>
+            <div class="ending-actions">
+              <button id="btn-replay-adv" class="btn-primary" type="button" style="justify-content: center;">
+                ↻ Play This Adventure Again
+              </button>
+              <button id="btn-home-after-ending" class="btn-choice" type="button" style="justify-content: center;">
+                🗺️ Choose Another Adventure
+              </button>
+            </div>
+          </div>
+
+          <!-- Choices -->
+          <div id="choices-list" class="choices-list"></div>
+        </article>
+
+        <!-- Inventory Card -->
+        <div class="card" id="inventory-card">
+          <div class="section-title" style="margin-top: 0;">🎒 Satchel &amp; Clues</div>
+          <div id="inventory-list" class="inventory-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

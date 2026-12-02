@@ -131,22 +131,23 @@ export default async function (ctx) {
       const guessers = v.players.filter((p) => p.id !== v.giver.id && p.connected && (!isTeams || p.team === v.activeTeam)).length;
       const betCount = isTeams ? v.players.filter((p) => p.team === otherTeam && Object.hasOwn(v.bets || {}, p.id)).length : 0;
       const betTotal = isTeams ? v.players.filter((p) => p.team === otherTeam && p.connected).length : 0;
+      const allLocked = submitted >= guessers && guessers > 0;
       const result = v.result;
       const heading = v.phase === 'clue' ? 'Find the words.'
         : v.phase === 'guess' ? 'Follow the clue.'
-        : v.phase === 'debate' ? 'Talk it over.'
+        : v.phase === 'debate' ? (allLocked ? 'Everyone’s locked in!' : 'Talk it over.')
         : v.phase === 'bet' ? `Team ${otherTeam}: Left or Right?`
         : v.skipped ? 'Signal skipped.' : 'There’s the signal.';
       const instruction = v.phase === 'clue' ? `${v.giver.name} is finding a clue for a secret spot on this spectrum.`
         : v.phase === 'guess' ? (isTeams ? `Team ${v.activeTeam}: tune the dial on your phones.` : 'Where does this clue belong? Tune the dial on your phone.')
-        : v.phase === 'debate' ? (isTeams ? `Team ${v.activeTeam} needles are visible. Agree on your dial, then lock it for Team ${otherTeam} to bet.` : 'All needles are visible. Make your case, change your mind, then reveal.')
+        : v.phase === 'debate' ? (isTeams ? `${allLocked ? 'All guesses are locked in! ' : ''}Team ${v.activeTeam} needles are visible. Agree on your dial, then lock it for Team ${otherTeam} to bet.` : `${allLocked ? 'All guesses are locked in! ' : ''}Make your case, change your mind, then reveal.`)
         : v.phase === 'bet' ? `Team ${v.activeTeam} locked at ${v.teamGuess}. Team ${otherTeam}: is the target Left or Right for +1 pt?`
         : v.skipped ? 'No points this round. A fresh frequency is up next.'
         : isTeams ? `Team ${result.activeTeam} scored +${result.teamGain}${result.betWon ? ` · Team ${otherTeam} bet ${result.opposingBet?.toUpperCase()} (+1)!` : result.opposingBet ? ` · Team ${otherTeam} bet ${result.opposingBet.toUpperCase()} (+0)` : ''}`
         : 'The green band pays 4 points. How close did you get?';
       const statusText = v.phase === 'clue' ? 'FINDING A SIGNAL'
-        : v.phase === 'guess' ? `${submitted} / ${guessers} TUNED IN`
-        : v.phase === 'debate' ? 'OPEN FOR DISCUSSION'
+        : v.phase === 'guess' ? `${submitted} / ${guessers} LOCKED IN`
+        : v.phase === 'debate' ? (allLocked ? 'EVERYONE LOCKED IN' : `${submitted} / ${guessers} LOCKED IN`)
         : v.phase === 'bet' ? `${betCount} / ${betTotal} BETS IN`
         : 'SIGNAL FOUND';
       const timeLeft = s.timed && phaseDeadline ? Math.max(0, Math.ceil((phaseDeadline - Date.now()) / 1000)) : null;

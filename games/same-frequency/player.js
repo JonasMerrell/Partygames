@@ -80,11 +80,12 @@ export default function (ctx) {
         (v.captain || v.giving) && actionButton('Reveal the signal →', 'reveal')];
     } else if (v.giving) {
       const submittedCount = v.players.filter((p) => p.submitted && p.id !== v.giver.id && (!isTeams || p.team === v.activeTeam)).length;
-      body = [h('h1', v.phase === 'debate' ? 'How well do they know you?' : 'Let them tune in.'),
+      const guesserCount = v.players.filter((p) => p.connected && p.id !== v.giver.id && (!isTeams || p.team === v.activeTeam)).length;
+      body = [h('h1', v.phase === 'debate' ? (submittedCount >= guesserCount && guesserCount > 0 ? 'Everyone’s locked in!' : 'How well do they know you?') : 'Let them tune in.'),
         h('blockquote', v.clue), h('div.sf-phone-dial', dial({ target: v.target, markers: v.players.filter((p) => p.guess !== undefined) })),
         h('p', `Your secret target is ${v.target}. Keep a poker face while ${isTeams ? `Team ${v.activeTeam}` : 'everyone'} guesses.`),
         v.phase === 'debate' ? (isTeams ? actionButton(`Lock dial for Team ${otherTeam} bet →`, 'lock', undefined, false, submittedCount === 0) : actionButton('Reveal the signal →', 'reveal')) :
-          [h('p.sf-phone-note', `${submittedCount} guesses received. Waiting for the room…`),
+          [h('p.sf-phone-note', `${submittedCount} / ${guesserCount} locked in. Waiting for the room…`),
            submittedCount > 0 && actionButton('Discuss guesses →', 'discuss')],
         v.captain && h('button.sf-button.secondary', { onclick: () => send(latest, 'skip') }, 'Skip round')];
     } else if (isTeams && v.myTeam !== v.activeTeam) {
@@ -112,7 +113,7 @@ export default function (ctx) {
         h('button.sf-button', { onclick: () => {
           send(latest, 'guess', draft); status.textContent = 'Sending your frequency…';
         } }, v.mine !== undefined ? 'Update my guess →' : 'Save my guess →'), status,
-        v.phase === 'debate' && h('p', 'All guesses are on the TV. Talk it over and update yours if someone changes your mind.'),
+        v.phase === 'debate' && h('p', 'Everyone’s locked in! All guesses are on the TV — talk it over or update yours.'),
         v.captain && (v.phase === 'guess' && v.players.some((p) => p.submitted && p.id !== v.giver.id && (!isTeams || p.team === v.activeTeam))
           ? actionButton('Discuss guesses →', 'discuss')
           : v.phase === 'debate' ? (isTeams ? actionButton(`Lock dial for Team ${otherTeam} bet →`, 'lock') : actionButton('Reveal the signal →', 'reveal')) : null),

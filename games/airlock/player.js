@@ -32,7 +32,7 @@ export default function (ctx) {
     clearInterval(tick);
     if (view?.airlock) {
       // Keep an open share/abdicate sheet across live updates, unless that person left.
-      if (sheet && !view.airlock.mates.some((m) => m.id === sheet.id)) sheet = null;
+      if (sheet) sheet = view.airlock.mates.find((m) => m.id === sheet.id) || null;
       if (abdicating && (view.airlock.chief !== ctx.me.id || !view.airlock.mates.length)) abdicating = false;
       last = view; drawRound(view.airlock);
     } else {
@@ -71,7 +71,8 @@ export default function (ctx) {
     const rows = a.mates.map((m) => h('div.al-row',
       h('span.al-name', { style: { color: m.color } }, m.chief ? '★ ' : '', m.name,
         m.votes ? h('small', ` ${m.votes} vote${m.votes === 1 ? '' : 's'}`) : null),
-      h('button.al-btn' + (m.shown ? '.done' : ''), { onclick: () => { sheet = m; redraw(); } }, m.shownCard ? 'Shown ✓' : m.shown ? 'Colour ✓' : 'Show'),
+      h('button.al-btn' + (m.shown ? '.done' : m.outgoing ? '.pending' : ''), { onclick: () => { sheet = m; redraw(); } },
+        m.shownCard ? 'Card ✓' : m.shown ? 'Colour ✓' : m.outgoing ? 'Pending…' : 'Share'),
       h('button.al-btn.vote' + (a.vote === m.id ? '.on' : ''), {
         onclick: () => ctx.send({ a: 'vote', for: m.id }),
       }, a.vote === m.id ? 'Backed' : 'Back')));
@@ -80,6 +81,14 @@ export default function (ctx) {
       h('img', { src: s.what === 'card' ? card(s.role) : teamCard(s.team) }),
       h('span', h('b', s.name), h('br'),
         s.what === 'card' ? `${ROLES[s.role].name} (${TEAMS[s.team].name})` : `${TEAMS[s.team].name} colour`))) : [h('p.al-dim', 'Nobody has shown you anything yet.')];
+
+    const incoming = (a.incoming || []).length ? h('div.al-offers', a.incoming.map((inc) => h('div.al-offer',
+      h('div.al-offer-txt', h('b', { style: { color: inc.color } }, inc.name),
+        inc.what === 'card' ? ' wants to share cards with you' : ' wants to share colours with you'),
+      h('div.al-offer-btns',
+        h('button.al-btn', { onclick: () => ctx.send({ a: 'accept', from: inc.from }) },
+          inc.what === 'card' ? 'Accept Card Share' : 'Accept Colour Share'),
+        h('button.al-btn.al-alt', { onclick: () => ctx.send({ a: 'decline', from: inc.from }) }, 'Decline'))))) : null;
 
     ctx.el.replaceChildren(h('div.al-phone', { style: { '--accent': '#3b82f6' } },
       h('div.al-head',
@@ -91,6 +100,7 @@ export default function (ctx) {
           a.myVotes ? h('span.al-dim', ` · ${a.myVotes} back${a.myVotes === 1 ? 's' : ''} you`) : null),
         iAmChief && a.mates.length ? h('button.al-btn.al-abdicate', { onclick: () => { abdicating = true; redraw(); } }, 'Abdicate') : null),
       a.flash ? h('div.al-flash', a.flash) : null,
+      incoming,
       mine,
       h('h3', 'In your room'),
       a.mates.length ? h('div.al-rows', rows) : h('p.al-dim', 'Nobody else is here.'),
@@ -104,7 +114,7 @@ export default function (ctx) {
     else if (abdicating) ctx.el.append(abdicateSheet(a));
     else {
       const fresh = a.seen[0];
-      if (fresh && fresh.seq > dismissed) popup(fresh, false, a);
+      if (fresh && fresh.seq > dismissed) popup(fresh, false);
     }
   }
 
@@ -116,13 +126,15 @@ export default function (ctx) {
   function close() { sheet = null; abdicating = false; redraw(); }
 
   function shareSheet(m) {
-    const send = (what) => { ctx.send({ a: 'show', to: m.id, what }); sheet = null; redraw(); };
+    const send = (what) => { ctx.send({ a: 'propose', to: m.id, what }); sheet = null; redraw(); };
+    const cancelProposal = () => { ctx.send({ a: 'cancel', to: m.id }); sheet = null; redraw(); };
     return overlay(
-      h('h2', `Show ${m.name}…`),
-      h('p.al-dim', 'Hold your phone so only they can see it.'),
-      h('button.big', { onclick: () => send('card') }, 'My whole card'),
-      h('button.big.al-alt', { onclick: () => send('team') }, 'Just my colour'),
-      h('button.ghost', { onclick: close }, 'Cancel'));
+      h('h2', `Propose share with ${m.name}`),
+      h('p.al-dim', "If they accept, you both see each other's card or colour at the same time."),
+      h('button.big', { onclick: () => send('card') }, 'Propose Card Share'),
+      h('button.big.al-alt', { onclick: () => send('team') }, 'Propose Colour Share'),
+      m.outgoing ? h('button.big.al-alt', { onclick: cancelProposal }, 'Cancel proposal') : null,
+      h('button.ghost', { onclick: close }, m.outgoing ? 'Close' : 'Cancel'));
   }
 
   function abdicateSheet(a) {
@@ -135,8 +147,7 @@ export default function (ctx) {
       h('button.ghost', { onclick: close }, 'Cancel'));
   }
 
-  function popup(s, manual, a) {
-    const back = !manual && a?.mates.find((m) => m.id === s.from);
+  function popup(s, manual) {
     let el = null;
     const done = () => {
       if (manual) return el.remove();
@@ -144,15 +155,11 @@ export default function (ctx) {
       try { sessionStorage.setItem(KEY, String(dismissed)); } catch {}
       redraw();
     };
-    const showBack = (what) => { ctx.send({ a: 'show', to: s.from, what }); done(); };
     el = h('div.al-over', { onclick: (e) => { if (manual && e.target === e.currentTarget) el.remove(); } },
       h('div.al-sheet.al-reveal',
-        h('h2', `${s.name} shows you`),
+        h('h2', manual ? `${s.name} (shared)` : `You & ${s.name} shared`),
         h('img.al-pcard', { src: s.what === 'card' ? card(s.role) : teamCard(s.team) }),
         h('p', s.what === 'card' ? `${ROLES[s.role].name}, ${TEAMS[s.team].name}` : `Their colour: ${TEAMS[s.team].name}`),
-        back && !back.shownCard ? h('div.row',
-          h('button.al-btn', { onclick: () => showBack('card') }, 'Show my card back'),
-          h('button.al-btn', { onclick: () => showBack('team') }, 'Colour back')) : null,
         h('button.big', { onclick: done }, 'OK')));
     ctx.el.append(el);
     if (!manual && navigator.vibrate) navigator.vibrate([60, 40, 60]);
@@ -177,6 +184,12 @@ function injectCss() {
   .al-chief b { color: #ffd34d; }
   .al-abdicate { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 6px 12px; font-size: .85em; flex: none; }
   .al-flash { background: #ffd34d; color: #120f1d; font-weight: 800; padding: 8px 12px; border-radius: 12px; }
+  .al-offers { display: flex; flex-direction: column; gap: 8px; }
+  .al-offer { background: var(--card); border: 2px solid var(--accent); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .al-offer-txt { font-size: .95em; }
+  .al-offer-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .al-offer-btns .al-btn { flex: 1; }
+  .al-btn.pending { background: var(--bg2); color: #ffd34d; border: 1px solid #ffd34d55; }
   .al-mycard { display: flex; gap: 14px; align-items: center; text-align: left; background: var(--card);
     border: 2px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; }
   .al-mycard img { width: 76px; flex: none; }

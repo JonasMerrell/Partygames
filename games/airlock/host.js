@@ -41,6 +41,7 @@ export default async function (ctx) {
       votes: new Map(),    // id -> id they back as leader (same room)
       seen: new Map(),     // id -> [{ seq, from, what, role, team }] newest first
       shownTo: new Map(),  // id -> Map(to -> Set('card'|'team')) this round
+      offers: new Map(),   // `${from}:${to}` -> { from, to, what, seq }
       doctorMet: false,
       engineerMet: false,
       shares: { A: 0, B: 0 },
@@ -60,24 +61,32 @@ export default async function (ctx) {
       if (!p || !d || S.phase !== 'round' || !S.role.has(p.id)) return;
       const me = p.id, r = S.room.get(me);
       const sameRoom = (x) => S.role.has(x) && x !== me && S.room.get(x) === r;
-      if (d.a === 'show' && sameRoom(d.to) && (d.what === 'card' || d.what === 'team')) {
-        const done = S.shownTo.get(me).get(d.to) || new Set();
-        if (done.has(d.what)) return; // once per person per round is plenty
-        done.add(d.what);
-        S.shownTo.get(me).set(d.to, done);
-        const role = S.role.get(me);
-        const shownTeam = d.what === 'team' ? (ROLES[role].apparentTeam || ROLES[role].team) : ROLES[role].team;
-        if (d.what === 'card') {
-          const targetRole = S.role.get(d.to);
-          if ((role === 'doctor' && targetRole === 'captain') || (role === 'captain' && targetRole === 'doctor')) S.doctorMet = true;
-          if ((role === 'engineer' && targetRole === 'mimic') || (role === 'mimic' && targetRole === 'engineer')) S.engineerMet = true;
+      if (d.a === 'propose' && sameRoom(d.to) && (d.what === 'card' || d.what === 'team')) {
+        if (S.shownTo.get(me).get(d.to)?.has(d.what) && S.shownTo.get(d.to).get(me)?.has(d.what)) return;
+        if (S.offers.get(`${d.to}:${me}`)?.what === d.what) {
+          S.offers.delete(`${d.to}:${me}`);
+          S.offers.delete(`${me}:${d.to}`);
+          executeMutualShare(d.to, me, d.what);
+        } else {
+          S.offers.set(`${me}:${d.to}`, { from: me, to: d.to, what: d.what, seq: ++seq });
+          ctx.show(d.to, { ...viewFor(d.to), buzz: true });
+          ctx.show(me, viewFor(me));
         }
-        S.seen.set(d.to, [{ seq: ++seq, from: me, name: name(me), what: d.what,
-          role: d.what === 'card' ? role : null, team: shownTeam }, ...S.seen.get(d.to)]);
-        S.shares[r]++;
-        ctx.show(d.to, { ...viewFor(d.to), buzz: true });
+      } else if (d.a === 'accept' && sameRoom(d.from)) {
+        const offer = S.offers.get(`${d.from}:${me}`);
+        if (offer) {
+          S.offers.delete(`${d.from}:${me}`);
+          S.offers.delete(`${me}:${d.from}`);
+          executeMutualShare(d.from, me, offer.what);
+        }
+      } else if (d.a === 'decline' && sameRoom(d.from)) {
+        S.offers.delete(`${d.from}:${me}`);
         ctx.show(me, viewFor(me));
-        drawRound();
+        ctx.show(d.from, viewFor(d.from));
+      } else if (d.a === 'cancel' && sameRoom(d.to)) {
+        S.offers.delete(`${me}:${d.to}`);
+        ctx.show(me, viewFor(me));
+        ctx.show(d.to, viewFor(d.to));
       } else if (d.a === 'vote' && (sameRoom(d.for) || d.for === me)) {
         S.votes.set(me, d.for);
         checkCoup(r);
@@ -91,7 +100,12 @@ export default async function (ctx) {
         drawRound();
       }
     });
-    ctx.on('leave', () => { if (S.phase === 'round') { pushAll(); drawRound(); } });
+    ctx.on('leave', (p) => {
+      if (p?.id) {
+        for (const [k, o] of S.offers) if (o.from === p.id || o.to === p.id) S.offers.delete(k);
+      }
+      if (S.phase === 'round') { pushAll(); drawRound(); }
+    });
     ctx.on('join', () => { if (S.phase === 'round') { pushAll(); drawRound(); } });
 
     // ---------- intro + settings ----------
@@ -159,6 +173,7 @@ export default async function (ctx) {
       S.round = round;
       S.phase = 'round';
       S.shares = { A: 0, B: 0 };
+      S.offers.clear();
       for (const id of ids) S.shownTo.get(id).clear();
       const secs = times[round - 1];
       S.endsAt = Date.now() + secs * 1000;
@@ -374,7 +389,7 @@ export default async function (ctx) {
         h('ul.al-rules',
           h('li', h('b', { style: { color: TEAMS.crew.color } }, 'Blue Team'), ' wins if the President ends up in a different room from the Bomber.'),
           h('li', h('b', { style: { color: TEAMS.swarm.color } }, 'Red Team'), ' wins if the Bomber ends up in the same room as the President.'),
-          h('li', 'Use your phone to show your card or just your colour to someone in your room. Trust carefully.'),
+          h('li', 'Propose a card or colour share with someone in your room — if they accept, you both reveal at the same time.'),
           h('li', 'Each room elects a leader. When the timer runs out, leaders swap hostages between rooms.'),
           h('li', 'Three rounds, then the final swap completes and the cards are revealed.')),
         h('div.al-opts', docBtn, greyBtn),
@@ -434,6 +449,34 @@ export default async function (ctx) {
       S.flashT = ctx.setTimeout(() => { S.flash = null; if (S.phase === 'round') { pushAll(); drawRound(); } }, 5000);
     }
 
+    function executeMutualShare(aId, bId, what) {
+      const r = S.room.get(aId);
+      const doneA = S.shownTo.get(aId).get(bId) || new Set();
+      doneA.add(what);
+      S.shownTo.get(aId).set(bId, doneA);
+      const doneB = S.shownTo.get(bId).get(aId) || new Set();
+      doneB.add(what);
+      S.shownTo.get(bId).set(aId, doneB);
+
+      const roleA = S.role.get(aId);
+      const roleB = S.role.get(bId);
+      const teamA = what === 'team' ? (ROLES[roleA].apparentTeam || ROLES[roleA].team) : ROLES[roleA].team;
+      const teamB = what === 'team' ? (ROLES[roleB].apparentTeam || ROLES[roleB].team) : ROLES[roleB].team;
+
+      if (what === 'card') {
+        if ((roleA === 'doctor' && roleB === 'captain') || (roleA === 'captain' && roleB === 'doctor')) S.doctorMet = true;
+        if ((roleA === 'engineer' && roleB === 'mimic') || (roleA === 'mimic' && roleB === 'engineer')) S.engineerMet = true;
+      }
+
+      S.seen.set(bId, [{ seq: ++seq, from: aId, name: name(aId), what, role: what === 'card' ? roleA : null, team: teamA }, ...S.seen.get(bId)]);
+      S.seen.set(aId, [{ seq: ++seq, from: bId, name: name(bId), what, role: what === 'card' ? roleB : null, team: teamB }, ...S.seen.get(aId)]);
+      S.shares[r]++;
+      sfx('pop');
+      ctx.show(aId, { ...viewFor(aId), buzz: true });
+      ctx.show(bId, { ...viewFor(bId), buzz: true });
+      drawRound();
+    }
+
     function viewFor(id) {
       const r = S.room.get(id);
       return {
@@ -446,7 +489,11 @@ export default async function (ctx) {
             id: x, name: name(x), color: color(x), chief: x === S.chief[r], votes: voteCount(x),
             shown: S.shownTo.get(id).has(x),
             shownCard: !!S.shownTo.get(id).get(x)?.has('card'),
+            outgoing: S.offers.get(`${id}:${x}`)?.what || null,
           })),
+          incoming: [...S.offers.values()]
+            .filter((o) => o.to === id && S.room.get(o.from) === r)
+            .map((o) => ({ seq: o.seq, from: o.from, name: name(o.from), color: color(o.from), what: o.what })),
           myVotes: voteCount(id),
           seen: S.seen.get(id).slice(0, 30),
           flash: S.flash,

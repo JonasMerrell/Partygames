@@ -11,7 +11,7 @@ const LOSE_TIME = 30;
 
 export default async function (ctx) {
   const { h } = ctx;
-  const art = (role) => ctx.asset(`${role || 'back'}.svg`);
+  const art = (role) => ctx.asset(`${role || 'back'}.svg?v=2`);
 
   // ---------- match state (reset on rematch) ----------
   let seats = [];

@@ -269,6 +269,7 @@ export default async function (ctx) {
       } else {
         headline = 'The Glitch escaped!';
         add(glitchId, 300);
+        for (const p of squad) if (votes.get(p.id) === glitchId) add(p.id, 100);
       }
       playSfx(caught && !guessed ? 'modem_chirp' : 'bitcrush_glitch');
       ctx.sfx(caught && !guessed ? 'win' : 'lose');

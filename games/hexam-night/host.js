@@ -257,7 +257,7 @@ export default async function (ctx) {
     playClip('sfx_thunder', 0.85);
     ctx.show(condemned, { title: 'DETENTION', text: 'You got it wrong. Report to the dungeon.', wait: 'Look at the big screen…', color: BLOOD, buzz: true });
     ghosts().forEach((p) => ctx.show(p, { title: '👻 Detention', wait: 'Someone is in trouble…', color: GHOST }));
-    await talk(`${names(condemned)}, you answered poorly. To <b>detention</b> with you!`, 3800, { mood: 'grim' });
+    await talk(`${names(condemned)}, you answered poorly. To <b>detention</b> with you! Lose here and you become a <b>ghost</b> — ghosts still score points and can win.`, 5500, { mood: 'grim' });
     const dead = await game(condemned);
     return dead;
   }
@@ -273,8 +273,8 @@ export default async function (ctx) {
     ctx.el.replaceChildren(h('p.hx-kicker', 'The Shifting Stairs'), h('div.hx-stairs', cols), h('div.hx-roster', cond.map((p) => chip(p))));
     const choices = ss.map((nm, i) => ({ label: nm, value: i }));
     const [picks, votes] = await Promise.all([
-      ctx.ask(cond, { title: 'Pick a staircase', text: 'One will crumble. Choose wisely.', color: BLOOD, choices }, { timeout: 15, after: { wait: 'Holding the banister…' } }),
-      ctx.ask(spirits, { title: '👻 Haunt a staircase', text: `Pick the one you think they’ll choose. Each student it drops earns you ${200} points.`, color: GHOST, choices }, { timeout: 15, clock: !cond.length, after: { wait: 'Wailing at the stonework…' } }),
+      ctx.ask(cond, { title: 'Pick a staircase', text: 'One will crumble. Choose wisely.', color: BLOOD, choices }, { timeout: 25, after: { wait: 'Holding the banister…' } }),
+      ctx.ask(spirits, { title: '👻 Haunt a staircase', text: `Pick the one you think they’ll choose. Each student it drops earns you ${200} points.`, color: GHOST, choices }, { timeout: 25, clock: !cond.length, after: { wait: 'Wailing at the stonework…' } }),
     ]);
     const where = new Map(cond.map((p) => [p.id, picks.has(p.id) ? picks.get(p.id) : Math.floor(Math.random() * n)]));
     cond.forEach((p) => cols[where.get(p.id)].querySelector('.on').append(pip(p)));
@@ -314,8 +314,8 @@ export default async function (ctx) {
     const view = (ghost) => ({ title: ghost ? '👻 Counter-Curse' : 'Counter-Curse!', text: `${word.toUpperCase()}\nType it backwards.`,
       color: ghost ? GHOST : BLOOD, input: { placeholder: 'Backwards…', max: 20, submit: 'Cast it' } });
     const [a, b] = await Promise.all([
-      ctx.ask(cond, view(false), { timeout: 20, after: { wait: 'Spell cast…' } }),
-      ctx.ask(spirits, view(true), { timeout: 20, clock: false, after: { wait: 'Spell cast…' } }),
+      ctx.ask(cond, view(false), { timeout: 30, after: { wait: 'Spell cast…' } }),
+      ctx.ask(spirits, view(true), { timeout: 30, clock: false, after: { wait: 'Spell cast…' } }),
     ]);
     playClip('sfx_quill_scratch', 0.6);
     const ok = (v) => lev(String(v || '').toLowerCase().replace(/[^a-z]/g, ''), target) <= 1;
@@ -352,8 +352,8 @@ export default async function (ctx) {
     const view = (ghost) => ({ title: ghost ? '👻 How many candles?' : 'How many candles?', color: ghost ? GHOST : BLOOD,
       number: { min: 0, max: 60, step: 1, value: 25, submit: 'That many' } });
     const [a, b] = await Promise.all([
-      ctx.ask(cond, view(false), { timeout: 15, after: { wait: 'Counting on you…' } }),
-      ctx.ask(spirits, view(true), { timeout: 15, clock: false, after: { wait: 'Counting on you…' } }),
+      ctx.ask(cond, view(false), { timeout: 25, after: { wait: 'Counting on you…' } }),
+      ctx.ask(spirits, view(true), { timeout: 25, clock: false, after: { wait: 'Counting on you…' } }),
     ]);
     const ok = (v) => typeof v === 'number' && Math.abs(v - count) <= tol;
     for (const [id, v] of b) if (ok(v)) { const g = ctx.player(id); if (g) st(g).score += 200; }
@@ -386,8 +386,8 @@ export default async function (ctx) {
     const choices = list.map((s) => ({ label: [...s].join(' '), value: s }));
     const spirits = ghosts();
     const [a, b] = await Promise.all([
-      ctx.ask(cond, { title: 'Which order?', color: BLOOD, choices }, { timeout: 15, after: { wait: 'Stirring…' } }),
-      ctx.ask(spirits, { title: '👻 Which order?', color: GHOST, choices }, { timeout: 15, clock: false, after: { wait: 'Stirring…' } }),
+      ctx.ask(cond, { title: 'Which order?', color: BLOOD, choices }, { timeout: 25, after: { wait: 'Stirring…' } }),
+      ctx.ask(spirits, { title: '👻 Which order?', color: GHOST, choices }, { timeout: 25, clock: false, after: { wait: 'Stirring…' } }),
     ]);
     const ok = (v) => v === seq.join('');
     for (const [id, v] of b) if (ok(v)) { const g = ctx.player(id); if (g) st(g).score += 200; }
@@ -410,8 +410,8 @@ export default async function (ctx) {
         h('div.hx-board', cond.map((p) => h('div.hx-row', h('span.n', p.name), h('span.s', `${score.get(p.id)} right`)))));
       const choices = [{ label: 'True', value: true }, { label: 'False', value: false }];
       const [a, b] = await Promise.all([
-        ctx.ask(cond, { title: `True or false? (${i + 1}/3)`, text, color: BLOOD, choices }, { timeout: 8, after: { wait: 'Noted…' } }),
-        ctx.ask(spirits, { title: `👻 True or false? (${i + 1}/3)`, text, color: GHOST, choices }, { timeout: 8, clock: false, after: { wait: 'Noted…' } }),
+        ctx.ask(cond, { title: `True or false? (${i + 1}/3)`, text, color: BLOOD, choices }, { timeout: 14, after: { wait: 'Noted…' } }),
+        ctx.ask(spirits, { title: `👻 True or false? (${i + 1}/3)`, text, color: GHOST, choices }, { timeout: 14, clock: false, after: { wait: 'Noted…' } }),
       ]);
       for (const [id, v] of a) if (v === truth) score.set(id, score.get(id) + 1);
       for (const [id, v] of b) if (v === truth) { const g = ctx.player(id); if (g) st(g).score += 100; }
@@ -431,8 +431,8 @@ export default async function (ctx) {
     const choices = [{ label: '🕊️ Pardon', value: 'pardon' }, { label: '🗡️ Betray', value: 'betray' }];
     const gChoices = [{ label: '🗡️ Someone betrays', value: 'betray' }, { label: '🕊️ Everyone pardons', value: 'pardon' }];
     const [picks, bets] = await Promise.all([
-      ctx.ask(cond, { title: 'The Blood Pact', text: 'Pardon everyone, or betray them for 300 points?', color: BLOOD, choices }, { timeout: 15, after: { wait: 'Sealed in blood…' } }),
-      ctx.ask(spirits, { title: '👻 Will someone betray?', text: 'Guess right for 200 points.', color: GHOST, choices: gChoices }, { timeout: 15, clock: false, after: { wait: 'Watching the pact…' } }),
+      ctx.ask(cond, { title: 'The Blood Pact', text: 'Pardon everyone, or betray them for 300 points?', color: BLOOD, choices }, { timeout: 25, after: { wait: 'Sealed in blood…' } }),
+      ctx.ask(spirits, { title: '👻 Will someone betray?', text: 'Guess right for 200 points.', color: GHOST, choices: gChoices }, { timeout: 25, clock: false, after: { wait: 'Watching the pact…' } }),
     ]);
     const choiceOf = (p) => (picks.get(p.id) === 'betray' ? 'betray' : 'pardon');
     const betrayers = cond.filter((p) => choiceOf(p) === 'betray');
@@ -471,7 +471,7 @@ export default async function (ctx) {
       text: 'Vote anonymously for who to sacrifice. Ties kill all tied.',
       color: BLOOD,
       choices,
-    }, { timeout: 15, after: { wait: 'Ballot cast…' } });
+    }, { timeout: 25, after: { wait: 'Ballot cast…' } });
     const counts = new Map(cond.map((p) => [p.id, 0]));
     for (const v of votes.values()) if (counts.has(v)) counts.set(v, counts.get(v) + 1);
     const total = [...counts.values()].reduce((a, b) => a + b, 0);

@@ -12,7 +12,7 @@ export default function (ctx) {
     const card = (m) => {
       const show = m.open || peek;
       return h('div.tfp-card' + (m.open ? '.lost' : ''),
-        h('img', { src: ctx.asset(`${show ? m.role : 'back'}.svg`), alt: show ? ROLES[m.role].name : 'Hidden card' }),
+        h('img', { src: ctx.asset(`${show ? m.role : 'back'}.svg?v=2`), alt: show ? ROLES[m.role].name : 'Hidden card' }),
         m.open && h('span.tfp-lost', 'LOST'));
     };
     panel.replaceChildren(...[
@@ -35,7 +35,7 @@ export default function (ctx) {
   }
 
   // Preload the art so peeking is instant.
-  for (const r of [...Object.keys(ROLES), 'back']) new Image().src = ctx.asset(`${r}.svg`);
+  for (const r of [...Object.keys(ROLES), 'back']) new Image().src = ctx.asset(`${r}.svg?v=2`);
 
   ctx.on('message', (m) => { if (m?.kind === 'hand') { hand = m; drawHand(); } });
   ctx.on('view', (v) => { ctx.renderView(v); ctx.el.prepend(panel); });

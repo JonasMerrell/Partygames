@@ -77,10 +77,14 @@ async function picker(err) {
   audio.music(null);
   try { games = await (await fetch('/api/games')).json(); } catch { games = []; }
   const cards = games.map((g) => h('button.gcard', {
-    onclick: () => { audio.unlock(); create(g); },
+    onclick: () => {
+      audio.unlock();
+      if (g.standalone) { location.href = `/games/${g.id}/index.html`; return; }
+      create(g);
+    },
     style: { '--accent': g.color || '#7d8cff' },
   }, h('div.gicon', g.icon || '🎲'), h('h3', g.name || g.id, g.inspiredBy && h('span.inspired', ` (${g.inspiredBy})`)), h('p', g.description || ''),
-    h('span.tag', `${g.minPlayers || 1}–${g.maxPlayers || 16} players`)));
+    h('span.tag', g.standalone ? '1 phone · 2 players' : `${g.minPlayers || 1}–${g.maxPlayers || 16} players`)));
   app.replaceChildren(h('div.picker',
     h('h1.logo', 'Party', h('span', 'Hall')),
     err && h('p.err', err),
@@ -103,6 +107,11 @@ async function picker(err) {
 }
 
 function create(g) {
+  if (g?.standalone) {
+    try { sessionStorage.removeItem(SAVE); } catch {}
+    location.href = `/games/${g.id}/index.html`;
+    return;
+  }
   run?.finish();
   game = g;
   players.clear();
@@ -203,6 +212,17 @@ function lobby() {
       : h('p.sub', 'Waiting for players…')),
     h('div.row',
       h('button.big', { disabled: !enough, onclick: start }, enough ? 'Everybody\'s in!' : `Need ${min}+ players`),
+      game?.roadTrip && h('button.ghost', {
+        onclick: () => {
+          stopLobbyAudio();
+          sock?.send({ t: 'close' });
+          sock?.close();
+          sock = null;
+          room = null;
+          try { sessionStorage.removeItem(SAVE); } catch {}
+          location.href = `/games/${game.id}/${typeof game.roadTrip === 'string' ? game.roadTrip : 'roadtrip.html'}`;
+        },
+      }, '🚗 Road Trip Mode (1 Phone + Earbud)'),
       game?.hasTutorial && h('button.ghost', { onclick: () => playTutorial(app, game) }, '▶ How to play'),
       h('button.ghost', { onclick: quit }, 'Pick another game'),
       muteButton())));
@@ -429,7 +449,7 @@ function makeRun() {
           reject,
         };
         asks.set(id, a);
-        const askView = { ...view, buzz: view.buzz ?? true, ask: id };
+        const askView = { ...view, buzz: view.buzz ?? true, ask: id, ...(view.draw && opts.timeout ? { draw: { ...view.draw, deadline: Date.now() + opts.timeout * 1000 } } : {}) };
         for (const pid of who) views.set(pid, askView);
         sock.send({ t: 'send', to: who, data: { kind: 'view', view: askView } });
         drawProg();
@@ -552,7 +572,8 @@ function makeRun() {
   if (saved?.code) {
     try { games = await (await fetch('/api/games')).json(); } catch {}
     game = games.find((g) => g.id === saved.game);
-    if (game) { room = saved; create(game); return; }
+    if (game && !game.standalone) { room = saved; create(game); return; }
+    try { sessionStorage.removeItem(SAVE); } catch {}
   }
   picker();
 })();

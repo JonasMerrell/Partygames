@@ -707,7 +707,7 @@ export default async function (ctx) {
       ),
     ]);
     renderClueProgress();
-    const stopClueClock = ctx.clock(65);
+    const stopClueClock = ctx.clock(180);
     await new Promise((resolve) => {
       let done = false;
       let unsub = null;
@@ -722,7 +722,7 @@ export default async function (ctx) {
         resolve();
       };
       const allReady = () => players.every((pl) => !pl.connected || cluesByPlayer.has(pl.id));
-      const timer = ctx.setTimeout(finish, 65000);
+      const timer = ctx.setTimeout(finish, 180000);
       unsub = ctx.on('message', (p, data) => {
         if (done || !p || !data || !Array.isArray(data.clues)) return;
         const t = teams.find((tm) => tm.members.some((m) => m.id === p.id));

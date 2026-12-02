@@ -4,6 +4,7 @@
 //! phones. All game logic runs in the host's browser, loaded from a game folder
 //! at runtime, so adding a game never needs a server rebuild or restart.
 
+mod feedback;
 mod games;
 mod net;
 mod rooms;
@@ -22,6 +23,7 @@ pub struct Config {
     pub port: u16,
     /// Game folders, searched in order. The first one is where uploads go.
     pub game_dirs: Vec<PathBuf>,
+    pub feedback_file: PathBuf,
     pub admin_token: Option<String>,
     pub tls_cert: Option<PathBuf>,
     pub tls_key: Option<PathBuf>,
@@ -33,11 +35,12 @@ pub struct Config {
 pub struct AppState {
     pub cfg: Config,
     pub hub: rooms::Hub,
+    pub feedback: feedback::FeedbackStore,
 }
 
 fn usage() -> ! {
     eprintln!(
-        "partyhall [--port N] [--games DIR]... [--tls-cert FILE --tls-key FILE] [--allow-plain]\n\
+        "partyhall [--port N] [--games DIR]... [--feedback-file FILE] [--tls-cert FILE --tls-key FILE] [--allow-plain]\n\
          env: PARTY_ADMIN_TOKEN (enables game upload API), PARTY_ADMIN_TOKEN_FILE"
     );
     std::process::exit(2)
@@ -47,6 +50,7 @@ fn parse_args() -> Config {
     let mut cfg = Config {
         port: 7777,
         game_dirs: vec![],
+        feedback_file: PathBuf::new(),
         admin_token: None,
         tls_cert: None,
         tls_key: None,
@@ -58,6 +62,7 @@ fn parse_args() -> Config {
         match a.as_str() {
             "--port" => cfg.port = val().parse().unwrap_or_else(|_| usage()),
             "--games" => cfg.game_dirs.push(val().into()),
+            "--feedback-file" => cfg.feedback_file = val().into(),
             "--tls-cert" => cfg.tls_cert = Some(val().into()),
             "--tls-key" => cfg.tls_key = Some(val().into()),
             "--allow-plain" => cfg.allow_plain_public = true,
@@ -70,6 +75,12 @@ fn parse_args() -> Config {
     }
     if cfg.game_dirs.is_empty() {
         cfg.game_dirs.push("games".into());
+    }
+    if cfg.feedback_file.as_os_str().is_empty() {
+        cfg.feedback_file = match cfg.game_dirs[0].parent() {
+            Some(p) if !p.as_os_str().is_empty() => p.join("feedback.jsonl"),
+            _ => PathBuf::from("feedback.jsonl"),
+        };
     }
     cfg.admin_token = std::env::var("PARTY_ADMIN_TOKEN")
         .ok()
@@ -124,6 +135,7 @@ async fn main() {
     let state = Arc::new(AppState {
         cfg,
         hub: rooms::Hub::default(),
+        feedback: feedback::FeedbackStore::default(),
     });
     tokio::spawn(rooms::reaper(state.clone()));
 
@@ -140,6 +152,10 @@ async fn main() {
         .route("/healthz", get(|| async { "ok" }))
         .route("/qr.svg", get(qr))
         .route("/ws", get(ws))
+        .route(
+            "/api/feedback",
+            axum::routing::post(feedback::submit).get(feedback::list),
+        )
         .route("/api/games", get(games::list))
         .route(
             "/api/games/{id}",
