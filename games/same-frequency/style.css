@@ -107,3 +107,18 @@
 body.phone:has(.sf-phone) .top .me { white-space:normal; overflow:visible; overflow-wrap:anywhere; }
 @media (max-width:350px) { .sf-phone { padding:17px; }.sf-phone h1 { font-size:34px; }.sf-phone-endpoints { font-size:15px; } }
 @media (prefers-reduced-motion:reduce) { .sf-host *, .sf-phone * { animation:none !important; transition:none !important; } }
+.sf-setup-opts { display:flex; flex-direction:column; gap:.5em; margin:.8em 0 1em; }
+.sf-opt-row { display:flex; flex-wrap:wrap; gap:.5em; }
+.sf-opt-row .sf-button { font-size:.74em; padding:.5em 1em; min-height:2.2em; }
+.sf-status-group { display:flex; align-items:center; gap:.5em; }
+.sf-timer { font-size:.75em; font-weight:700; letter-spacing:.06em; background:#a5412b; color:#fff4db; border-radius:99px; padding:.28em .75em; }
+.sf-team-scores { display:flex; gap:.5em; margin-bottom:.8em; }
+.sf-team-scores span { flex:1; text-align:center; padding:.4em .5em; background:#e7e5d5; border:1px solid #cbc7b5; border-radius:.4em; font-size:.78em; font-weight:700; }
+.sf-team-scores span.active { background:#234d4a; color:#fff4db; border-color:#234d4a; }
+.sf-team-banner { display:flex; gap:1.5em; margin:.5em 0 1em; }
+.sf-team-box { display:flex; flex-direction:column; align-items:center; background:#e7e5d5; border:2px solid #cbc7b5; border-radius:.6em; padding:.6em 1.4em; }
+.sf-team-box b { font-size:.75em; letter-spacing:.1em; color:#a5412b; }
+.sf-team-box strong { font:normal 1.8em/1.1 Georgia,serif; }
+.sf-phone-opts, .sf-phone-bet-row { display:flex; flex-direction:column; gap:6px; margin:10px 0; }
+.sf-phone-bet-row { flex-direction:row; gap:10px; }
+.sf-phone-bet-row .sf-button { flex:1; font-size:15px; padding:14px 10px; }

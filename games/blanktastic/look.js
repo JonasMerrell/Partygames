@@ -5,17 +5,26 @@ import { BLOCKED } from './cards.js';
 
 export const STICKER = ['#ffb627', '#ff6f91', '#38c6f4', '#7bd85a', '#b583ff', '#ff8a3d', '#2ed3b7', '#ffd93d'];
 
-/** Fit an answer into the prompt's blank. With no answer, draws an empty blank. */
+/** Fit answer(s) into the prompt's blank(s). With no answer, draws empty blanks. */
 export function fill(h, prompt, answer) {
-  const [before, after] = prompt.split('___');
-  let a = answer;
-  if (a != null) {
-    a = a.trim();
-    if (/^[.!?,;:]/.test(after)) a = a.replace(/[.!?,;:]+$/, '');
-    if (!before.trim() || /[.!?]\s*$/.test(before)) a = a[0].toUpperCase() + a.slice(1);
+  const parts = prompt.split('___');
+  const answers = Array.isArray(answer) ? answer : answer == null ? [] : [answer];
+  const nodes = [];
+  for (let i = 0; i < parts.length; i++) {
+    nodes.push(parts[i]);
+    if (i < parts.length - 1) {
+      let a = answers[i];
+      if (a != null) {
+        a = String(a).trim();
+        if (/^[.!?,;:]/.test(parts[i + 1])) a = a.replace(/[.!?,;:]+$/, '');
+        if (a.length > 0 && ((i === 0 && !parts[0].trim()) || /[.!?]\s*$/.test(parts[i]))) {
+          a = a[0].toUpperCase() + a.slice(1);
+        }
+      }
+      nodes.push(a == null ? h('span.bt-blank', '\u00a0') : h('span.bt-fill', a));
+    }
   }
-  return h('span.bt-text', before,
-    a == null ? h('span.bt-blank', ' ') : h('span.bt-fill', a), after);
+  return h('span.bt-text', ...nodes);
 }
 
 /** Tidy a written card and swap any blocked word for a halo. */
@@ -51,17 +60,39 @@ export const CSS = `
 .bt-look .say h1 { font-family: 'Fredoka', var(--font); }
 
 .bt-intro, .bt-round { display: flex; flex-direction: column; align-items: center; gap: 3vh; width: 100%; }
-.bt-logo { display: flex; font-family: 'Fredoka', var(--font); font-weight: 700; font-size: 6em; line-height: 1; }
+.bt-intro { gap: 2.2vh; }
+.bt-logo { display: flex; font-family: 'Fredoka', var(--font); font-weight: 700; font-size: 5.2em; line-height: 1; }
 .bt-logo span { color: var(--c); -webkit-text-stroke: 6px var(--line); paint-order: stroke fill;
   text-shadow: 0 8px 0 var(--line); display: inline-block; animation: bt-bounce .6s backwards cubic-bezier(.3,1.8,.5,1); }
 .bt-logo span:nth-child(odd) { transform: rotate(-4deg); }
 .bt-logo span:nth-child(even) { transform: rotate(3deg) translateY(.05em); }
 @keyframes bt-bounce { from { transform: translateY(-1.2em) scale(.4); opacity: 0; } }
 
-.bt-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; max-width: 1300px; }
+.bt-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6vh 1.8vw; max-width: 1300px; }
 .bt-rule { display: flex; gap: .7em; align-items: center; background: #fff; border: 4px solid var(--line);
-  border-radius: 22px; padding: .7em 1.1em; font-size: 1.35em; text-align: left; box-shadow: 0 6px 0 var(--line); }
-.bt-ico { font-size: 1.6em; }
+  border-radius: 22px; padding: .55em 1em; font-size: 1.18em; text-align: left; box-shadow: 0 6px 0 var(--line); }
+.bt-ico { font-size: 1.5em; }
+
+.bt-setup { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; background: rgba(255,255,255,.82);
+  border: 4px solid var(--line); border-radius: 26px; padding: .9em 1.5em; box-shadow: 0 7px 0 var(--line); max-width: 1180px; }
+.bt-setup-rows { display: flex; flex-wrap: wrap; justify-content: center; gap: .8em 1.8em; }
+.bt-setup-group { display: flex; align-items: center; gap: .55em; flex-wrap: wrap; justify-content: center; }
+.bt-setup-lbl { font-family: 'Fredoka', var(--font); font-size: 1.05em; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.bt-opt { font-family: 'Fredoka', var(--font); font-size: 1.12em; font-weight: 700; background: #fff; color: var(--fg);
+  border: 4px solid var(--line); border-radius: 16px; padding: .35em .85em; cursor: pointer; box-shadow: 0 4px 0 var(--line);
+  transition: transform .08s, background .12s; }
+.bt-opt:hover { transform: translateY(-2px); }
+.bt-opt:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.bt-opt.on { background: #7a3cff; color: #fff; }
+.bt-opt.bt-opt-apple.on { background: #2eb85c; color: #fff; }
+.bt-opt.bt-opt-stars.on { background: #ffd93d; color: var(--line); }
+.bt-setup-go { display: flex; align-items: center; gap: 1em; }
+.bt-start { font-family: 'Fredoka', var(--font); font-size: 1.35em; font-weight: 700; background: #ffd93d; color: var(--line);
+  border: 4px solid var(--line); border-radius: 18px; padding: .42em 1.4em; cursor: pointer; box-shadow: 0 5px 0 var(--line);
+  transition: transform .08s; }
+.bt-start:hover { transform: translateY(-2px); }
+.bt-start:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+.bt-countdown { font-family: 'Fredoka', var(--font); font-size: 1.1em; font-weight: 700; color: var(--dim); min-width: 9.5em; text-align: left; }
 
 .bt-tag { font-family: 'Fredoka', var(--font); font-size: 1.3em; background: var(--line); color: #fff;
   padding: .15em 1em; border-radius: 99px; }
@@ -79,9 +110,14 @@ export const CSS = `
   display: grid; place-items: center; border-radius: 50%; background: #ffd93d; color: var(--line); border: 5px solid var(--line);
   font-size: .8em; transform: rotate(14deg); }
 .bt-prompt.bt-small { font-size: 1.8em; }
+.bt-prompt.bt-apple { background: #2eb85c; min-width: 11em; text-align: center; padding: .85em 1.6em; }
+.bt-prompt.bt-apple::after { content: '🍏'; background: #ffd93d; }
+.bt-adj { font-size: 1.45em; line-height: 1.1; text-shadow: 0 4px 0 rgba(0,0,0,.16); }
+.bt-hints { font-family: 'Nunito', var(--font); font-size: .52em; font-weight: 800; opacity: .94; margin-top: .28em; }
 .bt-blank { display: inline-block; min-width: 4em; border-bottom: .12em solid #ffd93d; margin: 0 .1em; }
 .bt-fill { background: #ffd93d; color: var(--line); padding: 0 .25em; border-radius: .25em; box-decoration-break: clone;
   -webkit-box-decoration-break: clone; }
+.bt-fill.bt-apple-tag { background: #2eb85c; color: #fff; }
 @keyframes bt-flip { from { transform: perspective(900px) rotateY(80deg) scale(.8); opacity: 0; } }
 
 .bt-big { font-family: 'Fredoka', var(--font); font-weight: 700; font-size: 2.4em; max-width: 1300px; line-height: 1.3;

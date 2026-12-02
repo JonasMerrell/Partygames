@@ -6,10 +6,10 @@ import { hazardRules } from './hazards.js';
 export default async function (ctx) {
   await installStyle(ctx);
   const { h } = ctx;
-  let latest = null, cards = [], usePower = false, token = '', pending = false, ticker = null;
+  let latest = null, cards = [], handIds = [], usePower = false, token = '', pending = false, ticker = null;
   const storageKey = `bot-brawl:${ctx.me.code}:${ctx.me.id}`;
   const send = (data) => ctx.send({ ...data, match: latest.match, round: latest.round });
-  function save() { try { sessionStorage.setItem(storageKey, JSON.stringify({ token, cards, usePower })); } catch {} }
+  function save() { try { sessionStorage.setItem(storageKey, JSON.stringify({ token, cards, handIds, usePower })); } catch {} }
   function clearTicker() { clearInterval(ticker); ticker = null; }
   ctx.on('view', (view) => {
     clearTicker();
@@ -17,15 +17,34 @@ export default async function (ctx) {
     const next = view.botBrawl;
     const nextToken = `${next.match}:${next.round}`;
     if (nextToken !== token) {
-      cards = []; usePower = false; token = nextToken;
+      cards = []; handIds = []; usePower = false; token = nextToken;
       try {
         const old = JSON.parse(sessionStorage.getItem(storageKey));
-        if (old?.token === token && Array.isArray(old.cards)) {
-          cards = old.cards.filter((c) => Object.hasOwn(CARDS, c)).slice(0, 4); usePower = !!old.usePower;
+        if (old?.token === token) {
+          usePower = !!old.usePower;
+          if (next.deck === 'hand' && Array.isArray(next.hand) && Array.isArray(old.handIds)) {
+            const byId = new Map(next.hand.map((item) => [item.id, item]));
+            const seen = new Set();
+            for (const id of old.handIds) {
+              const item = byId.get(id);
+              if (item && Object.hasOwn(CARDS, item.card) && !seen.has(id)) {
+                seen.add(id);
+                handIds.push(id);
+                cards.push(item.card);
+                if (handIds.length === 4) break;
+              }
+            }
+          } else if (next.deck !== 'hand' && Array.isArray(old.cards)) {
+            cards = old.cards.filter((c) => Object.hasOwn(CARDS, c)).slice(0, 4);
+          }
         }
       } catch {}
     }
-    if (next.locked && next.program) { cards = [...next.program.cards]; usePower = next.program.power; }
+    if (next.locked && next.program) {
+      cards = [...next.program.cards];
+      handIds = Array.isArray(next.program.handIds) ? [...next.program.handIds] : [];
+      usePower = next.program.power;
+    }
     latest = next; pending = false; draw();
   });
 
@@ -37,7 +56,8 @@ export default async function (ctx) {
     const b = a.bot;
     const panel = h('div.bb-phone');
     panel.append(h('div.bb-phone-head', artElement(h, b.number, b.color), h('div',
-      h('b', `#${b.number} · ${b.name}`), h('p', `Round ${a.round}/${a.maxRounds} · ${a.mode === 'race' ? 'Flag race' : 'Survival'}`),
+      h('b', `#${b.number} · ${b.name}`),
+      h('p', `Round ${a.round}/${a.maxRounds} · ${a.mode === 'race' ? (a.checkpoints === 'sequential' ? 'Checkpoints 1→2→3' : 'Flag race') : 'Survival'}`),
       h('p', a.arena.name),
       h('p', `${b.alive ? `${b.hp}/3 hull · Facing ${ARROWS[b.dir]}` : 'Bot wrecked'} · ${a.mode === 'race' ? `${b.flags}/3 flags` : `${b.lives} lives left`}`))));
     if (a.phase === 'results') {
@@ -47,18 +67,22 @@ export default async function (ctx) {
     else {
       panel.append(h('h2', a.phase === 'replay' ? 'Instant regret replay' : !b.alive ? b.lives || a.mode === 'race' ? 'Rebooting…' : 'You’re in the scrap heap' : `Beat ${Math.max(1, a.beat + 1)} of 4`),
         h('p', !b.alive ? b.lives || a.mode === 'race' ? 'You return next round with fresh hull. Watch the chaos on TV.' : 'Your shift is over. Cheer on the remaining bots!' : 'Watch the factory on TV. Your program is running.'),
-        slots(a.program?.cards || cards, false, a.beat));
+        slots(a.program?.cards || cards, false, a.beat, a.program?.prios || null));
     }
     ctx.el.replaceChildren(panel);
   }
 
-  function slots(program, editable, beat = -1) {
-    return h('div.bb-slots', [0, 1, 2, 3].map((i) => h(`button.bb-slot${program[i] ? '.filled' : ''}`, {
-      type: 'button', disabled: !editable || !program[i],
-      style: i === beat ? { outline: '3px solid #8af4eb' } : {},
-      'aria-label': `Slot ${i + 1}: ${CARDS[program[i]]?.label || 'empty'}${editable && program[i] ? '. Tap to remove.' : ''}`,
-      onclick: () => { cards.splice(i, 1); save(); draw(); },
-    }, h('small', `${i + 1}`), h('b', CARDS[program[i]]?.icon || '+'), h('small', CARDS[program[i]]?.label || 'Empty'))));
+  function slots(program, editable, beat = -1, prios = null) {
+    return h('div.bb-slots', [0, 1, 2, 3].map((i) => {
+      const c = CARDS[program[i]];
+      const prio = prios?.[i];
+      return h(`button.bb-slot${program[i] ? '.filled' : ''}`, {
+        type: 'button', disabled: !editable || !program[i],
+        style: i === beat ? { outline: '3px solid #8af4eb' } : {},
+        'aria-label': `Slot ${i + 1}: ${c?.label || 'empty'}${prio != null ? ` · ${prio}` : ''}${editable && program[i] ? '. Tap to remove.' : ''}`,
+        onclick: () => { cards.splice(i, 1); if (handIds.length) handIds.splice(i, 1); save(); draw(); },
+      }, h('small', `${i + 1}`), h('b', c?.icon || '+'), h('small', prio != null ? `${c?.label || ''} · ${prio}` : (c?.label || 'Empty')));
+    }));
   }
 
   function programming(panel, a) {
@@ -69,14 +93,43 @@ export default async function (ctx) {
       if (!ctx.el.isConnected) clearTicker();
       if (left === 0) { clearTicker(); if (!pending) { pending = true; draw(); } }
     };
+    const byId = a.deck === 'hand' && Array.isArray(a.hand) ? new Map(a.hand.map((item) => [item.id, item])) : null;
+    const slotPrios = a.locked && a.program?.prios
+      ? a.program.prios
+      : byId ? handIds.map((id) => byId.get(id)?.prio ?? null) : null;
     panel.append(h('div.bb-phone-status', h('b', a.locked ? '✓ Program locked' : 'Queue your four moves'), ' · ', clock),
       h('div.bb-note', h('strong', a.event.label), a.event.help),
-      a.collapse ? h('div.bb-note.warning', h('strong', '! Floor collapse after beat 4'), 'Orange-striped tiles become instant-wreck pits. Move inward!') : h('p', `You move ${a.priority}${a.priority === 1 ? 'st' : a.priority === 2 ? 'nd' : a.priority === 3 ? 'rd' : 'th'} in priority this round.`),
-      slots(cards, !a.locked && !pending));
+      ...(a.collapse ? [h('div.bb-note.warning', h('strong', '! Floor collapse after beat 4'), 'Orange-striped tiles become instant-wreck pits. Move inward!')] : []),
+      h('p', a.deck === 'hand'
+        ? `Card priority decides beat order (high → low). Round tie-break #${a.priority}.`
+        : `You move ${a.priority}${a.priority === 1 ? 'st' : a.priority === 2 ? 'nd' : a.priority === 3 ? 'rd' : 'th'} in priority this round.`),
+      slots(cards, !a.locked && !pending, -1, slotPrios));
     const expired = Date.now() >= a.endsAt;
     if (a.locked) {
       panel.append(h('h2', 'Plan committed. Probably fine.'), h('p', 'Your cards stay secret until everyone is ready.'),
         h('button.bb-edit', { disabled: pending || expired, onclick: () => { pending = true; send({ type: 'unlock' }); draw(); } }, 'Edit program'));
+    } else if (a.deck === 'hand' && Array.isArray(a.hand)) {
+      const selected = new Set(handIds);
+      panel.append(h('p', 'Tap 4 of your 9 dealt cards in order. Higher priority moves first. Tap a filled slot to remove it.'),
+        h('div.bb-palette.bb-hand', a.hand.map((item) => {
+          const c = CARDS[item.card];
+          const used = selected.has(item.id);
+          return h(`button.bb-card${used ? '.used' : ''}`, {
+            disabled: used || handIds.length === 4 || pending || expired,
+            title: `${c.help} Priority ${item.prio}.`,
+            'aria-label': `${c.icon} ${c.label} · ${item.prio}`,
+            'data-card': item.card,
+            'data-hand-id': item.id,
+            onclick: () => {
+              if (handIds.length < 4 && !selected.has(item.id)) {
+                handIds.push(item.id);
+                cards.push(item.card);
+                save();
+                draw();
+              }
+            },
+          }, h('b', `${c.icon} `), h('span', `${c.label} · ${item.prio}`));
+        })));
     } else {
       panel.append(h('p', 'Tap cards in order. Repeats are allowed. Tap a filled slot to remove it.'),
         h('div.bb-palette', Object.entries(CARDS).map(([id, c]) => h('button.bb-card', {
@@ -90,15 +143,22 @@ export default async function (ctx) {
         'aria-pressed': usePower, onclick: () => { usePower = !usePower; save(); draw(); },
       }, h('b', p.icon), h('div', h('b', `${usePower ? 'Use' : 'Save'} ${p.label.toLowerCase()}`), h('span', p.help))));
     }
+    const count = a.deck === 'hand' ? handIds.length : cards.length;
     if (!a.locked) panel.append(h('button.bb-lock', {
-      disabled: cards.length !== 4 || pending || expired,
-      onclick: () => { pending = true; send({ type: 'program', cards: [...cards], power: usePower }); draw(); },
-    }, expired ? 'Autopilot is taking over…' : pending ? 'Locking…' : cards.length < 4 ? `Choose ${4 - cards.length} more card${cards.length === 3 ? '' : 's'}` : 'Lock in program'));
+      disabled: count !== 4 || pending || expired,
+      onclick: () => {
+        pending = true;
+        send(a.deck === 'hand'
+          ? { type: 'program', cards: [...cards], handIds: [...handIds], power: usePower }
+          : { type: 'program', cards: [...cards], power: usePower });
+        draw();
+      },
+    }, expired ? 'Autopilot is taking over…' : pending ? 'Locking…' : count < 4 ? `Choose ${4 - count} more card${count === 3 ? '' : 's'}` : 'Lock in program'));
     panel.append(h('div.bb-hazard-guide', { 'aria-label': 'Factory hazard rules' },
       hazardRules(a.event).map((rule) => h(`div.bb-hazard-row.${rule.kind}`, h('span.bb-hazard-icon', rule.icon),
         h('div', h('b', rule.label), h('span', rule.text))))),
       h('details.bb-help', h('summary', 'Movement & power-up guide'),
-      h('p', 'Each beat: bots act in priority order, belts carry bots, then factory lasers fire. Priority rotates each round. Walls block movement and lasers; bots can shove whole chains into pits.'),
+      h('p', 'Each beat: bots act in priority order, belts carry bots, gears turn 90°, then factory lasers fire. Repair bays restore +1 hull at round end. Walls block movement and lasers; bots can shove whole chains into pits.'),
       h('dl', Object.values(CARDS).map((c) => [h('dt', `${c.icon} ${c.label}`), h('dd', c.help)])),
       h('p', 'Crates arrive in round 2 and give one volatile power-up. Toggle Use before locking in. Stored power-ups last until used.'),
       h('dl', Object.values(POWERS).map((p) => [h('dt', `${p.icon} ${p.label}`), h('dd', p.help)]))));
@@ -113,7 +173,17 @@ export default async function (ctx) {
     const panel = h('div.bb-phone', h('h2', 'Bot Brawl'), h('p', 'Welcome to the scrapyard. Your warranty has already expired.'));
     if (a.captain) panel.append(
       h('p.bb-label', 'Choose the job'), h('div.bb-options', option('⚑ Flag race', 'mode', 'race'), option('ϟ Survival', 'mode', 'survival')),
-      h('p', a.settings.mode === 'race' ? 'First to three moving flags. Unlimited reboots. Ten-round limit.' : 'Three lives. Shrinking floor. Last bot with lives wins. Eight-round limit.'),
+      h('p', a.settings.mode === 'race'
+        ? a.settings.checkpoints === 'sequential'
+          ? 'Touch checkpoints 1 → 2 → 3 in order. Unlimited reboots. Ten-round limit.'
+          : 'First to three moving flags. Unlimited reboots. Ten-round limit.'
+        : 'Three lives. Shrinking floor. Last bot with lives wins. Eight-round limit.'),
+      ...(a.settings.mode === 'race' ? [
+        h('p.bb-label', 'Checkpoints'),
+        h('div.bb-options', option('Moving Flag', 'checkpoints', 'moving'), option('Checkpoints 1→2→3', 'checkpoints', 'sequential')),
+      ] : []),
+      h('p.bb-label', 'Card deck'),
+      h('div.bb-options', option('Open Palette', 'deck', 'palette'), option('Dealt Hand (9 cards)', 'deck', 'hand')),
       h('p.bb-label', 'Choose an arena'),
       h('div.bb-arena-options', ARENAS.map((arena) => h(`button.bb-arena-option${a.settings.arena === arena.id ? '.selected' : ''}`, {
         'aria-pressed': a.settings.arena === arena.id, onclick: () => config({ arena: arena.id }),

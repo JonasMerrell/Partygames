@@ -70,24 +70,49 @@ new MutationObserver(queueFit).observe(app, { childList: true, subtree: true, ch
 addEventListener('resize', queueFit);
 
 // ---------- game picker ----------
+let pickerNavHandler = null;
 async function picker(err) {
   keepAwake(false);
+  stopGameMusic();
   audio.music(null);
   try { games = await (await fetch('/api/games')).json(); } catch { games = []; }
+  const cards = games.map((g) => h('button.gcard', {
+    onclick: () => {
+      audio.unlock();
+      if (g.standalone) { location.href = `/games/${g.id}/index.html`; return; }
+      create(g);
+    },
+    style: { '--accent': g.color || '#7d8cff' },
+  }, h('div.gicon', g.icon || '🎲'), h('h3', g.name || g.id, g.inspiredBy && h('span.inspired', ` (${g.inspiredBy})`)), h('p', g.description || ''),
+    h('span.tag', g.standalone ? '1 phone · 2 players' : `${g.minPlayers || 1}–${g.maxPlayers || 16} players`)));
   app.replaceChildren(h('div.picker',
     h('h1.logo', 'Party', h('span', 'Hall')),
     err && h('p.err', err),
     h('p.sub', 'Pick a game. Everyone else joins on their phone.'),
-    h('div.grid', games.map((g) => h('button.gcard', {
-      onclick: () => { audio.unlock(); create(g); },
-      style: { '--accent': g.color || '#7d8cff' },
-    }, h('div.gicon', g.icon || '🎲'), h('h3', g.name || g.id, g.inspiredBy && h('span.inspired', ` (${g.inspiredBy})`)), h('p', g.description || ''),
-      h('span.tag', `${g.minPlayers || 1}–${g.maxPlayers || 16} players`)))),
+    h('div.grid', cards),
     !games.length && h('p', 'No games found. Add a folder to the games directory.'),
   ));
+  if (pickerNavHandler) document.removeEventListener('keydown', pickerNavHandler);
+  pickerNavHandler = (e) => {
+    if (!app.querySelector('.picker') || !cards.length) return;
+    const idx = cards.indexOf(document.activeElement);
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? 3 : e.key === 'ArrowUp' ? -3 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = idx < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, idx + step));
+    cards[next].focus();
+    cards[next].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  document.addEventListener('keydown', pickerNavHandler);
 }
 
 function create(g) {
+  if (g?.standalone) {
+    try { sessionStorage.removeItem(SAVE); } catch {}
+    location.href = `/games/${g.id}/index.html`;
+    return;
+  }
+  run?.finish();
   game = g;
   players.clear();
   sock?.close();
@@ -125,7 +150,14 @@ function onMsg(m) {
       break;
     }
     case 'removed': players.delete(m.id); run ? run.emit('leave', null) : lobby(); break;
-    case 'msg': run?.message(players.get(m.from), m.data); break;
+    case 'msg':
+      if (run) run.message(players.get(m.from), m.data);
+      else if (m.data?.kind === 'answer' && m.data.ask === '__lobby' && m.data.value === '__lobby_start') {
+        const first = [...players.values()].find((p) => p.connected);
+        const count = [...players.values()].filter((p) => p.connected).length;
+        if (first?.id === m.from && count >= (game?.minPlayers || 1)) start();
+      }
+      break;
     case 'error':
       sock?.close(); sock = null; room = null; run = null;
       try { sessionStorage.removeItem(SAVE); } catch {}
@@ -180,14 +212,46 @@ function lobby() {
       : h('p.sub', 'Waiting for players…')),
     h('div.row',
       h('button.big', { disabled: !enough, onclick: start }, enough ? 'Everybody\'s in!' : `Need ${min}+ players`),
+      game?.roadTrip && h('button.ghost', {
+        onclick: () => {
+          stopLobbyAudio();
+          sock?.send({ t: 'close' });
+          sock?.close();
+          sock = null;
+          room = null;
+          try { sessionStorage.removeItem(SAVE); } catch {}
+          location.href = `/games/${game.id}/${typeof game.roadTrip === 'string' ? game.roadTrip : 'roadtrip.html'}`;
+        },
+      }, '🚗 Road Trip Mode (1 Phone + Earbud)'),
       game?.hasTutorial && h('button.ghost', { onclick: () => playTutorial(app, game) }, '▶ How to play'),
       h('button.ghost', { onclick: quit }, 'Pick another game'),
       muteButton())));
   list.forEach((p) => shown.add(p.id));
+  const first = list.find((p) => p.connected);
+  const others = list.filter((p) => p.connected && p.id !== first?.id).map((p) => p.id);
+  const title = `${game?.icon || ''} ${game?.name || 'Lobby'}`.trim();
+  if (first) {
+    sock.send({
+      t: 'send', to: [first.id],
+      data: {
+        kind: 'view',
+        view: enough
+          ? { lobby: true, ask: '__lobby', title, text: `${list.filter((p) => p.connected).length} players ready. You’re first in — tap below to start!`, color: game?.color, choices: [{ label: "Everybody's in! (Start Game)", value: '__lobby_start' }] }
+          : { lobby: true, title, color: game?.color, wait: `Waiting for ${min - list.filter((p) => p.connected).length} more player(s)…` },
+      },
+    });
+  }
+  if (others.length) {
+    sock.send({
+      t: 'send', to: others,
+      data: { kind: 'view', view: { lobby: true, title, color: game?.color, wait: `Waiting for ${first?.name || 'the host'} to start…` } },
+    });
+  }
 }
 const shown = new Set();
 
 function quit() {
+  run?.finish();
   stopLobbyAudio();
   sock?.send({ t: 'close' });
   sock?.close(); sock = null; room = null; run = null;
@@ -196,6 +260,34 @@ function quit() {
 }
 
 // ---------- running a game ----------
+let gameMusic = null, gameMusicKey = null;
+function stopGameMusic() {
+  if (gameMusic) { gameMusic.pause(); gameMusic = null; gameMusicKey = null; }
+}
+function playGameMusic(g, mood) {
+  if (!mood) { stopGameMusic(); audio.music(null); return; }
+  const track = mood === 'tense' ? 'bg_finale.ogg' : 'bg_main.ogg';
+  const key = `${g?.id}/${track}`;
+  if (gameMusicKey === key) {
+    if (gameMusic) { gameMusic.volume = audio.getMusicVol() * 0.7; gameMusic.muted = audio.isMuted(); }
+    return;
+  }
+  stopGameMusic();
+  if (!g?.id) { audio.music(mood); return; }
+  gameMusicKey = key;
+  const a = new Audio(`/games/${g.id}/audio/${track}?v=${g.version || ''}`);
+  a.loop = true;
+  a.volume = audio.getMusicVol() * 0.7;
+  a.muted = audio.isMuted();
+  a.onerror = () => { if (gameMusic === a) { stopGameMusic(); audio.music(mood); } };
+  a.play().then(() => { if (gameMusic === a) audio.music(null); }).catch(() => {});
+  gameMusic = a;
+}
+audio.onAudioChange(() => {
+  if (lobbyAudio) { lobbyAudio.volume = audio.getMusicVol() * 0.7; lobbyAudio.muted = audio.isMuted(); }
+  if (gameMusic) { gameMusic.volume = audio.getMusicVol() * 0.7; gameMusic.muted = audio.isMuted(); }
+});
+
 async function start() {
   if (!game.lateJoin) sock.send({ t: 'lock', locked: true });
   // Re-read the list so an edited game is picked up without a page reload.
@@ -212,8 +304,8 @@ async function start() {
   }
   run = makeRun();
   audio.sfx('start');
-  audio.music(game.music || 'party');
   stopLobbyAudio();
+  playGameMusic(game, game.music || 'party');
   const fn = mod.default || mod.host;
   try {
     await fn(run.ctx);
@@ -225,16 +317,47 @@ async function start() {
     }
   }
   if (!run || run.ended) return;
+  const replay = await askPlayAgain(run);
+  if (!run || run.ended) return;
   run.finish();
+  if (replay) start();
+}
+
+async function askPlayAgain(r) {
+  const first = [...players.values()].find((p) => p.connected);
+  const res = await Promise.race([
+    new Promise((resolve) => {
+      const bar = h('div.replay-bar',
+        h('button.big', { onclick: () => resolve(true) }, '↻ Play Again (Same Players)'),
+        h('button.ghost', { onclick: () => resolve(false) }, 'Back to Lobby'));
+      r.ctx.el.append(bar);
+      if (first) {
+        r.ctx.ask([first.id], {
+          lobby: true,
+          title: `${game?.name || 'Game'} Over`,
+          text: 'Play again with the same players?',
+          color: game?.color,
+          choices: [
+            { label: '↻ Play Again (Same Players)', value: 'replay' },
+            { label: 'Back to Lobby', value: 'lobby' },
+          ],
+        }, { timeout: 15, clock: false, progress: false }).then((m) => resolve(m.get(first.id) === 'replay')).catch(() => resolve(false));
+      }
+    }),
+    sleep(15000).then(() => false),
+  ]);
+  return res;
 }
 
 const ENDED = new Error('game ended');
 
 function makeRun() {
+  const headBefore = new Set(document.head.children);
   const handlers = {};
   const views = new Map(); // id -> last view
   const asks = new Map();
   const timers = new Set();
+  const timeouts = new Set();
   let askSeq = 0;
   const stage = h('div.stage');
   const bar = h('div.hostbar',
@@ -259,10 +382,26 @@ function makeRun() {
     player: (id) => players.get(id),
     asset: (p) => `/games/${game.id}/${p}`,
     /** Play a sound effect: tick, tock, pop, join, ding, whoosh, start, win, lose, buzz, glitch, timeup. */
-    sfx: (name, delay) => audio.sfx(name, delay),
+    sfx: (name, delay) => !r.ended && audio.sfx(name, delay),
+    /** Play a custom audio file from the game folder, respecting TV mute & SFX volume. */
+    playSfx: (path, vol = 1) => {
+      if (r.ended || audio.isMuted()) return null;
+      try {
+        const a = new Audio(`/games/${game.id}/${path}?v=${game.version || ''}`);
+        a.volume = Math.max(0, Math.min(1, audio.getSfxVol() * vol));
+        a.play().catch(() => {});
+        return a;
+      } catch { return null; }
+    },
     /** Background music: 'lobby', 'party', 'think', 'tense', or null for silence. */
-    music: (mood) => audio.music(mood),
-    on(ev, fn) { (handlers[ev] ||= []).push(fn); },
+    music: (mood) => !r.ended && playGameMusic(game, mood),
+    setTimeout: (fn, ms) => { const t = setTimeout(() => { timeouts.delete(t); if (!r.ended) fn(); }, ms); timeouts.add(t); return t; },
+    setInterval: (fn, ms) => { const t = setInterval(() => { if (!r.ended) fn(); }, ms); timers.add(t); return t; },
+    on(ev, fn) {
+      const wrapped = (...args) => { if (!r.ended) return fn(...args); };
+      (handlers[ev] ||= []).push(wrapped);
+      return () => { handlers[ev] = (handlers[ev] || []).filter((f) => f !== wrapped); };
+    },
     send(to, data) { live(); sock.send({ t: 'send', to: to === 'all' ? 'all' : ids(to), data }); },
     broadcast(data) { ctx.send('all', data); },
     /** Show a view on phones. `to` = 'all', a player, an id, or a list. */
@@ -284,21 +423,36 @@ function makeRun() {
       const who = ids(to);
       const answers = new Map();
       const after = opts.after || { wait: 'Got it! Look at the big screen.' };
+      const showProg = who.length > 1 && opts.progress !== false;
+      const progEl = showProg ? h('div.ask-progress') : null;
+      const drawProg = () => {
+        if (!progEl) return;
+        progEl.replaceChildren(...who.map((pid) => {
+          const p = players.get(pid);
+          const ok = answers.has(pid);
+          return h('span.ask-chip' + (ok ? '.done' : ''), `${ok ? '✓' : '⏳'} ${p?.name || ''}`);
+        }));
+        if (!progEl.isConnected && stage.isConnected) stage.append(progEl);
+      };
       return new Promise((resolve, reject) => {
         const a = {
           who, answers, after, opts,
           done: () => {
+            progEl?.remove();
             asks.delete(id); clearTimeout(a.timer); if (a.stopClock) a.stopClock();
             resolve(answers);
           },
           check: () => {
+            drawProg();
             if (who.every((pid) => answers.has(pid) || !players.get(pid)?.connected)) a.done();
           },
           reject,
         };
         asks.set(id, a);
-        for (const pid of who) views.set(pid, { ...view, ask: id });
-        sock.send({ t: 'send', to: who, data: { kind: 'view', view: { ...view, ask: id } } });
+        const askView = { ...view, buzz: view.buzz ?? true, ask: id, ...(view.draw && opts.timeout ? { draw: { ...view.draw, deadline: Date.now() + opts.timeout * 1000 } } : {}) };
+        for (const pid of who) views.set(pid, askView);
+        sock.send({ t: 'send', to: who, data: { kind: 'view', view: askView } });
+        drawProg();
         if (opts.timeout) {
           if (opts.clock !== false) a.stopClock = clock(opts.timeout);
           a.timer = setTimeout(a.done, opts.timeout * 1000);
@@ -378,9 +532,14 @@ function makeRun() {
     finish() {
       if (r.ended) return;
       r.ended = true;
+      stopGameMusic();
       for (const a of asks.values()) { clearTimeout(a.timer); a.stopClock?.(); a.reject(ENDED); }
       asks.clear();
       timers.forEach(clearInterval);
+      timeouts.forEach(clearTimeout);
+      for (const el of [...document.head.children]) {
+        if (!headBefore.has(el) && (el.tagName === 'STYLE' || el.tagName === 'LINK')) el.remove();
+      }
       sock.send({ t: 'send', to: 'all', data: { kind: 'view', view: { wait: 'Back in the lobby…' } } });
       sock.send({ t: 'lock', locked: false });
       run = null;
@@ -413,7 +572,8 @@ function makeRun() {
   if (saved?.code) {
     try { games = await (await fetch('/api/games')).json(); } catch {}
     game = games.find((g) => g.id === saved.game);
-    if (game) { room = saved; create(game); return; }
+    if (game && !game.standalone) { room = saved; create(game); return; }
+    try { sessionStorage.removeItem(SAVE); } catch {}
   }
   picker();
 })();

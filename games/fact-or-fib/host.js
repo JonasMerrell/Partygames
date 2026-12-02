@@ -10,6 +10,7 @@ export default async function (ctx) {
   const { h } = ctx;
   const score = new Map();
   const streak = new Map();
+  const totalSecs = new Map();
   const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
   const deck = ctx.shuffle(FACTS).slice(0, QUESTIONS);
 
@@ -31,6 +32,7 @@ export default async function (ctx) {
     for (const p of players) {
       if (got.get(p.id) === f.t) {
         const secs = ((when.get(p.id) || Date.now()) - start) / 1000;
+        totalSecs.set(p.id, (totalSecs.get(p.id) || 0) + secs);
         const s = (streak.get(p.id) || 0) + 1;
         streak.set(p.id, s);
         const gain = 500 + Math.round(500 * Math.max(0, 1 - secs / TIME)) + (s >= 3 ? 100 * (s - 2) : 0);
@@ -41,7 +43,7 @@ export default async function (ctx) {
         score.set(p.id, score.get(p.id) || 0);
       }
     }
-    ctx.sfx?.('ding');
+    ctx.sfx?.(right.length ? 'ding' : 'lose');
     right.sort((a, b) => a.secs - b.secs);
     for (const p of players) {
       const r = right.find((x) => x.p.id === p.id);
@@ -56,19 +58,25 @@ export default async function (ctx) {
         `${r.p.name} ${r.secs.toFixed(1)}s${r.s >= 3 ? ' 🔥' : ''}`))),
       !right.length && h('p.ff-why', 'Nobody got that one!'));
     await ctx.sleep(4500);
-    if ((i + 1) % 4 === 0 && i + 1 < deck.length) await scoreboard(ctx, score, 'Scores so far', 4000);
+    if ((i + 1) % 4 === 0 && i + 1 < deck.length) await scoreboard(ctx, score, totalSecs, 'Scores so far', 4000);
   }
 
-  await scoreboard(ctx, score, 'Final scores', 6000);
+  await scoreboard(ctx, score, totalSecs, 'Final scores', 6000);
   const best = Math.max(0, ...score.values());
-  const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
+  const tied = ctx.players.filter((p) => (score.get(p.id) || 0) === best);
+  const fastest = Math.min(...tied.map((p) => totalSecs.get(p.id) ?? Infinity));
+  const winners = tied.filter((p) => (totalSecs.get(p.id) ?? Infinity) === fastest).map((p) => p.name);
+  const tieBreak = tied.length > 1 && winners.length < tied.length;
+  ctx.sfx?.('win');
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
-  await ctx.say(`🏆 ${winners.join(' & ')}`, 'can tell a fact from a fib', 6000);
+  await ctx.say(`🏆 ${winners.join(' & ')}`, tieBreak ? 'won the tiebreaker on speed!' : 'can tell a fact from a fib', 6000);
 }
 
-async function scoreboard(ctx, score, title, ms) {
+async function scoreboard(ctx, score, totalSecs, title, ms) {
   const { h } = ctx;
-  const rows = ctx.players.map((p) => ({ p, s: score.get(p.id) || 0 })).sort((a, b) => b.s - a.s);
+  const rows = ctx.players
+    .map((p) => ({ p, s: score.get(p.id) || 0, t: totalSecs.get(p.id) ?? Infinity }))
+    .sort((a, b) => b.s - a.s || a.t - b.t);
   const top = rows[0]?.s || 1;
   ctx.show('all', { wait: 'Scores are on the TV' });
   ctx.el.replaceChildren(h('h1', title), h('div.ff-scores', rows.map(({ p, s }) =>

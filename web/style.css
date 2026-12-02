@@ -74,6 +74,22 @@ body.phone main { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(24px
 .swatches { display: flex; gap: 10px; justify-content: center; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; }
 .swatch.on { border-color: var(--fg); transform: scale(1.15); }
+.draw-tools { display: flex; gap: 8px; justify-content: center; }
+.draw-tools button.ghost.sm.on { border-color: var(--accent); color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
+.ok { background: color-mix(in srgb, #4ade80 18%, transparent); border: 1px solid #4ade80;
+  padding: .6em .9em; border-radius: 12px; text-align: center; font-weight: 700; }
+.modal-bg { position: fixed; inset: 0; background: rgba(10, 8, 18, .75); display: flex;
+  align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.modal { width: 100%; max-width: 440px; background: var(--bg2); border: 2px solid var(--line);
+  border-radius: 20px; padding: 18px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-head h3 { margin: 0; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg-btn { background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+  padding: 10px; font-weight: 700; cursor: pointer; color: var(--dim); }
+.seg-btn.on { border-color: var(--accent); color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card)); }
 
 /* ---------- TV ---------- */
 /* The TV is always a 16:9 frame, letterboxed into any window. Font sizes
@@ -233,19 +249,18 @@ body.tv .tag { font-size: .8em; padding: 4px 12px; }
 }
 .lobby.lobby-press-conference .roomcode { color: #facc15; background: #dc2626; padding: .06em .28em; border-radius: 6px; box-shadow: 0 6px 20px rgba(220,38,38,.45); }
 .lobby.lobby-press-conference button.big { background: #dc2626; color: #fff; text-transform: uppercase; letter-spacing: .06em; }
-/* 13. Tread Carefully — Pixel Tank Arena */
-.lobby.lobby-tread-carefully {
-  background: repeating-linear-gradient(0deg, #3f7a2a 0 8px, #4a8a32 8px 16px), #4a8a32;
-  color: #fffbe8; font-family: 'Press Start 2P', 'DotGothic16', ui-monospace, monospace; font-variant-ligatures: none;
-  border: 16px solid #6a6a76; box-shadow: inset 0 0 0 4px #1a1a1e, inset 0 0 60px rgba(0,0,0,.45);
+
+/* 13. Codswallop — Victorian Broadsheet & Penny-Dreadful Tabloid */
+.lobby.lobby-codswallop {
+  background: radial-gradient(circle at 50% 25%, #f7efe0 0%, #e7d8bc 72%, #d5c19b 100%);
+  color: #1f1710; font-family: Georgia, "Palatino Linotype", "Times New Roman", serif;
+  border: 6px double #2b2016; box-shadow: inset 0 0 50px rgba(43,32,22,.22);
 }
-.lobby.lobby-tread-carefully .sub, .lobby.lobby-tread-carefully .inspired { color: #fffbe8; text-shadow: 2px 2px 0 #1a1a1e; }
-.lobby.lobby-tread-carefully h2 { text-shadow: 3px 3px 0 #1a1a1e; }
-.lobby.lobby-tread-carefully .roomcode { color: #ffd84a; background: #1a1a1e; padding: .1em .3em; text-shadow: 4px 4px 0 #8a3a10; box-shadow: 6px 6px 0 #000; }
-.lobby.lobby-tread-carefully .url { background: #1a1a1e; padding: .1em .3em; }
-.lobby.lobby-tread-carefully button.big { background: #ffd84a; color: #1a1206; border-radius: 0; box-shadow: 6px 6px 0 #8a3a10; font-family: inherit; }
-.lobby.lobby-tread-carefully .chip { border-radius: 0; box-shadow: 4px 4px 0 #1a1a1e; }
-.lobby.lobby-tread-carefully button.ghost { background: #1a1a1e; color: #fffbe8; border-color: #000; border-radius: 0; box-shadow: 4px 4px 0 #000; }
+.lobby.lobby-codswallop .sub, .lobby.lobby-codswallop .inspired { color: #594734; font-style: italic; }
+.lobby.lobby-codswallop .roomcode { color: #9e1f24; text-shadow: 2px 2px 0 #fff7e8; border-top: 3px double #2b2016; border-bottom: 3px double #2b2016; padding: .05em .22em; }
+.lobby.lobby-codswallop .chip { background: #fdf8ee; border: 2px dashed #5a4630; color: #1f1710; border-radius: 6px; box-shadow: 3px 3px 0 rgba(31,23,16,.2); }
+.lobby.lobby-codswallop button.big { background: #9e1f24; color: #fdf8ee; border: 2px solid #1f1710; border-radius: 6px; box-shadow: 4px 4px 0 #1f1710; }
+.lobby.lobby-codswallop button.ghost { border: 2px dashed #5a4630; color: #1f1710; border-radius: 6px; background: rgba(255,250,240,.6); }
 .lobby-head { display: flex; gap: 6vw; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
 .url { font-size: 2em; font-weight: 900; }
 .qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -268,7 +283,13 @@ body.tv .tag { font-size: .8em; padding: 4px 12px; }
 .timer { flex: 1; text-align: center; font-size: 2em; font-weight: 900; color: var(--fg); font-variant-numeric: tabular-nums; }
 .timer.urgent { color: var(--err); animation: pulse .5s ease-in-out infinite alternate; }
 @keyframes pulse { to { transform: scale(1.15); } }
-.game .stage { min-height: 0; overflow: hidden; flex: 1; display: flex; flex-direction: column; justify-content: safe center; align-items: safe center; text-align: center; gap: 3vh; }
+.game .stage { min-height: 0; overflow: hidden; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 3vh; position: relative; }
+.ask-progress { position: absolute; bottom: .6em; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: .4em; justify-content: center;
+  max-width: 92%; padding: .35em .65em; border-radius: 999px; background: rgba(15, 13, 24, .82); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); z-index: 20; pointer-events: none; }
+.ask-chip { font-size: .78em; font-weight: 800; padding: .18em .55em; border-radius: 999px; color: #a9a2c8; background: rgba(255,255,255,.06); }
+.ask-chip.done { color: #102a1d; background: #5df08a; }
+.replay-bar { display: flex; gap: 1em; align-items: center; justify-content: center; padding: .7em 1.2em; border-radius: 1em;
+  background: rgba(20, 17, 31, .92); border: 2px solid var(--accent, #7d8cff); margin-top: .8em; }
 .say h1 { font-size: 3.2em; }
 .say p { font-size: 1.4em; color: var(--dim); }
 

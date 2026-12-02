@@ -20,10 +20,15 @@ export default async function (ctx) {
   // ---------- Audio Subsystem ----------
   ctx.music(null); // Mute generic platform music
   let bgm = null;
+  const syncMute = () => {
+    if (bgm) bgm.muted = audio.isMuted();
+  };
+  window.addEventListener('storage', syncMute);
   try {
-    bgm = new Audio(ctx.asset('audio/bg_loop.wav'));
+    bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
     bgm.loop = true;
     bgm.volume = 0.35;
+    bgm.muted = audio.isMuted();
     if (!audio.isMuted()) {
       bgm.play().catch(() => {});
     }
@@ -32,9 +37,7 @@ export default async function (ctx) {
   function playSfx(name, vol = 0.7) {
     if (audio.isMuted()) return;
     try {
-      const sfx = new Audio(ctx.asset(`audio/${name}.wav`));
-      sfx.volume = vol;
-      sfx.play().catch(() => {});
+      ctx.playSfx(`audio/${name}.wav`, vol);
     } catch (e) {}
   }
 
@@ -118,7 +121,7 @@ export default async function (ctx) {
         }
         const byStep = new Map();
         for (const [id, k] of Object.entries(s.camps[peak])) {
-          if (k > 0) byStep.set(k, [...(byStep.get(k) || []), Number(id)]);
+          if (k > 0) byStep.set(k, [...(byStep.get(k) || []), String(id)]);
         }
         for (const [k, ids] of byStep) ids.forEach((id, j) => {
           const dx = (j - (ids.length - 1) / 2) * 22;
@@ -140,10 +143,10 @@ export default async function (ctx) {
           el.style.transition = 'transform 1.1s cubic-bezier(.6,0,.9,.6), opacity 1.1s';
           el.style.transform = `translate(${x}px, ${G + 80}px) rotate(200deg)`;
           el.classList.add('gone');
-          setTimeout(() => el.remove(), 1200);
+          ctx.setTimeout(() => el.remove(), 1200);
         } else {
           el.classList.add('gone');
-          setTimeout(() => el.remove(), 550);
+          ctx.setTimeout(() => el.remove(), 550);
         }
       }
       for (const [key, w] of want) {
@@ -176,7 +179,7 @@ export default async function (ctx) {
       cheers.append(b);
       while (cheers.children.length > 4) cheers.firstChild.remove();
       ctx.sfx('pop');
-      setTimeout(() => b.remove(), 2700);
+      ctx.setTimeout(() => b.remove(), 2700);
     });
     const cheerView = (name) => ({
       title: `${name} is climbing`, text: 'Shout at them:',
@@ -370,6 +373,9 @@ export default async function (ctx) {
       bgm.removeAttribute('src');
       bgm = null;
     }
+    window.removeEventListener('storage', syncMute);
+    document.getElementById('peak-fever-css')?.remove();
+    ctx.el.parentElement?.classList.remove('pf-frame');
   }
 }
 

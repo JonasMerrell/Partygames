@@ -29,6 +29,16 @@ export default async function (ctx) {
   const get = (id) => bank.get(id) || 0;
   const deck = ctx.shuffle(QUESTIONS);
 
+  let hideOwners = false;
+  const optBtn = h('button.ls-opt', {
+    type: 'button',
+    onclick: () => {
+      hideOwners = !hideOwners;
+      optBtn.classList.toggle('on', hideOwners);
+      optBtn.textContent = `🕵️ Hide guess owners until reveal: ${hideOwners ? 'ON' : 'OFF'}`;
+    },
+  }, '🕵️ Hide guess owners until reveal: OFF');
+
   ctx.show('all', { title: 'Long Shot', wait: 'Look at the TV for how to play!' });
   put(ctx.el, h('div.ls-intro',
     logo(h),
@@ -36,7 +46,8 @@ export default async function (ctx) {
       step(h, '1', 'Guess', 'Every question has a number for an answer. Type your best guess.'),
       step(h, '2', 'Bet', 'The guesses line up on the board. Put your 2 free chips on the one you think is closest without going over.'),
       step(h, '3', 'Win', 'Long shots pay more. Once you have points, you can stake them too.')),
-    h('p.ls-dim', `${ROUNDS} questions. The last one pays double.`)));
+    h('p.ls-dim', `${ROUNDS} questions. The last one pays double.`),
+    optBtn));
   await ctx.sleep(11000);
 
   for (let round = 1; round <= ROUNDS; round++) {
@@ -88,7 +99,7 @@ export default async function (ctx) {
     const win = winningSlot(slots, q.a);
     put(ctx.el, 
       h('h2.ls-q.sm', q.q),
-      board(ctx, slots, fmt, new Map(), null),
+      board(ctx, slots, fmt, new Map(), null, hideOwners),
       h('p.ls-dim', 'Place your bets on your phone!'));
     await ctx.sleep(2500);
 
@@ -99,7 +110,7 @@ export default async function (ctx) {
     const bets = new Map();
     const betBoard = () => put(ctx.el, 
       h('h2.ls-q.sm', q.q),
-      board(ctx, slots, fmt, new Map(), null),
+      board(ctx, slots, fmt, new Map(), null, hideOwners),
       h('div.chips', bettors.map((p) => h('div.chip' + (betIn.has(p.id) ? '' : '.away'),
         { style: { '--c': p.color } }, (betIn.has(p.id) ? '✓ ' : '') + p.name))));
     betBoard();
@@ -235,14 +246,14 @@ function push(map, k, v) { if (!map.has(k)) map.set(k, []); map.get(k).push(v); 
 
 // ---------- drawing ----------
 
-function board(ctx, slots, fmt, stacks, win) {
+function board(ctx, slots, fmt, stacks, win, hideOwners = false) {
   const { h } = ctx;
   return h('div.ls-board', { style: { '--n': slots.length } }, slots.map((s, i) => h(
     'div.ls-slot' + (s.value === null ? '.under' : '') + (win === null ? '' : i === win ? '.win' : '.lose'),
     { style: { animationDelay: `${i * 80}ms` } },
     h('div.ls-odds', `${s.odds} to 1`),
     h('div.ls-val', s.value === null ? 'Smaller than every guess' : fmt(s.value)),
-    h('div.ls-owners', s.owners.map((p) => h('span', { style: { color: p.color } }, p.name))),
+    h('div.ls-owners', hideOwners ? (s.owners.length ? h('span.ls-dim', '?') : '') : s.owners.map((p) => h('span', { style: { color: p.color } }, p.name))),
     h('div.ls-stack', (stacks.get(i) || []).map((c) => h('span.ls-token' + (c.kind === 'stake' ? '.stake' : ''),
       { style: { '--c': c.p.color }, title: c.p.name }, c.kind === 'stake' ? c.amount : ''))))));
 }
@@ -315,6 +326,8 @@ function injectCss() {
   .ls-step p { margin: 0; color: var(--dim); }
   .ls-stepn { width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--accent); color: #120f1d; font-weight: 900; display: grid; place-items: center; }
   .ls-dim { color: var(--dim); font-size: 1.1em; margin: 0; }
+  .ls-opt { background: var(--card); border: 2px solid var(--line); color: inherit; border-radius: 99px; padding: 10px 20px; font-weight: 800; font-size: 1em; cursor: pointer; }
+  .ls-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--card)); color: var(--accent); }
   .ls-qnum { color: var(--accent); font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
   .ls-q { font-size: 2.6em; max-width: 1300px; margin: 0; }
   .ls-q.sm { font-size: 1.5em; color: var(--dim); }

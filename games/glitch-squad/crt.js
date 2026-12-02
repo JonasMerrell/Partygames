@@ -39,6 +39,12 @@ export function terminalCard(h, i, big, small, extra = '') {
 
 export const paperCard = terminalCard;
 
+/** Render the full category word grid on the TV */
+export function wordGrid(h, words) {
+  return h('div.gs-wordgrid', words.map((w, i) =>
+    h('div.gs-wcell', { style: { '--cell-c': CRT_COLORS[i % CRT_COLORS.length] } }, w)));
+}
+
 /** Dramatic Glitch reveal container with slicing chromatic aberration */
 export function glitchReveal(h, name) {
   return h('div.gs-reveal',
@@ -355,5 +361,19 @@ body.phone.gs-glitch-mode .view h2 {
 body.phone.gs-glitch-mode button.big {
   background: linear-gradient(135deg, var(--gs-pink), var(--gs-purple)) !important;
   box-shadow: 0 0 25px var(--gs-pink) !important;
+}
+
+/* Category 4x4 Word Grid on TV */
+.gs-wordgrid {
+  display: grid; grid-template-columns: repeat(4, minmax(6.5em, 1fr)); gap: 10px;
+  width: min(1050px, 92%); margin: 0.8vh auto; z-index: 1; position: relative;
+}
+.gs-wcell {
+  background: rgba(14, 8, 28, 0.88);
+  border: 1px solid color-mix(in srgb, var(--cell-c, var(--gs-cyan)) 55%, transparent);
+  border-radius: 4px; padding: 0.45em 0.6em; text-align: center;
+  font-family: var(--font-mono); font-size: 1.15em; font-weight: 700;
+  color: #fff; text-shadow: 0 0 6px var(--cell-c, var(--gs-cyan));
+  box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.08);
 }
 `;

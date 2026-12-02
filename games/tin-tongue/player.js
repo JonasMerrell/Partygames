@@ -13,25 +13,42 @@ export default function (ctx) {
     if (!v || !v.tt) return ctx.renderView(v);
     if (v.color) document.body.style.setProperty('--accent', v.color);
     const endAt = Date.now() + (v.left || 0) * 1000;
+    const skipUnlockAt = v.tt === 'give' && v.skipCooldown ? Date.now() + v.skipCooldown : 0;
+    let skipBtn = null;
     const clock = h('div.ttp-clock');
     const upd = () => {
-      const s = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      const now = Date.now();
+      const s = Math.max(0, Math.ceil((endAt - now) / 1000));
       clock.textContent = `${s}s`;
       clock.classList.toggle('ttp-urgent', s <= 10);
+      if (skipBtn && skipUnlockAt) {
+        const rem = Math.ceil((skipUnlockAt - now) / 1000);
+        if (rem > 0) {
+          skipBtn.disabled = true;
+          skipBtn.textContent = `↷ Skip (${rem}s)`;
+        } else {
+          skipBtn.disabled = false;
+          skipBtn.textContent = '↷ Skip';
+        }
+      }
     };
-    upd();
-    tick = setInterval(upd, 250);
     const bot = (mood) => { const d = h('div.ttp-bot'); d.innerHTML = robot(v.color, mood); return d; };
     const send = (tt, btns) => {
       btns.forEach((b) => (b.disabled = true));
       ctx.send({ tt, card: v.card });
       // The host answers with a new card; re-enable in case the tap was ignored.
-      setTimeout(() => btns.forEach((b) => (b.disabled = false)), 1200);
+      setTimeout(() => btns.forEach((b) => {
+        if (b === skipBtn && Date.now() < skipUnlockAt) return;
+        b.disabled = false;
+      }), 1200);
     };
 
     if (v.tt === 'give') {
       const got = h('button.ttp-btn.ttp-got', { onclick: () => send('got', [got, skip]) }, '✅ Got it!');
       const skip = h('button.ttp-btn.ttp-skip', { onclick: () => send('skip', [got, skip]) }, '↷ Skip');
+      skipBtn = skip;
+      upd();
+      tick = setInterval(upd, 250);
       ctx.el.replaceChildren(h('div.ttp',
         v.flash && h('div.ttp-flash', v.flash.late ? `BZZT on your last card from ${v.flash.by}. −1` : `BZZT! ${v.flash.by} caught a slip. −1`),
         h('div.ttp-row', h('span.ttp-label', 'DIAGNOSTIC TARGET'), clock),
@@ -43,6 +60,8 @@ export default function (ctx) {
         h('p.ttp-hint', 'One-syllable words only. No part of the word.'),
         got, skip));
     } else if (v.tt === 'watch') {
+      upd();
+      tick = setInterval(upd, 250);
       const zap = h('button.ttp-btn.ttp-glitch', {
         onclick: (e) => {
           zap.classList.add('recoil');
@@ -61,11 +80,17 @@ export default function (ctx) {
         h('p.ttp-hint', 'Two syllables, or any part of the word? Hit it!'),
         zap));
     } else {
+      upd();
+      tick = setInterval(upd, 250);
+      const t = v.tally || { net: 0, got: 0, skip: 0, glitch: 0 };
       ctx.el.replaceChildren(h('div.ttp.ttp-guess',
         h('div.ttp-row', h('span.ttp-label', 'RADIO RECEIVER'), clock),
         bot('talk'),
         h('h2', 'Guess out loud!'),
-        h('p.ttp-hint', `${v.giver} is giving clues.`)));
+        h('p.ttp-hint', `${v.giver} is giving clues.`),
+        h('div.ttp-tally',
+          h('div.ttp-tally-net', `${t.net >= 0 ? '+' : ''}${t.net} pt${Math.abs(t.net) === 1 ? '' : 's'}`),
+          h('div.ttp-tally-sub', `✓ ${t.got}  ·  ↷ ${t.skip}  ·  ⚡ ${t.glitch}`))));
     }
   });
 }
@@ -291,4 +316,30 @@ const CSS = `
     color: #faf5eb;
   }
   .ttp-bot .tt-bot { width: 160px; height: auto; }
+  .ttp-tally {
+    width: 100%;
+    background: #121820;
+    border: 2px solid #1a4f78;
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-sizing: border-box;
+  }
+  .ttp-tally-net {
+    font-size: 1.5em;
+    font-weight: 900;
+    color: #d4af37;
+    font-variant-numeric: tabular-nums;
+  }
+  .ttp-tally-sub {
+    font-size: 0.95em;
+    color: #8ab4d8;
+    letter-spacing: 0.06em;
+  }
+  .ttp-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
 `;

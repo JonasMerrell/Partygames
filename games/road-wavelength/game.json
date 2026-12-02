@@ -1,0 +1,11 @@
+{
+  "name": "Roadtrip Wavelength",
+  "inspiredBy": "Wavelength",
+  "description": "Two-player road-trip mind-meld for a passenger with a phone and an eyes-free driver with one earbud.",
+  "icon": "🛣️",
+  "color": "#f59e0b",
+  "minPlayers": 1,
+  "maxPlayers": 2,
+  "standalone": true,
+  "lateJoin": true
+}

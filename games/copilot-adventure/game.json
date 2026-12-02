@@ -1,0 +1,10 @@
+{
+  "name": "Co-Pilot Adventure",
+  "description": "Two-player road-trip RPG: the passenger reads the story while the driver hears secret earbud whispers.",
+  "icon": "🎧",
+  "color": "#38bdf8",
+  "minPlayers": 1,
+  "maxPlayers": 2,
+  "standalone": true,
+  "lateJoin": true
+}

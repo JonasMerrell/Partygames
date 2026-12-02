@@ -17,7 +17,7 @@ export default async function (ctx) {
   const isMuted = () => {
     try { return localStorage.getItem('partyhall.muted') === '1'; } catch { return false; }
   };
-  const bgm = new Audio(ctx.asset('audio/bg_loop.wav'));
+  const bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
   bgm.loop = true;
   bgm.volume = 0.35;
   const playBgm = () => {
@@ -26,14 +26,13 @@ export default async function (ctx) {
   const syncMute = () => {
     bgm.muted = isMuted();
   };
+  try {
   window.addEventListener('storage', syncMute);
   playBgm();
   const playSfx = (name, vol = 0.55) => {
     if (isMuted()) return;
     try {
-      const a = new Audio(ctx.asset(`audio/${name}.wav`));
-      a.volume = vol;
-      a.play().catch(() => {});
+      ctx.playSfx(`audio/${name}.wav`, vol);
     } catch {}
   };
 
@@ -80,7 +79,7 @@ export default async function (ctx) {
     render();
   };
   const push = (pid) => { sendMe(pid, true); ctx.send(pid, { t: 'pub', s: game.view(), secs: secsLeft() }); };
-  const pushAll = () => { if (!flushT) flushT = setTimeout(() => { try { flush(); } catch {} }, 150); };
+  const pushAll = () => { if (!flushT) flushT = ctx.setTimeout(() => { try { flush(); } catch {} }, 150); };
 
   const apply = (pid, m, auto = false) => {
     playBgm();
@@ -249,7 +248,9 @@ export default async function (ctx) {
   while (game.phase.name !== 'over') {
     await ctx.sleep(400);
     tick();
-    if (Date.now() - rollAnim < 1600) render();
+    if (Date.now() - rollAnim >= 1500) {
+      ctx.el.querySelector('.sw-dice.sw-roll')?.classList.remove('sw-roll');
+    }
   }
   stopClock?.();
   render();
@@ -257,8 +258,7 @@ export default async function (ctx) {
   playSfx('sfx_ship_bell', 0.75);
   const w = game.p.get(game.winner);
   ctx.show('all', { title: `${w.name} wins!`, text: `with ${game.points(w.id)} points. Look at the TV for the final scores.`, color: w.color });
-  try {
-    await ctx.sleep(20000);
+  await ctx.sleep(20000);
   } finally {
     bgm.pause();
     bgm.src = '';

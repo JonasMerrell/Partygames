@@ -35,6 +35,7 @@ export class Game {
     this.round = 1;
     this.feed = [];
     this.maxRounds = opts.maxRounds || Infinity;
+    this.turnTime = opts.turnTime || (players.length >= 6 ? 45 : TURN_TIME);
     this.outCount = 0;
   }
 
@@ -219,7 +220,7 @@ export class Game {
       title: 'You are in Quarantine',
       text: `Try ${3 - p.jailTries} more time${p.jailTries === 2 ? '' : 's'} for doubles, or get out now and roll normally.`,
       choices: opts,
-    }, 'roll', TURN_TIME);
+    }, 'roll', this.turnTime);
     if (c === 'pass' && p.passes) {
       p.passes--; this.returnPass(1); p.jailed = false;
       this.log(`${p.name} flashes a clearance pass and leaves Quarantine.`, p);
@@ -408,7 +409,7 @@ export class Game {
         text: `For ${why}. You have ${money(p.cash)}. Sell domes or mortgage lots to raise ${money(amount - p.cash)} more.`,
         buzz: true, color: '#ff5d73',
         choices: [...opts, { label: '🏳️ Declare bankruptcy', value: 'bankrupt' }],
-      }, opts[0].value, TURN_TIME);
+      }, opts[0].value, this.turnTime);
       if (choice === 'bankrupt') { await this.bankrupt(p, to); return false; }
       this.applyFund(p, choice) || this.applyFund(p, opts[0].value);
     }
@@ -486,7 +487,7 @@ export class Game {
         text: `You have ${money(p.cash)}${this.lastRound ? '\n⏰ Last round!' : ''}`,
         buzz: phase === 'pre',
         choices: opts,
-      }, 'go', TURN_TIME);
+      }, 'go', this.turnTime);
       if (c === 'go' || c == null) return true;
       if (c === 'build') await this.buildMenu(p);
       if (c === 'bank') await this.bankMenu(p);
@@ -505,7 +506,7 @@ export class Game {
         title: 'Build domes',
         text: `You have ${money(p.cash)}. Build evenly across a district; five domes become a Spire.`,
         choices: [...opts, { label: '✔️ Done building', value: 'done' }],
-      }, 'done', TURN_TIME);
+      }, 'done', this.turnTime);
       if (c === 'done' || c == null || !this.applyFund(p, c)) return;
       await this.show(300);
     }
@@ -524,39 +525,51 @@ export class Game {
         title: 'Mortgage or sell',
         text: `You have ${money(p.cash)}. Mortgaged lots pay no rent. Paying one off costs its mortgage plus 10%.`,
         choices: [...opts, { label: '✔️ Done', value: 'done' }],
-      }, 'done', TURN_TIME);
+      }, 'done', this.turnTime);
       if (c === 'done' || c == null || !this.applyFund(p, c)) return;
     }
   }
 
   async tradeMenu(p) {
-    this.tradesThisTurn++;
     const others = this.active.filter((o) => o !== p);
     const pid = await this.io.choose(p, {
       title: 'Trade with who?',
       choices: [...others.map((o) => ({ label: `${o.token} ${o.name} (${money(o.cash)}, ${this.owned(o).length} lots)`, value: o.id })),
         { label: '✖️ Never mind', value: 'cancel' }],
-    }, 'cancel', TURN_TIME);
+    }, 'cancel', this.turnTime);
     const o = others.find((x) => x.id === pid);
     if (!o) return;
-    const deedChoice = (i) => ({ label: `${lotLabel(i)}${this.lots.get(i).mortgaged ? ' (mortgaged)' : ''}`, value: i });
+    const deedChoice = (i) => {
+      const s = BOARD[i], L = this.lots.get(i);
+      let tag = '';
+      if (s.group) {
+        const grp = groupLots(s.group);
+        const cnt = grp.filter((j) => this.lots.get(j).owner === L.owner).length;
+        tag = cnt === grp.length ? ` (${cnt}/${grp.length} ★ MONOPOLY)` : ` (${cnt}/${grp.length} ${GROUPS[s.group].name})`;
+      } else if (s.kind === 'pad') {
+        tag = ` (${this.countKind(L.owner, 'pad')}/4 Pads)`;
+      } else if (s.kind === 'plant') {
+        tag = ` (${this.countKind(L.owner, 'plant')}/2 Utilities)`;
+      }
+      return { label: `${lotLabel(i)}${tag}${L.mortgaged ? ' (mortgaged)' : ''}`, value: i };
+    };
     const mine = this.tradeable(p), theirs = this.tradeable(o);
     const give = mine.length ? await this.io.multi(p, {
       title: `Offer ${o.name} which lots?`, text: 'Lots in a district with domes can\'t be traded. Pick none to offer only cash.',
       choices: mine.map(deedChoice), multi: { min: 0, max: mine.length, submit: 'Next' },
-    }, TURN_TIME) : [];
+    }, this.turnTime) : [];
     const get = theirs.length ? await this.io.multi(p, {
       title: `Ask ${o.name} for which lots?`, text: 'Pick none to ask only for cash.',
       choices: theirs.map(deedChoice), multi: { min: 0, max: theirs.length, submit: 'Next' },
-    }, TURN_TIME) : [];
+    }, this.turnTime) : [];
     const giveCash = p.cash >= 10 ? await this.io.number(p, {
       title: 'Add cash from you?', text: `You have ${money(p.cash)}.`,
       number: { min: 0, max: Math.floor(p.cash / 10) * 10, step: 10, value: 0, submit: 'Next' },
-    }, 0, TURN_TIME) : 0;
+    }, 0, this.turnTime) : 0;
     const getCash = o.cash >= 10 ? await this.io.number(p, {
       title: `Ask ${o.name} for cash?`, text: `They have ${money(o.cash)}.`,
       number: { min: 0, max: Math.floor(o.cash / 10) * 10, step: 10, value: 0, submit: 'Send offer' },
-    }, 0, TURN_TIME) : 0;
+    }, 0, this.turnTime) : 0;
     const deal = {
       from: p, to: o,
       give: (give || []).map(Number).filter((i) => mine.includes(i)),
@@ -573,6 +586,7 @@ export class Game {
     this.log(`🤝 ${p.name} offers ${o.name} a trade.`, p);
     this.io.trade?.(deal);
     this.io.show?.(p, { title: 'Offer sent', text: summary, wait: `Waiting for ${o.name}…` });
+    this.tradesThisTurn++;
     const ans = await this.io.choose(o, {
       title: `${p.name} wants to trade`,
       text: `You give: ${line(deal.get, deal.getCash)}\nYou get: ${line(deal.give, deal.giveCash)}`,

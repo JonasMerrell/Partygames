@@ -1,69 +1,71 @@
 [
   {
-    "title": "Two crews, one relay",
-    "text": "Split into Team Alpha and Team Beta. Each crew cracks five-letter access codes. Three codes takes the relay.",
-    "ms": 8000,
+    "title": "Step 1: Two Starfleet Teams",
+    "text": "Welcome to Subspace Intercept. You are divided into Team Alpha and Team Beta. Each team must crack a five-letter override code.",
     "scene": [
       {
-        "icon": "📡",
+        "icon": "\ud83d\udd96",
         "label": "Team Alpha: ? ? ? ? ?",
         "fx": "pop"
       },
       {
-        "icon": "⚡",
+        "icon": "\u26a1",
         "label": "VS"
       },
       {
-        "icon": "🛰️",
+        "icon": "\ud83d\udee1\ufe0f",
         "label": "Team Beta: ? ? ? ? ?",
         "fx": "pop"
       }
-    ]
+    ],
+    "audio": "audio/tut_1.wav",
+    "ms": 12180
   },
   {
-    "title": "Send three clues",
-    "text": "Everyone gets a secret word at the same time and types three one-word clues for their own crew.",
-    "ms": 7500,
+    "title": "Step 2: Transmit Three Clues",
+    "text": "Each round, everyone gets a secret word and writes three one-word clues. Clue one must start with your assigned letter.",
     "scene": [
       {
-        "phone": "Secret word: Fuel Cell",
-        "type": "battery power energy",
-        "label": "Sender"
+        "phone": "Secret Word: Lighthouse",
+        "type": "beacon ocean tall",
+        "label": "Clue 1 starts with B"
       }
-    ]
+    ],
+    "audio": "audio/tut_2.wav",
+    "ms": 11060
   },
   {
-    "title": "The other crew jams one",
-    "text": "Then everyone jams at once: you swap one clue of a player on the other crew for a fake.",
-    "ms": 7500,
+    "title": "Step 3: Borg Assimilation",
+    "text": "Next, an opposing Borg operative sees your secret word and overwrites one of your three clues with a misleading decoy.",
     "scene": [
       {
-        "card": "battery",
-        "color": "#3ee6c1",
-        "label": "Clue 01"
+        "card": "beacon",
+        "color": "#ff9900",
+        "label": "Marker 01"
       },
       {
-        "card": "power",
-        "back": "POTATO",
-        "color": "#ff4fd8",
-        "label": "Jammed!",
+        "card": "ocean",
+        "back": "DESERT",
+        "color": "#39ff14",
+        "label": "Assimilated!",
         "fx": "shake"
       },
       {
-        "card": "energy",
-        "color": "#3ee6c1",
-        "label": "Clue 03"
+        "card": "tall",
+        "color": "#ff9900",
+        "label": "Marker 03"
       }
-    ]
+    ],
+    "audio": "audio/tut_3.wav",
+    "ms": 10140
   },
   {
-    "title": "Guess out loud, then crack the code",
-    "text": "Crews take turns guessing each word out loud. Right? Reveal one letter of your code, or risk it and guess all five.",
-    "ms": 9000,
+    "title": "Step 4: Ready Up & 30s Decode",
+    "text": "Tap Ready on your phone to reveal the clues and start the thirty-second timer. Call out your guess in person to unlock a code letter\u2014or risk it all to guess all five!",
     "scene": [
       {
-        "tv": "FUEL CELL!",
-        "sub": "Transmission confirmed"
+        "tv": "LIGHTHOUSE!",
+        "sub": "30s Decode"
       },
       {
         "score": "A _ P _ _",
@@ -71,23 +73,26 @@
         "fx": "pop"
       }
     ],
-    "flow": true
+    "flow": true,
+    "audio": "audio/tut_4.wav",
+    "ms": 13300
   },
   {
-    "title": "Signal lost",
-    "text": "Miss, and the other crew decodes a letter instead. First crew to crack three codes takes the relay!",
-    "ms": 7500,
+    "title": "Step 5: Signal Lost",
+    "text": "If time runs out or you miss, the opposing team unlocks a letter instead. First team to complete their override code wins!",
     "scene": [
       {
-        "icon": "🚨",
-        "label": "Miss = they advance",
+        "icon": "\ud83d\udea8",
+        "label": "Miss = Enemy advances",
         "fx": "pulse"
       },
       {
-        "icon": "🏆",
+        "icon": "\ud83c\udfc6",
         "label": "Crack 5 letters to win",
         "fx": "float"
       }
-    ]
+    ],
+    "audio": "audio/tut_5.wav",
+    "ms": 9340
   }
 ]

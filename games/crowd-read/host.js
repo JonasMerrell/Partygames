@@ -1,6 +1,6 @@
 // Crowd Read: a yes/no question goes to everyone. You answer it secretly,
 // then guess how many people in the room said yes (including you).
-//   exact guess +1000, off by one +500, off by two +200
+//   exact guess +1000, off by one (4+p) +500, off by two (7+p) +200
 // The last round is a double-points "confession" round.
 import { QUESTIONS } from './questions.js';
 
@@ -28,6 +28,7 @@ export default async function (ctx) {
       h('div.chips', players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
         { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name))));
     board();
+    ctx.music?.('think');
 
     const said = new Map();
     const guess = new Map();
@@ -40,10 +41,15 @@ export default async function (ctx) {
       }, { timeout: Math.max(1, (deadline - Date.now()) / 1000), clock: false, after: { wait: '…' } });
       if (!a.has(p.id)) return;
       said.set(p.id, a.get(p.id));
+      const left = (deadline - Date.now()) / 1000;
+      if (left <= 0.5) {
+        done.add(p.id); board();
+        return;
+      }
       const g = await ctx.ask(p, {
         title: `How many of the ${n} of you said yes?`, text: q,
         number: { min: 0, max: n, step: 1, value: Math.round(n / 2), submit: 'Lock in' },
-      }, { timeout: Math.max(1, (deadline - Date.now()) / 1000), clock: false, after: { wait: 'Locked in. Look at the TV!' } });
+      }, { timeout: Math.max(0.1, left), clock: false, after: { wait: 'Locked in. Look at the TV!' } });
       if (g.has(p.id)) guess.set(p.id, g.get(p.id));
       done.add(p.id); board();
     }));
@@ -52,16 +58,22 @@ export default async function (ctx) {
 
     const yes = [...said.values()].filter(Boolean).length;
     // Suspense: count up.
+    ctx.music?.('tense');
     for (let k = 0; k <= yes; k++) {
       ctx.el.replaceChildren(h('h1.cr-q', q), h('div.cr-count', String(k)), h('p.cr-dim', `of ${said.size} said yes`));
       ctx.sfx?.('tick');
       await ctx.sleep(k === yes ? 1200 : 450);
     }
     ctx.sfx?.('ding');
+    ctx.music?.('party');
     const rows = players.map((p) => {
       const g = guess.get(p.id);
       const off = g == null ? null : Math.abs(g - yes);
-      const pts = (off === 0 ? 1000 : off === 1 ? 500 : off === 2 ? 200 : 0) * mult;
+      const base = off === 0 ? 1000
+        : (off === 1 && n >= 4) ? 500
+        : (off === 2 && n >= 7) ? 200
+        : 0;
+      const pts = base * mult;
       add(p.id, pts);
       return { p, g, pts };
     });

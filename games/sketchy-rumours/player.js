@@ -187,6 +187,11 @@ export default function (ctx) {
   function revealView(el, v) {
     el.append(h('h2.srp-title', v.title), v.text && h('p.srp-text', v.text));
     if (v.button) el.append(h('button.srp-btn.wide.big', { onclick: () => ctx.send({ kind: 'sr-next' }) }, v.button));
+    if (v.sr === 'present') {
+      el.append(h('button.srp-btn.alt.wide', {
+        onclick: () => ctx.send({ kind: 'sr-pause' }),
+      }, v.paused ? '▶ Resume auto-flip' : '⏸ Pause auto-flip'));
+    }
     el.append(h('p.srp-text.dim', 'Throw a reaction at the TV:'),
       h('div.srp-reacts', v.emojis.map((e) => h('button.srp-react', {
         onclick: (ev) => {

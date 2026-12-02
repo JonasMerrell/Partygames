@@ -8,7 +8,6 @@
 import { PAIRS } from './questions.js';
 
 const ANSWER_TIME = 40;
-const TALK_TIME = 30;
 const VOTE_TIME = 20;
 
 export default async function (ctx) {
@@ -60,8 +59,22 @@ export default async function (ctx) {
     const grid = (extra) => h('div.oo-grid', players.map((p) => h('div.oo-ans' + (extra?.(p) || ''), { style: { '--c': p.color } },
       h('div.oo-name', p.name), h('div.oo-val', answers.get(p.id)))));
     ctx.show('all', { title: 'Talk it over', wait: 'Who got the different question? Discuss!' });
-    ctx.el.replaceChildren(h('h2.oo-q', pair.q), grid(), h('p.oo-dim', 'Everyone except one person answered this. Who doesn\'t fit?'));
-    await ctx.countdown(TALK_TIME);
+    const talkTime = 20 + players.length * 3;
+    let skipTalk;
+    const talkSkipped = new Promise((r) => { skipTalk = r; });
+    const skipBtn = h('button.ghost.sm', { onclick: () => skipTalk() }, 'Ready to vote ▸');
+    ctx.el.replaceChildren(
+      h('h2.oo-q', pair.q),
+      grid(),
+      h('p.oo-dim', 'Everyone except one person answered this. Who doesn\'t fit?'),
+      skipBtn);
+    const stopTalk = ctx.clock(talkTime);
+    try {
+      await Promise.race([ctx.sleep(talkTime * 1000), talkSkipped]);
+    } finally {
+      stopTalk();
+    }
+    skipBtn.remove();
 
     // --- vote ---
     const votes = new Map();
@@ -78,7 +91,8 @@ export default async function (ctx) {
     const tally = new Map();
     for (const v of votes.values()) tally.set(v, (tally.get(v) || 0) + 1);
     const top = Math.max(0, ...tally.values());
-    const caught = (tally.get(odd.id) || 0) === top && top > 0;
+    const leaders = [...tally].filter(([, n]) => n === top).map(([id]) => id);
+    const caught = top > 0 && leaders.length === 1 && leaders[0] === odd.id;
     const voters = players.filter((p) => p.id !== odd.id);
     let fooled = 0;
     for (const p of voters) {

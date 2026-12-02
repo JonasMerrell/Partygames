@@ -29,11 +29,11 @@ export default async function (ctx) {
   const startBgm = () => {
     if (bgm) return;
     try {
-      bgm = new Audio(ctx.asset('audio/bg_loop.wav'));
+      bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
       bgm.loop = true;
       bgm.volume = isMuted() ? 0 : 0.35;
       bgm.play().catch(() => {});
-      setInterval(() => {
+      ctx.setInterval(() => {
         if (bgm) bgm.muted = isMuted();
       }, 250);
     } catch {}
@@ -41,13 +41,12 @@ export default async function (ctx) {
   const playClip = (name, vol = 0.7) => {
     if (isMuted()) return;
     try {
-      const a = new Audio(ctx.asset(`audio/${name}.wav`));
-      a.volume = vol;
-      a.play().catch(() => {});
+      ctx.playSfx(`audio/${name}.wav`, vol);
     } catch {}
   };
   startBgm();
 
+  try {
   const players = ctx.shuffle(ctx.connected).slice(0, 6);
   const n = players.length;
   if (n < 2) return ctx.say('Not enough players', 'Hollowmere needs 2 to 6 people.', 5000);
@@ -127,6 +126,7 @@ export default async function (ctx) {
   const side = h('div.hm-side');
   const boom = h('div.hm-boom');
   const bloom = h('div.hm-bloom');
+  const side = h('div.hm-side');
   ctx.el.replaceChildren(h('div.hm', h('div.hm-boardwrap', board, boom, bloom), side));
 
   const triggerBloom = (color = 'rgba(212, 172, 13, 0.85)') => {
@@ -134,7 +134,7 @@ export default async function (ctx) {
     bloom.classList.remove('active');
     void bloom.offsetWidth;
     bloom.classList.add('active');
-    setTimeout(() => bloom.classList.remove('active'), 1400);
+    ctx.setTimeout(() => bloom.classList.remove('active'), 1400);
   };
 
   const place = (x) => { tok[x.id].style.transform = `translate(${x.x * T}px, ${x.y * T}px)`; };
@@ -276,17 +276,17 @@ export default async function (ctx) {
       const hr = byId[pick];
       if (!hr) { die.used = true; render(); continue; }
       S.selected = hr.id;
-      for (let left = die.v; left > 0; left--) {
-        const dirs = legal(hr);
-        if (!dirs.length) break;
-        S.stepsLeft = left; render();
-        const mv = await ask(p, {
-          title: hr.name, text: `${left} step${left > 1 ? 's' : ''} left`, color: hr.color, dpad: hr.id,
-          choices: [...'ulrd'].map((d) => ({ value: d, label: ARROW[d], disabled: !dirs.includes(d) }))
-            .concat({ value: 'stop', label: '✋ Stop here' }),
-        }, { timeout: 25, clock: false });
-        if (!dirs.includes(mv)) break;
-        hr.x += DIRS[mv][0]; hr.y += DIRS[mv][1];
+      S.stepsLeft = die.v; render();
+      const occ = heirs.filter((o) => o.alive && o.id !== hr.id).map((o) => [o.x, o.y]);
+      const mv = await ask(p, {
+        title: hr.name, text: `Queue up to ${die.v} step${die.v > 1 ? 's' : ''}`, color: hr.color,
+        dpad: hr.id, steps: die.v, pos: [hr.x, hr.y], occupied: occ, canExit: hr.id === S.named,
+      }, { timeout: 35 });
+      const path = Array.isArray(mv) ? mv.slice(0, die.v) : (typeof mv === 'string' && DIRS[mv] ? [mv] : []);
+      for (const d of path) {
+        if (!legal(hr).includes(d)) break;
+        hr.x += DIRS[d][0]; hr.y += DIRS[d][1];
+        S.stepsLeft = Math.max(0, S.stepsLeft - 1);
         playClip('sfx_creaking_floor', 0.55);
         sfx('pop');
         render();
@@ -294,6 +294,7 @@ export default async function (ctx) {
           S.over = { winner: players.find((q) => q.id === hr.owner), why: `${hr.name} walked out the front door with the will!`, heir: hr };
           return;
         }
+        if (path.length > 1) await ctx.sleep(160);
       }
       die.used = true; S.selected = null; S.stepsLeft = 0; render();
     }
@@ -347,6 +348,10 @@ export default async function (ctx) {
       h('div', mine(p.id).map((x) => html(portrait(x, 54, !x.alive)))))))));
   boom.classList.add('on');
   await ctx.sleep(15000);
+  } finally {
+    bgm?.pause();
+    bgm = null;
+  }
 }
 
 // ---------- the mansion, drawn once ----------

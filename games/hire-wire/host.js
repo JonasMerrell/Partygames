@@ -110,7 +110,7 @@ export default async function (ctx) {
           { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name))))));
     board();
     // A nudge 3 s before time so phones submit whatever they have.
-    const hurry = setTimeout(() => {
+    const hurry = ctx.setTimeout(() => {
       const late = players.filter((p) => !done.has(p.id)).map((p) => p.id);
       try { if (late.length) ctx.send(late, { kind: 'hurry' }); } catch {}
     }, (BUILD_TIME - 3) * 1000);
@@ -122,7 +122,7 @@ export default async function (ctx) {
         hands: Object.fromEntries(players.map((p) => [p.id,
           hands.get(p.id).map((t) => ({ id: t.id, w: t.w, k: t.glue ? 'g' : t.owner ? 'w' : 's' }))])),
       }, { timeout: BUILD_TIME, after: { wait: 'Answer filed. Look at the TV!' },
-        onAnswer: (pl) => { done.add(pl.id); board(); } });
+        onAnswer: (pl) => { done.add(pl.id); ctx.sfx?.('pop'); board(); } });
     } finally { clearTimeout(hurry); }
 
     const entries = [];
@@ -147,6 +147,8 @@ export default async function (ctx) {
     const cardsView = (reveal) => h('div.answers', order.map((e) => answerCard(ctx, e, reveal, colorOf, nameOf, mult)));
     let votes = new Map();
     if (order.length > 1) {
+      ctx.music?.('tense');
+      const voteTime = 20 + order.length * 3;
       ctx.el.replaceChildren(h('div.vote-head', h('div.opening', h('span', 'Now hiring'), h('b', job)), h('h2.q', question)),
         cardsView(false), h('p.sub', 'Vote for the candidate you would hire. Not yourself.'));
       // player.js greys out each voter's own answer using `authors`.
@@ -154,7 +156,7 @@ export default async function (ctx) {
         title: 'Who gets the job?', text: question, color: '#ffb84d',
         choices: order.map((e) => ({ label: `${e.letter}. ${e.text}`, value: e.letter })),
         authors: Object.fromEntries(order.map((e) => [e.letter, e.author])),
-      }, { timeout: VOTE_TIME, after: { wait: 'Vote counted. Ledger is reviewing.' } });
+      }, { timeout: voteTime, after: { wait: 'Vote counted. Ledger is reviewing.' } });
     }
 
     // ---------- tally ----------
@@ -194,6 +196,7 @@ export default async function (ctx) {
       ? { title: 'You\'re hired!', text: `Starting salary ${money(best)}. Please report to the basement on Monday.`, color: '#5df08a', buzz: true }
       : { title: 'Thank you for applying', text: 'We will keep your résumé on file. Forever. In a drawer.', wait: 'Back to the lobby soon…' });
   }
+  ctx.music?.('party');
   ctx.sfx?.('win');
   ctx.el.replaceChildren(h('div.hw-scene', ledger('talk'),
     h('div.bubble.final', h('p', 'After careful consideration, the position goes to'),
@@ -264,6 +267,7 @@ async function shred(ctx, strips, ledger) {
 
 async function payroll(ctx, pay, title, ms, money) {
   const { h } = ctx;
+  ctx.music?.('party');
   const rows = ctx.players.map((p) => ({ p, s: pay.get(p.id) || 0 })).sort((a, b) => b.s - a.s);
   const top = rows[0]?.s || 1;
   ctx.el.replaceChildren(h('h1', title), h('div.scores', rows.map(({ p, s }) =>

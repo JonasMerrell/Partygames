@@ -6,5 +6,6 @@
   "color": "#ffb84d",
   "minPlayers": 4,
   "maxPlayers": 16,
-  "music": "party"
+  "music": "party",
+  "roadTrip": "roadtrip.html"
 }

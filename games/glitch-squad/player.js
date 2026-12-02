@@ -10,6 +10,11 @@ export default function (ctx) {
   // Intercept views to detect Glitch identity and apply HUD tearing
   if (ctx && typeof ctx.on === 'function') {
     ctx.on('view', (v) => {
+      if (v?.lobby) {
+        document.body.classList.remove('gs-crt', 'gs-paper', 'gs-glitch-mode');
+        document.getElementById('glitch-squad-css')?.remove();
+        return;
+      }
       const isGlitch = Boolean(v?.title?.includes('GLITCH') || v?.color === '#7b3fe4');
       document.body.classList.toggle('gs-glitch-mode', isGlitch);
       ctx.renderView(v);

@@ -139,7 +139,7 @@ pub async fn file(
     }
 }
 
-fn authorized(st: &AppState, h: &HeaderMap) -> bool {
+pub(crate) fn authorized(st: &AppState, h: &HeaderMap) -> bool {
     let Some(want) = &st.cfg.admin_token else { return false };
     let got = h
         .get(header::AUTHORIZATION)

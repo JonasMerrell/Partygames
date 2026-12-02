@@ -39,7 +39,7 @@ export default async function (ctx) {
         title: 'A perfectly innocent question', text: it.q,
         input: { placeholder: 'Your answer', max: 60, submit: 'Send' },
       }, { timeout: ANSWER_TIME, clock: false, after: { wait: 'Thanks! Nothing bad will happen to this answer.' } });
-      it.a = got.get(it.by.id) || null;
+      it.a = String(got.get(it.by.id) || '').trim() || null;
       done.add(it.by.id); board('Answer your question', players);
     }));
     stop();
@@ -58,7 +58,7 @@ export default async function (ctx) {
         title: 'Someone answered:', text: `“${it.a}”\n\nWrite a different question that makes this answer hilarious.`,
         input: { placeholder: 'Your new question', max: 90, submit: 'Twist it' },
       }, { timeout: TWIST_TIME, clock: false, after: { wait: 'Wicked. Waiting for the others…' } });
-      it.twist = got.get(it.twister.id) || null;
+      it.twist = String(got.get(it.twister.id) || '').trim() || null;
       done.add(it.twister.id); board('Twisting answers…', twisters);
     }));
     stop();
@@ -73,21 +73,45 @@ export default async function (ctx) {
       ctx.sfx?.('whoosh');
       await ctx.sleep(4500);
     }
-    const cards = () => h('div.oc-grid', shows.map((it, i) => h('div.oc-mini', h('b', `${i + 1}. ${it.twist}`), h('span', it.a))));
-    ctx.el.replaceChildren(h('h2', 'Vote for your favourite twist'), cards());
-    const votes = new Map();
-    stop = ctx.clock(VOTE_TIME);
-    await Promise.all(ctx.connected.map(async (p) => {
-      const got = await ctx.ask(p, {
-        title: 'Best twist?',
-        choices: shows.map((it, i) => ({ label: `${i + 1}. ${it.twist} → ${it.a}`, value: i,
-          disabled: it.twister.id === p.id || it.by.id === p.id })),
-      }, { timeout: VOTE_TIME, clock: false, after: { wait: 'Vote counted.' } });
-      if (got.has(p.id)) votes.set(p.id, got.get(p.id));
-    }));
-    stop();
+    const heats = shows.length >= 7
+      ? [shows.slice(0, Math.ceil(shows.length / 2)), shows.slice(Math.ceil(shows.length / 2))]
+      : [shows];
     const tally = shows.map(() => 0);
-    for (const [pid, i] of votes) if (shows[i] && shows[i].twister.id !== pid && shows[i].by.id !== pid) tally[i]++;
+    for (const [hi, heat] of heats.entries()) {
+      const heatTitle = heats.length > 1
+        ? `Vote for your favourite twist (Heat ${hi + 1} of ${heats.length})`
+        : 'Vote for your favourite twist';
+      const cards = () => h('div.oc-grid', heat.map((it, i) => h('div.oc-mini', h('b', `${i + 1}. ${it.twist}`), h('span', it.a))));
+      ctx.el.replaceChildren(h('h2', heatTitle), cards());
+      const votes = new Map();
+      const hasStrictChoice = (pid) => heat.some((it) => it.twister.id !== pid && it.by.id !== pid);
+      stop = ctx.clock(VOTE_TIME);
+      await Promise.all(ctx.connected.map(async (p) => {
+        const strict = hasStrictChoice(p.id);
+        const choices = heat.map((it, i) => ({
+          label: `${i + 1}. ${it.twist} → ${it.a}`,
+          value: i,
+          disabled: strict ? (it.twister.id === p.id || it.by.id === p.id) : (it.twister.id === p.id),
+        }));
+        if (choices.every((c) => c.disabled)) {
+          ctx.show(p, { wait: 'Waiting for votes…' });
+          return;
+        }
+        const got = await ctx.ask(p, {
+          title: heats.length > 1 ? `Best twist? (Heat ${hi + 1}/${heats.length})` : 'Best twist?',
+          choices,
+        }, { timeout: VOTE_TIME, clock: false, after: { wait: 'Vote counted.' } });
+        if (got.has(p.id)) votes.set(p.id, got.get(p.id));
+      }));
+      stop();
+      for (const [pid, i] of votes) {
+        const it = heat[i];
+        if (!it || it.twister.id === pid) continue;
+        if (hasStrictChoice(pid) && it.by.id === pid) continue;
+        const globalIdx = shows.indexOf(it);
+        if (globalIdx !== -1) tally[globalIdx]++;
+      }
+    }
     shows.forEach((it, i) => { add(it.twister.id, tally[i] * 500 * round); add(it.by.id, tally[i] * 200 * round); });
     const rank = shows.map((it, i) => ({ it, v: tally[i] })).sort((a, b) => b.v - a.v);
     ctx.sfx?.('ding');

@@ -1,4 +1,4 @@
-// Two Faces phone screen: your two masks (tap to peek) and gold sit above the
+// Two Faces phone screen: your two cards (tap to peek) and coins sit above the
 // standard view, which carries the move, challenge and block buttons.
 import { ROLES } from './roles.js';
 
@@ -12,18 +12,18 @@ export default function (ctx) {
     const card = (m) => {
       const show = m.open || peek;
       return h('div.tfp-card' + (m.open ? '.lost' : ''),
-        h('img', { src: ctx.asset(`${show ? m.role : 'back'}.svg`), alt: show ? ROLES[m.role].name : 'Hidden mask' }),
-        m.open && h('span.tfp-lost', 'DROPPED'));
+        h('img', { src: ctx.asset(`${show ? m.role : 'back'}.svg?v=2`), alt: show ? ROLES[m.role].name : 'Hidden card' }),
+        m.open && h('span.tfp-lost', 'LOST'));
     };
     panel.replaceChildren(...[
       h('div.tfp-cards', { onclick: togglePeek }, hand.masks.map(card)),
       h('div.tfp-bar',
-        h('span.tfp-gold', hand.out ? 'Out of the ball' : `🪙 ${hand.gold} gold`),
+        h('span.tfp-gold', hand.out ? 'Eliminated' : `🪙 ${hand.gold} coin${hand.gold === 1 ? '' : 's'}`),
         h('button.tfp-btn', { onclick: togglePeek }, peek ? 'Hide' : 'Peek'),
-        h('button.tfp-btn', { onclick: () => { help = !help; drawHand(); } }, help ? 'Close' : 'Masks?')),
+        h('button.tfp-btn', { onclick: () => { help = !help; drawHand(); } }, help ? 'Close' : 'Cards?')),
       help && h('div.tfp-help', Object.values(ROLES).map((r) => h('div',
         h('b', { style: { color: r.color } }, `${r.icon} ${r.name}`), ' ', [r.does, r.blocks].filter(Boolean).join(' ')))),
-      help && h('p.tfp-small', 'Anyone: Mingle +1 gold · Beg a Favor +2 gold · Unmask: pay 7, a rival drops a mask (must at 10 gold).'),
+      help && h('p.tfp-small', 'Anyone: Income +1 coin · Foreign Aid +2 coins · Coup: pay 7, a rival loses a card (must at 10 coins).'),
     ].filter(Boolean));
   }
 
@@ -35,7 +35,7 @@ export default function (ctx) {
   }
 
   // Preload the art so peeking is instant.
-  for (const r of [...Object.keys(ROLES), 'back']) new Image().src = ctx.asset(`${r}.svg`);
+  for (const r of [...Object.keys(ROLES), 'back']) new Image().src = ctx.asset(`${r}.svg?v=2`);
 
   ctx.on('message', (m) => { if (m?.kind === 'hand') { hand = m; drawHand(); } });
   ctx.on('view', (v) => { ctx.renderView(v); ctx.el.prepend(panel); });

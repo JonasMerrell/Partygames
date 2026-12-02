@@ -25,6 +25,7 @@ export default async function (ctx) {
   const { h } = ctx;
   const sfx = (n) => { try { ctx.sfx?.(n); } catch {} };
   addStyles(ctx);
+  try {
   const root = h('div.sr');
   const paint = (...kids) => { root.replaceChildren(...kids); if (!root.isConnected) ctx.el.replaceChildren(root); };
 
@@ -47,6 +48,7 @@ export default async function (ctx) {
       show(p, { sr: 'wait', text: collecting.after });
       collecting.onAnswer?.(p);
     } else if (d.kind === 'sr-next') reveal?.next(p);
+    else if (d.kind === 'sr-pause') reveal?.togglePause(p);
     else if (d.kind === 'sr-react' && REACTIONS.includes(d.e)) reveal?.react(p, d.e);
   });
 
@@ -101,7 +103,8 @@ export default async function (ctx) {
   const order = ctx.shuffle(ctx.connected);
   const n = order.length;
   if (n < 3) return ctx.say('Not enough players', 'Sketchy Rumours needs at least 3 people.', 5000);
-  const steps = Math.min(n, MAX_STEPS);
+  const rawSteps = Math.min(n, MAX_STEPS);
+  const steps = rawSteps % 2 === 0 ? rawSteps - 1 : rawSteps;
   const books = order.map((owner) => ({ owner, pages: [] }));
   let deck = ctx.shuffle(PROMPTS);
   const randomPrompt = () => { if (!deck.length) deck = ctx.shuffle(PROMPTS); return deck.pop(); };
@@ -206,11 +209,26 @@ export default async function (ctx) {
     show(others, reactView);
     let current = null;
     let advance = null;
+    let paused = false;
+    let pageTimer = null;
+    let ownerView = null;
+    let currentWait = 0;
+    const armTimer = () => {
+      clearTimeout(pageTimer);
+      pageTimer = null;
+      if (!paused && advance) pageTimer = ctx.setTimeout(() => advance?.(), currentWait);
+    };
     reveal = {
       next: (p) => { if (p.id === owner.id) advance?.(); },
+      togglePause: (p) => {
+        if (p.id !== owner.id || !ownerView) return;
+        paused = !paused;
+        armTimer();
+        show(owner, { ...ownerView, paused });
+      },
       react: (p, e) => {
         const f = h('span.sr-fly', { style: { left: `${10 + Math.random() * 80}%`, '--x': `${Math.random() * 80 - 40}px` } }, e);
-        fx.append(f); setTimeout(() => f.remove(), 2600);
+        fx.append(f); ctx.setTimeout(() => f.remove(), 2600);
         const key = p.id;
         if (current) current.reacts = current.reacts || {};
         if (current && current.by.id !== p.id && (current.reacts[key] = (current.reacts[key] || 0) + 1) <= 3) {
@@ -229,17 +247,19 @@ export default async function (ctx) {
       sfx('pop');
       requestAnimationFrame(() => track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2, behavior: 'smooth' }));
       const last = i === book.pages.length - 1;
-      show(owner, { sr: 'present', title: 'Your notebook', text: last ? 'That\'s the last page.' : `Page ${i + 1} of ${book.pages.length}`,
-        button: last ? 'Finish' : 'Next page ▶', emojis: REACTIONS });
-      // The owner flips pages; if they don't, the notebook flips itself.
-      const wait = (pg.type === 'draw' ? 12000 : 8000) + (last ? 3000 : 0);
+      ownerView = { sr: 'present', title: 'Your notebook', text: last ? 'That\'s the last page.' : `Page ${i + 1} of ${book.pages.length}`,
+        button: last ? 'Finish' : 'Next page ▶', emojis: REACTIONS };
+      show(owner, { ...ownerView, paused });
+      // The owner flips pages; if they don't, the notebook flips itself (unless paused).
+      currentWait = (pg.type === 'draw' ? 12000 : 8000) + (last ? 3000 : 0);
       await new Promise((resolve) => {
-        const t = setTimeout(resolve, wait);
-        advance = () => { clearTimeout(t); resolve(); };
+        advance = () => { clearTimeout(pageTimer); pageTimer = null; resolve(); };
+        armTimer();
       });
       advance = null;
       await ctx.sleep(300);
     }
+    ownerView = null;
     const first = book.pages[0].value;
     const end = [...book.pages].reverse().find((pg) => pg.type === 'text' && !pg.missing);
     foot.replaceChildren(h('div.sr-verdict', 'Started as ', h('b', `“${first}”`),
@@ -259,6 +279,9 @@ export default async function (ctx) {
     }
     return h('div.sr-card.sr-sticky' + (i === 0 ? '.first' : ''),
       h('div.sr-words', pg.value), pg.auto ? h('div.sr-auto', '(picked by the notebook)') : null, by);
+  }
+  } finally {
+    document.getElementById('sr-css')?.remove();
   }
 }
 

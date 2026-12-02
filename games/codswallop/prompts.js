@@ -190,3 +190,38 @@ export const PROMPTS = [
   { cat: 'law', q: 'Britain taxed ____ from 1784 to 1811, and forging the tax stamp could get you hanged.', a: 'hats', key: ['hat'] },
   { cat: 'law', q: 'In Denmark, parents must pick their baby\'s name from ____.', a: 'a government list of approved names', key: ['approved'] },
 ];
+
+export const DECOYS = {
+  word: [
+    'a small brass tool used by bookbinders',
+    'to mutter complaints under your breath',
+    'an old Scottish measure of barley',
+    'feeling mildly dizzy after standing up too fast',
+    'a narrow wooden bench beside a hearth',
+    'someone who refuses to leave a party',
+  ],
+  thing: [
+    'the notch in a key that stops it going too far',
+    'a tiny porcelain dish for used tea bags',
+    'the raised rim around a coin',
+    'a wooden peg used to tighten a drumhead',
+    'the flap of leather under a bootlace',
+    'a curved iron hook for lifting stove lids',
+  ],
+  fact: [
+    'a commotion',
+    'bright green',
+    'three weeks',
+    'a wooden spoon',
+    'tax collectors',
+    'a pair of spectacles',
+  ],
+  law: [
+    'without a bell',
+    'a live badger',
+    'purple ink',
+    'after midnight',
+    'a brass trumpet',
+    'wooden clogs',
+  ],
+};

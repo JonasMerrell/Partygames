@@ -1,0 +1,12 @@
+{
+  "name": "Wiretap",
+  "inspiredBy": "Keep Talking and Nobody Explodes",
+  "description": "Two-player road-trip spy heist: the driver hears private earbud intercepts while the passenger decodes visual intel on the phone.",
+  "icon": "🎧",
+  "color": "#00e5a0",
+  "minPlayers": 1,
+  "maxPlayers": 2,
+  "standalone": true,
+  "lateJoin": false,
+  "music": "tense"
+}

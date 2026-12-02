@@ -1,7 +1,7 @@
-// Two Faces: a bluffing game at a masked ball. Everyone holds two hidden masks.
-// On your turn you may use any mask's power, whether you wear it or not.
-// Rivals can call you out or block you; whoever is wrong loses a mask.
-// The last guest with a mask still hidden wins.
+// Two Faces: a bluffing game (Coup). Everyone holds two hidden cards.
+// On your turn you may use any card's power, whether you hold it or not.
+// Rivals can call you out or block you; whoever is wrong loses a card.
+// The last player with a card still hidden wins.
 import { ROLES, MOVES, START_GOLD, MUST_UNMASK } from './roles.js';
 
 const TURN_TIME = 60;     // seconds to pick a move
@@ -11,14 +11,17 @@ const LOSE_TIME = 30;
 
 export default async function (ctx) {
   const { h } = ctx;
-  const art = (role) => ctx.asset(`${role || 'back'}.svg`);
+  const art = (role) => ctx.asset(`${role || 'back'}.svg?v=2`);
 
-  // ---------- setup ----------
-  const seats = ctx.shuffle(ctx.connected).map((p) => ({ id: p.id, gold: START_GOLD, masks: [], out: false }));
-  if (seats.length < 2) return ctx.say('Not enough guests', 'Two Faces needs at least 2 players.', 5000);
-  const copies = seats.length > 6 ? 4 : 3;
-  let deck = ctx.shuffle(Object.keys(ROLES).flatMap((r) => Array(copies).fill(r)));
-  for (const s of seats) s.masks = [{ role: deck.pop(), open: false }, { role: deck.pop(), open: false }];
+  // ---------- match state (reset on rematch) ----------
+  let seats = [];
+  let deck = [];
+  let log = [];
+  let banner = null;
+  let spot = null;
+  let turnOf = null;
+  let reveal = false;
+  let started = false;
 
   const seat = (id) => seats.find((s) => s.id === id);
   const P = (s) => ctx.player(s.id) || { name: '?', color: '#888', connected: false };
@@ -28,17 +31,10 @@ export default async function (ctx) {
   const rivals = (s) => alive().filter((x) => x !== s);
   const shuffleDeck = () => { deck = ctx.shuffle(deck); };
 
-  // ---------- TV ----------
-  const log = [];        // [{ parts: [string | seat] }]
-  let banner = null;     // { parts, sub }
-  let spot = null;       // { role, caption }
-  let turnOf = null;
-  let reveal = false;    // game over: show every mask face up
   const say = (...parts) => { log.push(parts); if (log.length > 40) log.shift(); };
   const txt = (parts) => parts.map((x) => (typeof x === 'object' && x && x.id
     ? h('b', { style: { color: P(x).color } }, name(x)) : String(x)));
 
-  let started = false;
   function draw() {
     if (!started) return;
     ctx.el.replaceChildren(h('div.tf',
@@ -50,8 +46,8 @@ export default async function (ctx) {
           h('div.tf-name', name(s), P(s).connected ? '' : ' 📴'),
           h('div.tf-masks', s.masks.map((m) => h('img' + (m.open ? '.open' : ''), { src: art(m.open || reveal ? m.role : null), alt: '' }))),
           h('div.tf-gold', s.out ? 'OUT' : `🪙 ${s.gold}`))))),
-      h('div.tf-log', h('h3', 'The ball so far'),
-        h('ol', log.slice(-7).reverse().map((parts) => h('li', txt(parts)))))));
+      h('div.tf-log', h('h3', 'Game log'),
+        h('ol', log.slice(-12).reverse().map((parts) => h('li', txt(parts)))))));
   }
 
   // ---------- phones ----------
@@ -64,7 +60,7 @@ export default async function (ctx) {
   ctx.on('message', (p, d) => { const s = p && seat(p.id); if (s && d?.kind === 'hello') sendHand(s); });
 
   function waitAll(text) {
-    for (const s of seats) ctx.show(s.id, { wait: s.out ? 'You\'re out of the ball. Watch the TV!' : text });
+    for (const s of seats) ctx.show(s.id, { wait: s.out ? 'You\'re eliminated. Watch the TV!' : text });
   }
   function refresh() { draw(); syncHands(); }
 
@@ -97,11 +93,11 @@ export default async function (ctx) {
     if (!left.length) return;
     let m = left[0];
     if (left.length > 1) {
-      ctx.show(rivals(s).map((x) => x.id), { wait: `${name(s)} is choosing a mask to drop…` });
-      banner = { parts: [s, ' must drop a mask'], sub: why };
+      ctx.show(rivals(s).map((x) => x.id), { wait: `${name(s)} is choosing a card to lose…` });
+      banner = { parts: [s, ' must lose a card'], sub: why };
       draw();
       const a = await ctx.ask(s.id, {
-        title: 'Drop a mask', text: why, buzz: true,
+        title: 'Lose a card', text: why, buzz: true,
         choices: left.map((x) => ({ label: `${ROLES[x.role].icon} ${ROLES[x.role].name}`, value: s.masks.indexOf(x) })),
       }, { timeout: LOSE_TIME, after: { wait: 'Look at the TV!' } });
       m = s.masks[a.get(s.id)] || ctx.pick(left);
@@ -109,9 +105,9 @@ export default async function (ctx) {
     }
     m.open = true;
     ctx.sfx('lose');
-    say(s, ` drops the ${ROLES[m.role].name}.`);
-    spot = { role: m.role, caption: [s, ` drops the ${ROLES[m.role].name}`] };
-    if (!hidden(s).length) { s.out = true; say(s, ' is unmasked and leaves the ball!'); }
+    say(s, ` loses the ${ROLES[m.role].name}.`);
+    spot = { role: m.role, caption: [s, ` loses the ${ROLES[m.role].name}`] };
+    if (!hidden(s).length) { s.out = true; say(s, ' is eliminated!'); }
     refresh();
     await pause(2200);
     spot = null;
@@ -121,15 +117,15 @@ export default async function (ctx) {
   async function settle(s, role, accuser) {
     const R = ROLES[role];
     say(accuser, ' challenges ', s, `'s ${R.name}!`);
-    banner = { parts: [accuser, ' calls ', s, ' a liar!'], sub: `Does ${name(s)} really wear the ${R.name}?` };
+    banner = { parts: [accuser, ' calls ', s, ' a liar!'], sub: `Does ${name(s)} really hold the ${R.name}?` };
     waitAll('Challenge! Look at the TV…');
     ctx.sfx('buzz');
     await pause(1800);
     const m = hidden(s).find((x) => x.role === role);
     if (m) {
       spot = { role, caption: [s, ` reveals the ${R.name}!`] };
-      say(s, ` shows the ${R.name} and shuffles it for a new mask.`);
-      banner = { parts: [s, ' was telling the truth!'], sub: `${name(accuser)} loses a mask.` };
+      say(s, ` shows the ${R.name} and shuffles it for a new card.`);
+      banner = { parts: [s, ' was telling the truth!'], sub: `${name(accuser)} loses a card.` };
       ctx.sfx('ding');
       deck.push(role); shuffleDeck(); m.role = deck.pop();
       refresh();
@@ -138,7 +134,7 @@ export default async function (ctx) {
       await loseMask(accuser, `You wrongly challenged ${name(s)}.`);
       return true;
     }
-    banner = { parts: [s, ' was bluffing!'], sub: `${name(s)} has no ${R.name} and loses a mask.` };
+    banner = { parts: [s, ' was bluffing!'], sub: `${name(s)} has no ${R.name} and loses a card.` };
     say(s, ` was bluffing about the ${R.name}!`);
     await pause(2000);
     await loseMask(s, `You were caught bluffing about the ${R.name}.`);
@@ -157,9 +153,9 @@ export default async function (ctx) {
   async function turn(s) {
     turnOf = s;
     const mustUnmask = s.gold >= MUST_UNMASK;
-    banner = { parts: [s, '\'s turn'], sub: mustUnmask ? `${MUST_UNMASK}+ gold: they must Unmask someone.` : 'Choosing a move…' };
+    banner = { parts: [s, '\'s turn'], sub: mustUnmask ? `${MUST_UNMASK}+ coins: they must Coup someone.` : 'Choosing a move…' };
     refresh();
-    for (const x of seats) if (x !== s) ctx.show(x.id, { wait: x.out ? 'You\'re out of the ball. Watch the TV!' : `${name(s)} is choosing a move…` });
+    for (const x of seats) if (x !== s) ctx.show(x.id, { wait: x.out ? 'You\'re eliminated. Watch the TV!' : `${name(s)} is choosing a move…` });
 
     const choices = Object.entries(MOVES).map(([k, mv]) => ({
       value: k,
@@ -167,7 +163,7 @@ export default async function (ctx) {
       disabled: (mv.cost || 0) > s.gold || (mustUnmask && k !== 'unmask'),
     }));
     const a = await ctx.ask(s.id, {
-      title: 'Your move', text: `You have ${s.gold} gold.${mustUnmask ? ' With 10 or more you must Unmask.' : ''}`,
+      title: 'Your move', text: `You have ${s.gold} coin${s.gold === 1 ? '' : 's'}.${mustUnmask ? ' With 10 or more you must Coup.' : ''}`,
       buzz: true, choices,
     }, { timeout: TURN_TIME, after: { wait: 'Look at the TV!' } });
     let key = a.get(s.id);
@@ -181,7 +177,7 @@ export default async function (ctx) {
       else {
         const ta = await ctx.ask(s.id, {
           title: `${mv.label} whom?`,
-          choices: rs.map((x) => ({ value: x.id, label: `${P(x).name} (🪙 ${x.gold}, ${hidden(x).length} mask${hidden(x).length > 1 ? 's' : ''})` })),
+          choices: rs.map((x) => ({ value: x.id, label: `${P(x).name} (🪙 ${x.gold}, ${hidden(x).length} card${hidden(x).length > 1 ? 's' : ''})` })),
         }, { timeout: TARGET_TIME, after: { wait: 'Look at the TV!' } });
         t = seat(ta.get(s.id)) || ctx.pick(rs);
         if (t.out || t === s) t = ctx.pick(rs);
@@ -191,13 +187,13 @@ export default async function (ctx) {
     const cost = mv.cost || 0;
     s.gold -= cost;
     const claimText = {
-      mingle: [s, ' mingles: +1 gold.'],
-      beg: [s, ' begs a favor for 2 gold.'],
-      unmask: [s, ' pays 7 to unmask ', t, '!'],
-      fund: [s, ' claims the Patron to take 3 gold.'],
-      poison: [s, ' pays 3 and claims the Poisoner to poison ', t, '.'],
-      lift: [s, ' claims the Pickpocket to lift 2 gold from ', t, '.'],
-      foresee: [s, ' claims the Seer to draw 2 masks.'],
+      mingle: [s, ' takes Income: +1 coin.'],
+      beg: [s, ' takes Foreign Aid for 2 coins.'],
+      unmask: [s, ' pays 7 coins to Coup ', t, '!'],
+      fund: [s, ' claims the Duke for Tax (+3 coins).'],
+      poison: [s, ' pays 3 coins and claims the Assassin to Assassinate ', t, '.'],
+      lift: [s, ' claims the Captain to Steal 2 coins from ', t, '.'],
+      foresee: [s, ' claims the Ambassador to Exchange 2 cards.'],
     }[key];
     const plain = claimText.map((x) => (typeof x === 'object' ? name(x) : x)).join('');
     say(...claimText);
@@ -210,7 +206,7 @@ export default async function (ctx) {
       banner.sub = 'Anyone can challenge on their phone…';
       draw();
       const others = rivals(s);
-      for (const x of seats.filter((x) => x.out)) ctx.show(x.id, { wait: 'You\'re out of the ball. Watch the TV!' });
+      for (const x of seats.filter((x) => x.out)) ctx.show(x.id, { wait: 'You\'re eliminated. Watch the TV!' });
       const ch = await race(others, challengeView(s, plain, mv.claim), (v) => v === 'challenge', REACT_TIME);
       if (ch) {
         const honest = await settle(s, mv.claim, ch.s);
@@ -226,13 +222,16 @@ export default async function (ctx) {
     // Block.
     if (mv.blockedBy) {
       const blockers = mv.anyone ? rivals(s) : [t];
-      banner.sub = mv.anyone ? 'Anyone with a Patron can block…' : `${name(t)} may block…`;
+      banner.sub = mv.anyone ? 'Anyone with a Duke can block…' : `${name(t)} may block…`;
       draw();
       ctx.show(seats.filter((x) => !blockers.includes(x)).map((x) => x.id),
         { wait: mv.anyone ? 'Waiting to see if anyone blocks…' : `Waiting to see if ${name(t)} blocks…` });
+      const blockTextHint = key === 'poison'
+        ? `${plain}\n\n⚠️ If you allow this, you lose a card! You can block by claiming Contessa (even as a bluff).`
+        : plain;
       const b = await race(blockers, {
-        title: mv.anyone ? 'Block it?' : `${name(s)} targets you!`, text: plain, buzz: !mv.anyone,
-        choices: [{ label: '👍 Allow it', value: 'allow' },
+        title: mv.anyone ? 'Block it?' : `${name(s)} targets you!`, text: blockTextHint, buzz: !mv.anyone,
+        choices: [{ label: key === 'poison' ? '💀 Allow it (lose a card)' : '👍 Allow it', value: 'allow' },
           ...mv.blockedBy.map((r) => ({ label: `${ROLES[r].icon} Block, claiming the ${ROLES[r].name}`, value: r }))],
       }, (v) => v !== 'allow', REACT_TIME);
       if (b) {
@@ -263,10 +262,10 @@ export default async function (ctx) {
     if (key === 'lift') {
       const n = Math.min(2, t.gold);
       t.gold -= n; s.gold += n;
-      say(s, ` lifts ${n} gold from `, t, '.');
+      say(s, ` steals ${n} coin${n === 1 ? '' : 's'} from `, t, '.');
     }
-    if (key === 'poison') await loseMask(t, `${name(s)} poisoned you.`);
-    if (key === 'unmask') await loseMask(t, `${name(s)} unmasked you.`);
+    if (key === 'poison') await loseMask(t, `${name(s)} assassinated you.`);
+    if (key === 'unmask') await loseMask(t, `${name(s)} launched a Coup against you.`);
     if (key === 'foresee') await foresee(s);
     banner = { parts: claimText, sub: 'Done.' };
     refresh();
@@ -277,11 +276,11 @@ export default async function (ctx) {
     const mine = hidden(s);
     const drawn = [deck.pop(), deck.pop()].filter(Boolean);
     const pool = [...mine.map((m) => m.role), ...drawn];
-    banner = { parts: [s, ' looks into the future…'], sub: 'Choosing which masks to keep.' };
+    banner = { parts: [s, ' exchanges cards…'], sub: 'Choosing which cards to keep.' };
     draw();
     const a = await ctx.ask(s.id, {
-      title: `Keep ${mine.length} mask${mine.length > 1 ? 's' : ''}`,
-      text: 'Your masks first, then the two you drew. The rest go back in the deck.',
+      title: `Keep ${mine.length} card${mine.length > 1 ? 's' : ''}`,
+      text: 'Your cards first, then the two you drew. The rest go back in the deck.',
       choices: pool.map((r, i) => ({ value: i, label: `${ROLES[r].icon} ${ROLES[r].name}${i < mine.length ? ' (yours)' : ' (new)'}` })),
       multi: { min: mine.length, max: mine.length, submit: 'Keep these' },
     }, { timeout: TARGET_TIME, after: { wait: 'Look at the TV!' } });
@@ -291,34 +290,60 @@ export default async function (ctx) {
     keep.forEach((i, k) => { mine[k].role = pool[i]; });
     pool.forEach((r, i) => { if (!keep.includes(i)) deck.push(r); });
     shuffleDeck();
-    say(s, ' swaps masks with the deck.');
+    say(s, ' exchanges cards with the deck.');
     refresh();
   }
 
   // ---------- play ----------
-  await ctx.say('🎭 Two Faces', 'Every guest wears two secret masks. Claim any power you like, but get caught lying and you lose a mask.', 5000);
-  started = true;
-  refresh();
-  say('The ball begins. Everyone gets 2 gold and two masks.');
-  let i = 0;
-  while (alive().length > 1) {
-    const s = seats[i % seats.length];
-    i++;
-    if (s.out) continue;
-    await turn(s);
+  await ctx.say('🎭 Two Faces', 'Every player holds two secret cards. Claim any power you like, but get caught lying and you lose a card.', 5000);
+  while (true) {
+    seats = ctx.shuffle(ctx.connected).map((p) => ({ id: p.id, gold: START_GOLD, masks: [], out: false }));
+    if (seats.length < 2) return ctx.say('Not enough players', 'Two Faces needs at least 2 players.', 5000);
+    const copies = seats.length > 6 ? 4 : 3;
+    deck = ctx.shuffle(Object.keys(ROLES).flatMap((r) => Array(copies).fill(r)));
+    for (const s of seats) s.masks = [{ role: deck.pop(), open: false }, { role: deck.pop(), open: false }];
+    log = [];
+    banner = null;
     spot = null;
-  }
+    turnOf = null;
+    reveal = false;
+    started = true;
+    refresh();
+    say('The game begins. Everyone gets 2 coins and two cards.');
+    let i = 0;
+    while (alive().length > 1) {
+      const s = seats[i % seats.length];
+      i++;
+      if (s.out) continue;
+      await turn(s);
+      spot = null;
+    }
 
-  // ---------- winner ----------
-  const w = alive()[0];
-  turnOf = w;
-  banner = { parts: ['🏆 ', w, ' is the last one masked!'], sub: 'Everyone\'s masks are revealed.' };
-  reveal = true;
-  ctx.sfx('win');
-  say(w, ' wins the ball!');
-  refresh();
-  ctx.show('all', { title: 'The ball is over', wait: `${name(w)} wins! Back to the lobby soon…` });
-  await ctx.sleep(9000);
+    // ---------- winner ----------
+    const w = alive()[0];
+    turnOf = w;
+    banner = { parts: ['🏆 ', w, ' is the last one standing!'], sub: 'Everyone\'s cards are revealed.' };
+    reveal = true;
+    ctx.sfx('win');
+    say(w, ' wins the game!');
+    refresh();
+    ctx.show('all', { title: 'Game over!', wait: `${name(w)} wins!` });
+    await ctx.sleep(5000);
+
+    banner = { parts: ['Play again?'], sub: 'Vote on your phone.' };
+    draw();
+    const ans = await ctx.ask('all', {
+      title: 'Play again?',
+      text: `${name(w)} won! Play again with the same players?`,
+      choices: [
+        { label: '↻ Play again (same players)', value: 'again' },
+        { label: 'Back to the lobby', value: 'lobby' },
+      ],
+    }, { timeout: 15, after: { wait: 'Vote counted!' } });
+    const yes = [...ans.values()].filter((v) => v === 'again').length;
+    if (yes <= ans.size - yes || ctx.connected.length < 2) break;
+  }
+  ctx.show('all', { wait: 'Back to the lobby…' });
 }
 
 // ---------- styles ----------

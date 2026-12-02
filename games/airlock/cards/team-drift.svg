@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" width="300" height="420">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b2d6"/><stop offset="1" stop-color="#2e2a40"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ca3af"/><stop offset="1" stop-color="#262b36"/></linearGradient></defs>
 <rect x="4" y="4" width="292" height="412" rx="26" fill="url(#g)" stroke="#120f1d" stroke-width="8"/>
-<circle cx="150" cy="190" r="90" fill="none" stroke="#120f1d" stroke-width="8" opacity=".5"/>
-<circle cx="150" cy="190" r="56" fill="#120f1d" opacity=".35"/>
-<text x="150" y="384" text-anchor="middle" font-family="Nunito, ui-rounded, system-ui, sans-serif" font-weight="900" font-size="30" letter-spacing="6" fill="#120f1d">DRIFTER</text>
+<polygon points="150,104 228,150 228,242 150,288 72,242 72,150" fill="#262b36" fill-opacity=".55" stroke="#120f1d" stroke-width="8" stroke-linejoin="round"/>
+<polygon points="150,136 198,164 198,228 150,256 102,228 102,164" fill="none" stroke="#e5e7eb" stroke-width="6" stroke-linejoin="round" opacity=".75"/>
+<rect x="20" y="350" width="260" height="48" rx="14" fill="#120f1d"/>
+<text x="150" y="384" text-anchor="middle" font-family="Nunito, ui-rounded, system-ui, sans-serif" font-weight="900" font-size="30" letter-spacing="6" fill="#9ca3af">GREY</text>
 </svg>

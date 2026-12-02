@@ -43,41 +43,60 @@ export default async function (ctx) {
   const { h } = ctx;
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
   const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
-  await ctx.say('Letter Forge', 'Same tiles for everyone. Rare words score double.', 3000);
-  const words = await loadWords(ctx);
+  const [, words] = await Promise.all([
+    ctx.say('Letter Forge', 'Same tiles for everyone. Rare words score double.', 3000),
+    loadWords(ctx),
+  ]);
 
   for (let round = 1; round <= ROUNDS; round++) {
     const players = ctx.connected;
     if (!players.length) return;
+    ctx.music?.('think');
     const { rack, possible } = makeRack(words);
     const tiles = (r, cls = '') => h('div.lf-rack' + cls, [...r].map((c) => h('div.lf-tile', c.toUpperCase(), h('sub', VALUE[c]))));
     const found = new Map(players.map((p) => [p.id, []]));
-    const board = () => ctx.el.replaceChildren(h('h2', `Round ${round} of ${ROUNDS}`), tiles(rack),
-      h('div.chips', players.map((p) => h('div.chip', { style: { '--c': p.color } }, `${p.name} · ${found.get(p.id).length}`))));
+    const chipsEl = h('div.chips');
+    const board = () => chipsEl.replaceChildren(
+      ...players.map((p) => h('div.chip', { style: { '--c': p.color } }, `${p.name} · ${found.get(p.id).length}`)),
+    );
+    ctx.el.replaceChildren(h('h2', `Round ${round} of ${ROUNDS}`), tiles(rack), chipsEl);
     board();
-    const deadline = Date.now() + FORGE_TIME * 1000;
     const stop = ctx.clock(FORGE_TIME);
-    const rackText = [...rack].map((c) => c.toUpperCase()).join(' ');
-    await Promise.all(players.map(async (p) => {
-      let note = 'Type a word made from these tiles. Each tile once per word.';
-      while (Date.now() < deadline - 300) {
-        const mine = found.get(p.id);
-        const got = await ctx.ask(p, {
-          title: rackText,
-          text: `${note}\n\n${mine.length ? `Your words (${mine.length}): ${mine.slice(-12).join(', ')}` : ''}`,
-          input: { placeholder: 'word', max: 9, submit: 'Forge' },
-        }, { timeout: (deadline - Date.now()) / 1000, clock: false, after: { wait: 'Checking…' } });
-        if (!got.has(p.id)) break;
-        const w = String(got.get(p.id)).toLowerCase().replace(/[^a-z]/g, '');
-        if (w.length < 3) note = `“${w}” is too short. 3 letters or more.`;
-        else if (!fits(w, rack)) note = `“${w}” needs tiles you don't have.`;
-        else if (mine.includes(w)) note = `You already forged “${w}”.`;
-        else if (!words.has(w)) note = `“${w}” isn't in our word list.`;
-        else { mine.push(w); note = `✅ ${w.toUpperCase()} (+${wordScore(w)})`; ctx.sfx?.('pop'); board(); }
+    ctx.show('all', {
+      forge: { round, rounds: ROUNDS, rack: [...rack], values: VALUE },
+    });
+    const off = ctx.on('message', (p, data) => {
+      if (data?.kind !== 'forge' || data.round !== round) return;
+      const mine = found.get(p.id);
+      if (!mine) return;
+      const w = String(data.word || '').toLowerCase().replace(/[^a-z]/g, '');
+      let ok = false;
+      let note = '';
+      if (w.length < 3) note = `“${w}” is too short. 3 letters or more.`;
+      else if (!fits(w, rack)) note = `“${w}” needs tiles you don't have.`;
+      else if (mine.includes(w)) note = `You already forged “${w}”.`;
+      else if (!words.has(w)) note = `“${w}” isn't in our word list.`;
+      else {
+        mine.push(w);
+        ok = true;
+        note = `✅ ${w.toUpperCase()} (+${wordScore(w)})`;
+        ctx.sfx?.('pop');
+        board();
       }
-    }));
+      ctx.send(p, {
+        kind: 'forge-result',
+        round,
+        ok,
+        note,
+        count: mine.length,
+        recent: mine.slice(-12),
+      });
+    });
+    await ctx.sleep(FORGE_TIME * 1000);
+    off();
     stop();
     ctx.show('all', { wait: 'The furnace cools… look at the TV!' });
+    ctx.music?.('party');
 
     // Scoring
     const by = new Map();

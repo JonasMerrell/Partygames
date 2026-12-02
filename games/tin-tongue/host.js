@@ -8,6 +8,7 @@ import { robot, injectCss, BOT_CSS, gearsSvg } from './art.js';
 const TURN_TIME = 60;         // seconds per turn
 const READY_TIME = 20;        // clue-giver has this long to press Start
 const GLITCH_GRACE = 1500;    // ms: a glitch right after a new card counts against the card before it
+const SKIP_COOLDOWN = 2500;   // ms: brief cooldown after each card before Skip is allowed
 const TEAMS = [
   { name: 'Bolts', color: '#ffb84d' },
   { name: 'Sprockets', color: '#4dd8ff' },
@@ -26,9 +27,9 @@ export default async function (ctx) {
   ctx.music(null); // Mute generic platform music
   let bgm = null;
   try {
-    bgm = new Audio(ctx.asset('audio/bg_loop.wav'));
+    bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
     bgm.loop = true;
-    bgm.volume = 0.35;
+    bgm.volume = audio.getMusicVol() * 0.7;
     if (!audio.isMuted()) {
       bgm.play().catch(() => {});
     }
@@ -37,9 +38,7 @@ export default async function (ctx) {
   function playSfx(name, vol = 0.7) {
     if (audio.isMuted()) return;
     try {
-      const sfx = new Audio(ctx.asset(`audio/${name}.wav`));
-      sfx.volume = vol;
-      sfx.play().catch(() => {});
+      ctx.playSfx(`audio/${name}.wav`, vol);
     } catch (e) {}
   }
 
@@ -164,7 +163,7 @@ export default async function (ctx) {
       const log = [];
       let card = null, dealtAt = 0, moodTimer = null;
       const endAt = Date.now() + TURN_TIME * 1000;
-      const mood = (m) => { setFace(m); clearTimeout(moodTimer); moodTimer = setTimeout(() => setFace('talk'), 1300); };
+      const mood = (m) => { setFace(m); clearTimeout(moodTimer); moodTimer = ctx.setTimeout(() => setFace('talk'), 1300); };
       const refresh = () => {
         const got = log.filter((c) => c.result === 'got');
         const net = log.reduce((s, c) => s + (c.result === 'got' ? c.points : c.result === 'glitch' ? -1 : 0), 0);
@@ -189,9 +188,16 @@ export default async function (ctx) {
       };
       const views = (flash) => {
         const left = Math.max(1, Math.round((endAt - Date.now()) / 1000));
+        const skipCooldown = Math.max(0, SKIP_COOLDOWN - (Date.now() - dealtAt));
+        const tallyStats = {
+          net: log.reduce((s, c) => s + (c.result === 'got' ? c.points : c.result === 'glitch' ? -1 : 0), 0),
+          got: log.filter((c) => c.result === 'got').length,
+          skip: log.filter((c) => c.result === 'skip').length,
+          glitch: log.filter((c) => c.result === 'glitch').length,
+        };
         ctx.show(giver, {
           tt: 'give', word: card.word, points: card.points, syllables: card.syllables, card: card.id, left, flash,
-          team: team.name, color: team.color, buzz: !!flash,
+          skipCooldown, team: team.name, color: team.color, buzz: !!flash,
           title: card.word.toUpperCase(), text: `${card.points} point${card.points > 1 ? 's' : ''}. One-syllable words only!`,
           choices: [{ label: '✅ Got it', value: { tt: 'got', card: card.id } }, { label: '↷ Skip', value: { tt: 'skip', card: card.id } }],
         });
@@ -200,7 +206,10 @@ export default async function (ctx) {
           title: `${giver.name} is cluing: ${card.word.toUpperCase()}`, text: 'Tap BZZT on any word with 2+ syllables, or any part of the word.',
           choices: [{ label: '⚡ BZZT!', value: { tt: 'glitch', card: card.id } }],
         });
-        ctx.show(guessers, { tt: 'guess', left, giver: giver.name, title: 'Guess out loud!', wait: `${giver.name} is giving clues.`, color: team.color });
+        ctx.show(guessers, {
+          tt: 'guess', left, giver: giver.name, tally: tallyStats,
+          title: 'Guess out loud!', wait: `${giver.name} is giving clues.`, color: team.color,
+        });
       };
       const deal = (flash) => {
         card = { id: (card?.id || 0) + 1, ...draw() };
@@ -214,6 +223,7 @@ export default async function (ctx) {
         const now = Date.now();
         if (d.tt === 'got' || d.tt === 'skip') {
           if (p.id !== giver.id || d.card !== card.id) return;
+          if (d.tt === 'skip' && now - dealtAt < SKIP_COOLDOWN) return;
           const c = { ...card, result: d.tt, at: now };
           log.push(c);
           if (c.result === 'got') {
@@ -256,6 +266,7 @@ export default async function (ctx) {
       refresh();
       let lastS = TURN_TIME + 1;
       while (Date.now() < endAt) {
+        if (!ctx.player(giver.id)?.connected) break;
         const s = Math.ceil((endAt - Date.now()) / 1000);
         if (s !== lastS && s <= 10) ctx.sfx?.(s % 2 ? 'tick' : 'tock');
         lastS = s;

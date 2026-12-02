@@ -14,6 +14,14 @@ let listeners = { message: [], view: [] };
 let lastView = null;
 let custom = null;      // custom player module, if the game has one
 let stage, banner;
+const recentErrors = [];
+const pushError = (msg) => {
+  if (!msg) return;
+  recentErrors.push(String(msg).slice(0, 300));
+  if (recentErrors.length > 5) recentErrors.shift();
+};
+window.addEventListener('error', (e) => pushError(e.message || e.error?.message));
+window.addEventListener('unhandledrejection', (e) => pushError(e.reason?.message || e.reason));
 
 const params = new URLSearchParams(location.search);
 const codeFromUrl = (params.get('code') || location.hash.slice(1) || '').toUpperCase().slice(0, 4);
@@ -51,7 +59,75 @@ function gameScreen() {
   app.replaceChildren(h('div.top',
     h('span.me', { style: { color: colorOf(me.id) } }, me.name),
     h('span.code', me.code),
+    h('button.link', { onclick: openFeedback }, 'Feedback'),
     h('button.link', { onclick: leave }, 'Leave')), banner, stage);
+}
+
+function openFeedback() {
+  if (document.querySelector('.modal-bg')) return;
+  let kind = 'bug';
+  const bugBtn = h('button.seg-btn.on', { type: 'button', onclick: () => setKind('bug') }, 'Bug');
+  const fbBtn = h('button.seg-btn', { type: 'button', onclick: () => setKind('feedback') }, 'Feedback');
+  const setKind = (k) => {
+    kind = k;
+    bugBtn.classList.toggle('on', k === 'bug');
+    fbBtn.classList.toggle('on', k === 'feedback');
+  };
+  const msg = h('textarea', { placeholder: 'What happened, or what could be better?', maxLength: 2000, rows: 4 });
+  const status = h('p.hidden');
+  const sendBtn = h('button.big', { type: 'submit' }, 'Send');
+  const close = () => {
+    window.removeEventListener('keydown', onKey);
+    bg.remove();
+  };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  window.addEventListener('keydown', onKey);
+
+  const form = h('form.modal.stack', {
+    onclick: (e) => e.stopPropagation(),
+    onsubmit: async (e) => {
+      e.preventDefault();
+      const text = msg.value.trim();
+      if (!text) return msg.focus();
+      sendBtn.disabled = true;
+      status.className = 'hidden';
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            kind,
+            message: text,
+            game: me?.game || null,
+            code: me?.code || null,
+            player: me?.name || null,
+            ua: navigator.userAgent,
+            viewport: `${window.innerWidth}x${window.innerHeight}`,
+            errors: recentErrors.slice(),
+          }),
+        });
+        if (!res.ok) throw new Error((await res.text()).trim() || `HTTP ${res.status}`);
+        status.className = 'ok';
+        status.textContent = 'Thanks — sent!';
+        setTimeout(close, 1000);
+      } catch (err) {
+        status.className = 'err';
+        status.textContent = err.message || 'Could not send feedback.';
+        sendBtn.disabled = false;
+      }
+    },
+  },
+  h('div.modal-head',
+    h('h3', 'Send feedback'),
+    h('button.ghost.sm', { type: 'button', onclick: close }, 'Close')),
+  h('div.seg', bugBtn, fbBtn),
+  msg,
+  status,
+  sendBtn);
+
+  const bg = h('div.modal-bg', { onclick: close }, form);
+  document.body.append(bg);
+  msg.focus();
 }
 
 function leave() {
@@ -103,11 +179,12 @@ function connect() {
           me = { id: m.id, name: m.name, code: m.code, game: m.game };
           sess.token = m.token; sess.code = m.code; save(sess);
           if (first) {
+            document.body.className = 'phone';
             gameScreen();
             renderView(stage, lastView, (d) => sock.send({ t: 'send', data: d }));
             custom = await loadCustom(m.game);
             // A view that arrived while player.js was loading goes to it now.
-            if (lastView && listeners.view.length) listeners.view.forEach((f) => f(lastView));
+            if (lastView && !lastView.lobby && listeners.view.length) listeners.view.forEach((f) => f(lastView));
           }
           setBanner(m.host ? '' : 'The host screen is offline…');
           break;
@@ -116,11 +193,12 @@ function connect() {
           const d = m.data;
           if (d && d.kind === 'view') {
             lastView = d.view;
-            if (listeners.view.length) listeners.view.forEach((f) => f(d.view));
+            if (d.view?.lobby) document.body.className = 'phone';
+            if (!d.view?.lobby && listeners.view.length) listeners.view.forEach((f) => f(d.view));
             else renderView(stage, d.view, (x) => sock.send({ t: 'send', data: x }));
             if (d.view?.color) document.body.style.setProperty('--accent', d.view.color);
             else document.body.style.removeProperty('--accent');
-            if (navigator.vibrate && d.view?.buzz) navigator.vibrate(80);
+            if (navigator.vibrate && d.view?.buzz) navigator.vibrate([80, 40, 80]);
           } else listeners.message.forEach((f) => f(d));
           break;
         }

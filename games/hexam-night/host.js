@@ -24,34 +24,45 @@ export default async function (ctx) {
   frame.prepend(backdrop());
 
   // ---- Custom Audio Lifecycle & Bespoke SFX ----
-  ctx.music(null);
-  ctx.music = () => {}; // Supersede built-in platform synth
+  const origMusic = typeof ctx.music === 'function' ? ctx.music.bind(ctx) : null;
+  let bgm = null;
+  let bgmPlaying = false;
+  let lastMusic = null;
+  ctx.music?.(null);
+  ctx.music = (track) => {
+    lastMusic = track;
+    if (!bgmPlaying) origMusic?.(track);
+  };
   const isMuted = () => {
     try { return localStorage.getItem('partyhall.muted') === '1'; } catch { return false; }
   };
-  let bgm = null;
   const startBgm = () => {
     if (bgm) return;
     try {
-      bgm = new Audio(ctx.asset('audio/bg_loop.wav'));
+      bgm = new Audio(ctx.asset('audio/bg_main.ogg'));
       bgm.loop = true;
       bgm.volume = isMuted() ? 0 : 0.35;
-      bgm.play().catch(() => {});
-      setInterval(() => {
+      bgmPlaying = true;
+      bgm.play().catch(() => {
+        bgmPlaying = false;
+        if (lastMusic != null) origMusic?.(lastMusic);
+      });
+      ctx.setInterval(() => {
         if (bgm) bgm.muted = isMuted();
       }, 250);
-    } catch {}
+    } catch {
+      bgmPlaying = false;
+    }
   };
   const playClip = (name, vol = 0.7) => {
     if (isMuted()) return;
     try {
-      const a = new Audio(ctx.asset(`audio/${name}.wav`));
-      a.volume = vol;
-      a.play().catch(() => {});
+      ctx.playSfx(`audio/${name}.wav`, vol);
     } catch {}
   };
   startBgm();
 
+  try {
   const state = new Map();
   const st = (p) => {
     const id = typeof p === 'object' ? p.id : p;
@@ -91,19 +102,40 @@ export default async function (ctx) {
   const accent = (p) => (isGhost(p) ? GHOST : GOLD);
 
   // ---- intro ----
+  let introSkipped = false;
+  let resolveIntroSkip = null;
+  const skipIntroPromise = new Promise((r) => { resolveIntroSkip = r; });
+  const skipIntro = () => {
+    if (introSkipped) return;
+    introSkipped = true;
+    resolveIntroSkip?.();
+  };
+  const waitIntro = (ms) => (introSkipped ? Promise.resolve() : Promise.race([ctx.sleep(ms), skipIntroPromise]));
+  const skipBtn = () => h('button.ghost.sm', { onclick: skipIntro }, 'Skip intro ▸');
+
   ctx.music('think');
   ctx.show('all', { title: 'Hexam Night', text: 'Your exam is about to begin.', wait: 'Look at the big screen!', color: GOLD });
   ctx.el.replaceChildren(
     h('p.hx-kicker', 'Blackspire Academy presents'),
     h('h1.hx-title', 'Hexam Night'),
     h('p.hx-tag', 'A wizarding trivia exam. Not everyone graduates.'),
-    proc('smug'));
+    proc('smug'),
+    skipBtn());
   ctx.sfx('start');
   playClip('sfx_bell', 0.85);
-  await ctx.sleep(4500);
-  await talk('Good evening, students. I am <b>Proctor Hollowell</b>, and I have invigilated this exam for four hundred years. Mostly because I died during one.', 6500);
-  await talk('Answer on your phones. A right answer earns points, and quick answers earn more. <b>Get one wrong</b> and you go straight to detention.', 6500);
-  await talk('Detention here is… rather final. But do not fret: ghosts may keep answering. And at midnight, everyone races for the gate.', 6000, { mood: 'grim' });
+  await waitIntro(3000);
+  if (!introSkipped) {
+    await talk('Good evening, students. I am <b>Proctor Hollowell</b>, and I have invigilated this exam for four hundred years. Mostly because I died during one.', 0, { below: skipBtn() });
+    await waitIntro(4500);
+  }
+  if (!introSkipped) {
+    await talk('Answer on your phones. A right answer earns points, and quick answers earn more. <b>Get one wrong</b> and you go straight to detention.', 0, { below: skipBtn() });
+    await waitIntro(4500);
+  }
+  if (!introSkipped) {
+    await talk('Detention here is… rather final. But do not fret: ghosts may keep answering. And at midnight, everyone races for the gate.', 0, { mood: 'grim', below: skipBtn() });
+    await waitIntro(4000);
+  }
 
   // ---- the exam ----
   for (let round = 1; round <= ROUNDS; round++) {
@@ -210,10 +242,14 @@ export default async function (ctx) {
 
   // ================= detention =================
   async function detention(condemned) {
-    const games = [stairs, counterCurse, candles, brew, oralExam];
+    const games = [stairs, counterCurse, candles, brew, oralExam, ...(condemned.length >= 2 ? [bloodPact, blackBallot] : [])];
     const pool = games.filter((g) => g !== lastGame);
-    // The stairs are best with a crowd or with ghosts to choose the victim.
-    const weights = pool.map((g) => (g === stairs ? (condemned.length >= 2 || ghosts().length ? 3 : 1) : 2));
+    // The stairs and social games are best with a crowd (or ghosts to choose the victim).
+    const weights = pool.map((g) => {
+      if (g === stairs) return condemned.length >= 2 || ghosts().length ? 3 : 1;
+      if (g === bloodPact || g === blackBallot) return 3;
+      return 2;
+    });
     let r = Math.random() * weights.reduce((a, b) => a + b, 0), game = pool[0];
     for (const [i, g] of pool.entries()) { if ((r -= weights[i]) < 0) { game = g; break; } }
     lastGame = game;
@@ -221,7 +257,7 @@ export default async function (ctx) {
     playClip('sfx_thunder', 0.85);
     ctx.show(condemned, { title: 'DETENTION', text: 'You got it wrong. Report to the dungeon.', wait: 'Look at the big screen…', color: BLOOD, buzz: true });
     ghosts().forEach((p) => ctx.show(p, { title: '👻 Detention', wait: 'Someone is in trouble…', color: GHOST }));
-    await talk(`${names(condemned)}, you answered poorly. To <b>detention</b> with you!`, 3800, { mood: 'grim' });
+    await talk(`${names(condemned)}, you answered poorly. To <b>detention</b> with you! Lose here and you become a <b>ghost</b> — ghosts still score points and can win.`, 5500, { mood: 'grim' });
     const dead = await game(condemned);
     return dead;
   }
@@ -237,8 +273,8 @@ export default async function (ctx) {
     ctx.el.replaceChildren(h('p.hx-kicker', 'The Shifting Stairs'), h('div.hx-stairs', cols), h('div.hx-roster', cond.map((p) => chip(p))));
     const choices = ss.map((nm, i) => ({ label: nm, value: i }));
     const [picks, votes] = await Promise.all([
-      ctx.ask(cond, { title: 'Pick a staircase', text: 'One will crumble. Choose wisely.', color: BLOOD, choices }, { timeout: 15, after: { wait: 'Holding the banister…' } }),
-      ctx.ask(spirits, { title: '👻 Haunt a staircase', text: `Pick the one you think they’ll choose. Each student it drops earns you ${200} points.`, color: GHOST, choices }, { timeout: 15, clock: !cond.length, after: { wait: 'Wailing at the stonework…' } }),
+      ctx.ask(cond, { title: 'Pick a staircase', text: 'One will crumble. Choose wisely.', color: BLOOD, choices }, { timeout: 25, after: { wait: 'Holding the banister…' } }),
+      ctx.ask(spirits, { title: '👻 Haunt a staircase', text: `Pick the one you think they’ll choose. Each student it drops earns you ${200} points.`, color: GHOST, choices }, { timeout: 25, clock: !cond.length, after: { wait: 'Wailing at the stonework…' } }),
     ]);
     const where = new Map(cond.map((p) => [p.id, picks.has(p.id) ? picks.get(p.id) : Math.floor(Math.random() * n)]));
     cond.forEach((p) => cols[where.get(p.id)].querySelector('.on').append(pip(p)));
@@ -278,8 +314,8 @@ export default async function (ctx) {
     const view = (ghost) => ({ title: ghost ? '👻 Counter-Curse' : 'Counter-Curse!', text: `${word.toUpperCase()}\nType it backwards.`,
       color: ghost ? GHOST : BLOOD, input: { placeholder: 'Backwards…', max: 20, submit: 'Cast it' } });
     const [a, b] = await Promise.all([
-      ctx.ask(cond, view(false), { timeout: 20, after: { wait: 'Spell cast…' } }),
-      ctx.ask(spirits, view(true), { timeout: 20, clock: false, after: { wait: 'Spell cast…' } }),
+      ctx.ask(cond, view(false), { timeout: 30, after: { wait: 'Spell cast…' } }),
+      ctx.ask(spirits, view(true), { timeout: 30, clock: false, after: { wait: 'Spell cast…' } }),
     ]);
     playClip('sfx_quill_scratch', 0.6);
     const ok = (v) => lev(String(v || '').toLowerCase().replace(/[^a-z]/g, ''), target) <= 1;
@@ -316,8 +352,8 @@ export default async function (ctx) {
     const view = (ghost) => ({ title: ghost ? '👻 How many candles?' : 'How many candles?', color: ghost ? GHOST : BLOOD,
       number: { min: 0, max: 60, step: 1, value: 25, submit: 'That many' } });
     const [a, b] = await Promise.all([
-      ctx.ask(cond, view(false), { timeout: 15, after: { wait: 'Counting on you…' } }),
-      ctx.ask(spirits, view(true), { timeout: 15, clock: false, after: { wait: 'Counting on you…' } }),
+      ctx.ask(cond, view(false), { timeout: 25, after: { wait: 'Counting on you…' } }),
+      ctx.ask(spirits, view(true), { timeout: 25, clock: false, after: { wait: 'Counting on you…' } }),
     ]);
     const ok = (v) => typeof v === 'number' && Math.abs(v - count) <= tol;
     for (const [id, v] of b) if (ok(v)) { const g = ctx.player(id); if (g) st(g).score += 200; }
@@ -350,8 +386,8 @@ export default async function (ctx) {
     const choices = list.map((s) => ({ label: [...s].join(' '), value: s }));
     const spirits = ghosts();
     const [a, b] = await Promise.all([
-      ctx.ask(cond, { title: 'Which order?', color: BLOOD, choices }, { timeout: 15, after: { wait: 'Stirring…' } }),
-      ctx.ask(spirits, { title: '👻 Which order?', color: GHOST, choices }, { timeout: 15, clock: false, after: { wait: 'Stirring…' } }),
+      ctx.ask(cond, { title: 'Which order?', color: BLOOD, choices }, { timeout: 25, after: { wait: 'Stirring…' } }),
+      ctx.ask(spirits, { title: '👻 Which order?', color: GHOST, choices }, { timeout: 25, clock: false, after: { wait: 'Stirring…' } }),
     ]);
     const ok = (v) => v === seq.join('');
     for (const [id, v] of b) if (ok(v)) { const g = ctx.player(id); if (g) st(g).score += 200; }
@@ -374,8 +410,8 @@ export default async function (ctx) {
         h('div.hx-board', cond.map((p) => h('div.hx-row', h('span.n', p.name), h('span.s', `${score.get(p.id)} right`)))));
       const choices = [{ label: 'True', value: true }, { label: 'False', value: false }];
       const [a, b] = await Promise.all([
-        ctx.ask(cond, { title: `True or false? (${i + 1}/3)`, text, color: BLOOD, choices }, { timeout: 8, after: { wait: 'Noted…' } }),
-        ctx.ask(spirits, { title: `👻 True or false? (${i + 1}/3)`, text, color: GHOST, choices }, { timeout: 8, clock: false, after: { wait: 'Noted…' } }),
+        ctx.ask(cond, { title: `True or false? (${i + 1}/3)`, text, color: BLOOD, choices }, { timeout: 14, after: { wait: 'Noted…' } }),
+        ctx.ask(spirits, { title: `👻 True or false? (${i + 1}/3)`, text, color: GHOST, choices }, { timeout: 14, clock: false, after: { wait: 'Noted…' } }),
       ]);
       for (const [id, v] of a) if (v === truth) score.set(id, score.get(id) + 1);
       for (const [id, v] of b) if (v === truth) { const g = ctx.player(id); if (g) st(g).score += 100; }
@@ -385,6 +421,76 @@ export default async function (ctx) {
       await ctx.sleep(2500);
     }
     return cond.filter((p) => score.get(p.id) < 2);
+  }
+
+  // Prisoner's dilemma: Pardon or Betray.
+  async function bloodPact(cond) {
+    const spirits = ghosts();
+    await talk(`<b>The Blood Pact.</b> Choose <b>Pardon</b> or <b>Betray</b>. If everyone pardons, you all live. If someone betrays, betrayers survive and steal <b>300 points</b> while pardoners perish. If everyone betrays… you all die.`, 7500);
+    ctx.el.replaceChildren(h('p.hx-kicker', 'The Blood Pact'), h('div.hx-roster', cond.map((p) => chip(p))));
+    const choices = [{ label: '🕊️ Pardon', value: 'pardon' }, { label: '🗡️ Betray', value: 'betray' }];
+    const gChoices = [{ label: '🗡️ Someone betrays', value: 'betray' }, { label: '🕊️ Everyone pardons', value: 'pardon' }];
+    const [picks, bets] = await Promise.all([
+      ctx.ask(cond, { title: 'The Blood Pact', text: 'Pardon everyone, or betray them for 300 points?', color: BLOOD, choices }, { timeout: 25, after: { wait: 'Sealed in blood…' } }),
+      ctx.ask(spirits, { title: '👻 Will someone betray?', text: 'Guess right for 200 points.', color: GHOST, choices: gChoices }, { timeout: 25, clock: false, after: { wait: 'Watching the pact…' } }),
+    ]);
+    const choiceOf = (p) => (picks.get(p.id) === 'betray' ? 'betray' : 'pardon');
+    const betrayers = cond.filter((p) => choiceOf(p) === 'betray');
+    const pardoners = cond.filter((p) => choiceOf(p) === 'pardon');
+    const allBetrayed = betrayers.length === cond.length;
+    const anyBetrayed = betrayers.length > 0;
+    const dead = allBetrayed ? cond : anyBetrayed ? pardoners : [];
+    if (anyBetrayed && !allBetrayed) {
+      for (const p of betrayers) st(p).score += 300;
+    }
+    const outcome = anyBetrayed ? 'betray' : 'pardon';
+    for (const [id, v] of bets) if (v === outcome) { const g = ctx.player(id); if (g) st(g).score += 200; }
+    ctx.el.replaceChildren(
+      h('p.hx-kicker', 'The pact is revealed'),
+      h('div.hx-board', cond.map((p) => {
+        const c = choiceOf(p);
+        const died = dead.includes(p);
+        return h('div.hx-row', h('span.n', p.name), h('span.s', c === 'betray' ? '🗡️ Betray' : '🕊️ Pardon'), h('span', died ? '💀' : '✅'));
+      })));
+    ctx.sfx(dead.length ? 'lose' : 'win');
+    await ctx.sleep(4500);
+    if (!anyBetrayed) await talk('Disgustingly noble. Nobody betrayed — you all survive!', 3500, { mood: 'shock' });
+    else if (allBetrayed) await talk('Every single one of you chose betrayal! How deliciously predictable.', 3500, { mood: 'smug' });
+    else await talk(`${names(betrayers)} betrayed the pact and stole 300 points! ${names(pardoners)} trusted in vain.`, 4000, { mood: 'smug' });
+    return dead;
+  }
+
+  // Anonymous room-wide vote to sacrifice one condemned student.
+  async function blackBallot(cond) {
+    const voters = ctx.connected;
+    await talk('<b>The Black Ballot.</b> Plead your case! Everyone — living and dead — will vote anonymously on who to <b>sacrifice</b>.', 5500);
+    ctx.el.replaceChildren(h('p.hx-kicker', 'Who takes the fall?'), h('div.hx-roster', cond.map((p) => chip(p))));
+    const choices = cond.map((p) => ({ label: p.name, value: p.id }));
+    const votes = await ctx.ask(voters, {
+      title: 'The Black Ballot',
+      text: 'Vote anonymously for who to sacrifice. Ties kill all tied.',
+      color: BLOOD,
+      choices,
+    }, { timeout: 25, after: { wait: 'Ballot cast…' } });
+    const counts = new Map(cond.map((p) => [p.id, 0]));
+    for (const v of votes.values()) if (counts.has(v)) counts.set(v, counts.get(v) + 1);
+    const total = [...counts.values()].reduce((a, b) => a + b, 0);
+    const dead = total > 0
+      ? (() => { const top = Math.max(...counts.values()); return cond.filter((p) => counts.get(p.id) === top); })()
+      : [ctx.pick(cond)];
+    ctx.el.replaceChildren(
+      h('p.hx-kicker', 'The ballots are counted'),
+      h('div.hx-board', cond.map((p) => {
+        const c = counts.get(p.id) || 0;
+        const died = dead.includes(p);
+        return h('div.hx-row', h('span.n', p.name), h('span.s', `${c} vote${c === 1 ? '' : 's'}`), h('span', died ? '💀' : '✅'));
+      })));
+    ctx.sfx(dead.length ? 'lose' : 'win');
+    await ctx.sleep(4500);
+    await talk(total > 0
+      ? `The room has spoken. ${names(dead)} ${dead.length === 1 ? 'was' : 'were'} chosen for sacrifice!`
+      : `Silence! Then I shall choose for you. Goodbye, ${names(dead)}.`, 3800, { mood: 'grim' });
+    return dead;
   }
 
   // Turn the dead into ghosts with a little ceremony.
@@ -507,6 +613,12 @@ export default async function (ctx) {
       h('div.hx-row' + (isGhost(p) ? '.ghost' : ''), { style: { animationDelay: `${i * 90}ms` } },
         h('span', i === 0 ? '🏆' : `#${i + 1}`), h('span.n', (isGhost(p) ? '👻 ' : '') + p.name), h('span.s', `${s} pts`)))));
     await ctx.sleep(8000);
+  }
+  } finally {
+    bgm?.pause();
+    bgm = null;
+    bgmPlaying = false;
+    if (origMusic) ctx.music = origMusic;
   }
 }
 

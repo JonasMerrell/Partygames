@@ -23,26 +23,60 @@ export default function (ctx) {
     document.head.appendChild(style);
   }
 
-  ctx.on('message', (m) => {
-    if (!m || m.mode !== 'threeClues') return;
+  ctx.on('view', (m) => {
+    if (!m || m.mode !== 'threeClues') return ctx.renderView(m);
+    if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
     const h = ctx.h;
-    const color = m.color || '#3ee6c1';
-    const inputs = [1, 2, 3].map((n) => h('input', { type: 'text', maxlength: 24, placeholder: `Clue ${n} (one word)`, autocomplete: 'off' }));
-    const err = h('div.sx-err');
+    const reqLetter = (m.reqLetter || '').toUpperCase();
+    const inputs = [1, 2, 3].map((n) =>
+      h('input', {
+        type: 'text',
+        maxlength: 24,
+        placeholder: n === 1 && reqLetter
+          ? `Clue 1 (MUST start with "${reqLetter}")`
+          : `Clue ${n} (one word)`,
+        autocomplete: 'off',
+      })
+    );
+    const err = h('div', { style: 'color:#ff6b6b;font-size:0.9rem;min-height:1.1em;' });
     const btn = h('button', {
       style: { background: color },
       onclick: () => {
-        const vals = inputs.map((el) => el.value.trim().split(/\s+/)[0] || '');
-        if (vals.some((v) => !v)) { err.textContent = 'Enter all 3 one-word clues.'; return; }
-        ctx.send({ clues: vals });
-        ctx.renderView({ title: 'Transmitted', text: 'Routing through the Kestrel relay…', wait: 'Waiting for the other crew members…', color });
+        const raw = inputs.map((el) => el.value.trim());
+        if (raw.some((v) => !v)) {
+          err.textContent = 'Enter all 3 one-word clues.';
+          return;
+        }
+        if (raw.some((v) => /\s/.test(v))) {
+          err.textContent = 'Each clue must be a single word (no spaces).';
+          return;
+        }
+        const secret = (m.word || '').trim().toLowerCase();
+        if (secret && raw.some((v) => v.toLowerCase() === secret)) {
+          err.textContent = `Clues cannot match the secret word ("${m.word}").`;
+          return;
+        }
+        if (reqLetter && !raw[0].toUpperCase().startsWith(reqLetter)) {
+          err.textContent = `Clue 1 must start with "${reqLetter}".`;
+          return;
+        }
+        ctx.send({ clues: raw });
+        ctx.renderView({
+          title: 'Transmitted',
+          text: 'Signal routed!',
+          wait: 'Waiting for other crew...',
+          color: m.color,
+        });
       },
-    }, 'Transmit 3 clues');
-    ctx.el.replaceChildren(h('div.view', { style: { borderTopColor: color } },
-      h('div.sx-form',
-        h('h2', { style: { margin: 0 } }, `Secret word: ${m.word}`),
-        h('p.sx-cat', `Category: ${m.cat}`),
-        ...inputs, err, btn)));
-    inputs[0].focus();
+    }, 'Transmit 3 Clues');
+
+    ctx.el.replaceChildren(
+      h('div.card', { style: `border-color:${m.color || '#ff9900'};padding:16px;` },
+        h('h2', { style: 'margin:0 0 6px;' }, `Secret Word: ${m.word}`),
+        h('p', { style: 'margin:0 0 6px;color:#99ccff;' }, `Category: ${m.cat}`),
+        reqLetter && h('p', { style: 'margin:0 0 12px;color:#ff9900;font-weight:700;' }, `Rule: Clue 1 must start with "${reqLetter}"`),
+        h('div.lcars-clues-form', {}, ...inputs, err, btn)
+      )
+    );
   });
 }

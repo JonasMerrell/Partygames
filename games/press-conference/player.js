@@ -3,9 +3,12 @@ export default function (ctx) {
   if (!document.getElementById('pc-phone-css')) {
     document.head.append(h('link#pc-phone-css', { rel: 'stylesheet', href: ctx.asset('player.css') }));
   }
-  ctx.on('view', (view) => {
+    let wasActive = false;
+    ctx.on('view', (view) => {
     const v = view?.pc;
     if (!v) return ctx.renderView(view);
+    if (v.active && !wasActive && ['live', 'guess'].includes(v.phase)) navigator.vibrate?.([80, 40, 80]);
+    wasActive = Boolean(v.active);
     const title = v.phase === 'setup' ? 'Your press pass.' : v.phase === 'finished' ? 'And we’re clear.' :
       v.phase === 'reveal' ? 'The full story.' : v.presenting ? 'You’re the story.' : 'Your secret brief.';
     let instruction;
@@ -20,11 +23,11 @@ export default function (ctx) {
       h('div.pc-pass-top', h('b', 'CPN'), h('span', 'CITY HALL / PRESS OFFICE')),
       h('p.pc-phone-kicker', v.phase === 'setup' ? 'Broadcast briefing' : v.presenting ? 'Official spokesperson' : 'Accredited reporter'),
       h('h1', title),
-      !['setup', 'finished'].includes(v.phase) && h('div.pc-phone-round', `BRIEFING ${v.round} / ${v.total} · QUESTION ${v.questions}`),
+      !['setup', 'finished'].includes(v.phase) && h('div.pc-phone-round', `BRIEFING ${v.round} / ${v.total} · AT THE PODIUM: ${v.presenter} · Q${v.questions} · ${v.score} PTS`),
+      v.phase === 'live' && v.active && h('div.pc-your-turn', '● YOUR TURN TO ASK A QUESTION'),
       v.premise && h('div.pc-secret', h('b', v.phase === 'reveal' ? 'CONFIRMED STORY' : 'FOR REPORTERS’ EYES ONLY'), h('p', v.premise)),
       v.presenting && !['setup', 'reveal', 'finished'].includes(v.phase) && h('div.pc-mystery', h('span', '?'), h('p', 'Identity: classified', h('br'), 'Confidence: mandatory')),
       h('p.pc-phone-instruction', { 'aria-live': 'polite' }, instruction),
-      v.phase === 'live' && v.active && h('div.pc-your-turn', '● YOUR QUESTION · YOU’RE ON'),
       h('div.pc-phone-actions', v.actions.map(([action, label], i) => h('button.pc-phone-button' + (i > 0 ? '.secondary' : ''), {
         onclick: (event) => {
           for (const b of ctx.el.querySelectorAll('.pc-phone-button')) b.disabled = true;

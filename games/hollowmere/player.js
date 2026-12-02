@@ -1,6 +1,7 @@
 // Hollowmere phone: your secret heirs and cards stay on screen under every
 // view, heirs are picked by portrait, and moves use a D-pad.
 import { HEIR, CARDS, portrait } from './art.js';
+import { cell, walkable, DIRS } from './board.js';
 
 export default function (ctx) {
   const { h } = ctx;
@@ -14,14 +15,61 @@ export default function (ctx) {
     };
     if (view?.dpad && view.ask) {
       const hr = HEIR[view.dpad];
-      const by = Object.fromEntries(view.choices.map((c) => [c.value, c]));
-      const btn = (d, cls, label) => h('button.hmp-dir.' + cls, { disabled: by[d]?.disabled, onclick: () => answer(d) }, label);
-      ctx.el.replaceChildren(h('div.view',
-        h('div.hmp-who', svg(portrait(hr, 56)), h('div', h('h2', hr.name), h('p.view-text', view.text))),
-        h('div.hmp-pad',
-          btn('u', 'u', '▲'), btn('l', 'l', '◀'),
-          h('button.hmp-dir.stop', { onclick: () => answer('stop') }, 'Stop'),
-          btn('r', 'r', '▶'), btn('d', 'd', '▼'))));
+      if (view.pos && view.steps) {
+        const occ = new Set((view.occupied || []).map(([x, y]) => `${x},${y}`));
+        const ARROW = { u: '▲', d: '▼', l: '◀', r: '▶' };
+        const queue = [];
+        const canStep = (x, y, d) => {
+          if (cell(x, y) === 'E') return false;
+          const [dx, dy] = DIRS[d];
+          const nx = x + dx, ny = y + dy;
+          if (!walkable(nx, ny) || occ.has(`${nx},${ny}`)) return false;
+          return cell(nx, ny) !== 'E' || view.canExit;
+        };
+        const simPos = () => {
+          let [x, y] = view.pos;
+          for (const d of queue) { x += DIRS[d][0]; y += DIRS[d][1]; }
+          return [x, y];
+        };
+        const trail = h('div.hmp-queue', `0 / ${view.steps} steps`);
+        const dirBtns = {};
+        const mkDir = (d, cls, label) => (dirBtns[d] = h('button.hmp-dir.' + cls, {
+          onclick: () => { queue.push(d); sync(); },
+        }, label));
+        const goBtn = h('button.hmp-dir.stop', { onclick: () => answer(queue) }, 'Stop');
+        const undoBtn = h('button.choice.hmp-undo', {
+          disabled: true,
+          onclick: () => { queue.pop(); sync(); },
+        }, '↩ Undo step');
+        const sync = () => {
+          const [cx, cy] = simPos();
+          const full = queue.length >= view.steps;
+          for (const d of 'ulrd') dirBtns[d].disabled = full || !canStep(cx, cy, d);
+          undoBtn.disabled = queue.length === 0;
+          goBtn.textContent = queue.length ? `✓ Go (${queue.length})` : '✋ Stop';
+          trail.textContent = queue.length
+            ? `${queue.map((d) => ARROW[d]).join(' ')} (${queue.length}/${view.steps})`
+            : `Tap arrows to queue up to ${view.steps} step${view.steps > 1 ? 's' : ''}`;
+        };
+        sync();
+        ctx.el.replaceChildren(h('div.view',
+          h('div.hmp-who', svg(portrait(hr, 56)), h('div', h('h2', hr.name), h('p.view-text', view.text))),
+          trail,
+          h('div.hmp-pad',
+            mkDir('u', 'u', '▲'), mkDir('l', 'l', '◀'),
+            goBtn,
+            mkDir('r', 'r', '▶'), mkDir('d', 'd', '▼')),
+          undoBtn));
+      } else {
+        const by = Object.fromEntries(view.choices.map((c) => [c.value, c]));
+        const btn = (d, cls, label) => h('button.hmp-dir.' + cls, { disabled: by[d]?.disabled, onclick: () => answer(d) }, label);
+        ctx.el.replaceChildren(h('div.view',
+          h('div.hmp-who', svg(portrait(hr, 56)), h('div', h('h2', hr.name), h('p.view-text', view.text))),
+          h('div.hmp-pad',
+            btn('u', 'u', '▲'), btn('l', 'l', '◀'),
+            h('button.hmp-dir.stop', { onclick: () => answer('stop') }, 'Stop'),
+            btn('r', 'r', '▶'), btn('d', 'd', '▼'))));
+      }
     } else if (view?.pick && view.ask) {
       ctx.el.replaceChildren(h('div.view',
         view.title && h('h2', view.title), view.text && h('p.view-text', view.text),
@@ -76,6 +124,8 @@ function injectCss() {
     grid-area: s; font-size: 1em; background: #231c2c; color: #f6eedb;
     border: 2px solid #4d3a5a; box-shadow: 0 4px 0 #120d18; font-family: 'Cinzel', serif;
   }
+  .hmp-queue { text-align: center; font-weight: 800; color: #f9e79f; min-height: 1.4em; letter-spacing: .06em; }
+  .hmp-undo { width: min(100%, 330px); margin: 4px auto 0; display: block; font-family: 'Cinzel', serif; }
   .hmp-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .hmp-pick {
     background: #231c2c; border: 2px solid #4d3a5a; border-radius: 14px; padding: 8px 4px; display: flex;
