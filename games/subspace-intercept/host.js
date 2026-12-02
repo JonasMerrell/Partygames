@@ -1,32 +1,30 @@
 import * as audio from '/sdk/audio.js';
 import { OVERRIDE_CODES, TRANSMISSIONS } from './words.js';
 
-const VOICE_GROUPS = {
-  sf_start: ['sf_start_1.wav', 'sf_start_2.wav', 'sf_start_3.wav', 'sf_start_4.wav', 'sf_start_5.wav'],
-  sf_transmit: ['sf_transmit_1.wav', 'sf_transmit_2.wav', 'sf_transmit_3.wav', 'sf_transmit_4.wav', 'sf_transmit_5.wav'],
-  sf_decode: ['sf_decode_1.wav', 'sf_decode_2.wav', 'sf_decode_3.wav', 'sf_decode_4.wav', 'sf_decode_5.wav'],
-  sf_correct: ['sf_correct_1.wav', 'sf_correct_2.wav', 'sf_correct_3.wav', 'sf_correct_4.wav', 'sf_correct_5.wav'],
-  sf_wrong: ['sf_wrong_1.wav', 'sf_wrong_2.wav', 'sf_wrong_3.wav', 'sf_wrong_4.wav', 'sf_wrong_5.wav'],
-  sf_attempt: ['sf_attempt_1.wav', 'sf_attempt_2.wav'],
-  sf_win: ['sf_attempt_win.wav', 'sf_attempt_win_2.wav', 'sf_attempt_win_3.wav'],
-  borg_assimilate: [
-    'borg_assimilate_1.wav',
-    'borg_assimilate_2.wav',
-    'borg_assimilate_3.wav',
-    'borg_assimilate_4.wav',
-    'borg_assimilate_5.wav',
-    'borg_assimilate_6.wav',
-    'borg_assimilate_7.wav',
-    'borg_assimilate_8.wav',
+// Relay Station Kestrel: two crews share one deep-space relay, and a living
+// cloud of interference called the Static lets the other crew jam a clue.
+
+// Announcer lines, spoken with the browser's voice (no audio files).
+const LINES = {
+  start: [
+    'Relay Station Kestrel online. Two crews, one channel. Keep your messages clean.',
+    'Kestrel relay is live. Watch out. The Static is listening.',
   ],
-  borg_round: ['borg_win_round_1.wav', 'borg_win_round_2.wav', 'borg_win_round_3.wav', 'borg_win_round_4.wav'],
-  borg_win: ['borg_victory.wav'],
+  transmit: ['Sender, you have the channel.', 'Encoding. Three words, no more.', 'Channel open. Make every word count.'],
+  jam: ['Interference on the line.', 'The Static got in. One clue is fake.', 'Jammed. Trust carefully.'],
+  decode: ['Decode it. Say your guess out loud.', 'Three clues. One is a lie. What is the word?'],
+  correct: ['Signal confirmed.', 'Clean copy. Well decoded.', 'That is the word.'],
+  wrong: ['Signal lost.', 'Static wins that one.', 'Garbled. The other crew gains ground.'],
+  attempt: ['Going for the full code. Bold.'],
+  win: ['Access code accepted. The relay is yours.'],
 };
 
+const STATIC = '#ff4fd8';
+
 function injectStyles() {
-  if (document.getElementById('lcars-host-css')) return;
+  document.getElementById('sx-host-css')?.remove();
   const s = document.createElement('style');
-  s.id = 'lcars-host-css';
+  s.id = 'sx-host-css';
   s.textContent = `
     .lcars-root {
       width: 100%;
@@ -484,10 +482,7 @@ function injectStyles() {
 }
 
 function parseClues(raw) {
-  const parts = String(raw || '')
-    .split(/[\s,;/]+/)
-    .map((w) => w.trim())
-    .filter(Boolean);
+  const parts = String(raw || '').split(/[\s,;/]+/).map((w) => w.trim()).filter(Boolean);
   const out = parts.slice(0, 3);
   while (out.length < 3) out.push('REDACTED');
   return out;
@@ -523,66 +518,35 @@ export default async function (ctx) {
   const mid = Math.ceil(players.length / 2);
   const codes = ctx.shuffle([...OVERRIDE_CODES]);
   let codeIdx = 0;
-  function nextCode() {
-    if (codeIdx >= codes.length) codeIdx = 0;
-    return codes[codeIdx++];
-  }
-
+  const nextCode = () => { if (codeIdx >= codes.length) codeIdx = 0; return codes[codeIdx++]; };
+  const CODES_TO_WIN = 3;
   const teams = [
-    {
-      id: 'alpha',
-      name: 'Team Alpha',
-      color: '#ff9900',
-      members: players.slice(0, mid),
-      code: nextCode(),
-      revealed: [false, false, false, false, false],
-      codesCracked: 0,
-    },
-    {
-      id: 'beta',
-      name: 'Team Beta',
-      color: '#cc99cc',
-      members: players.slice(mid),
-      code: nextCode(),
-      revealed: [false, false, false, false, false],
-      codesCracked: 0,
-    },
+    { id: 'alpha', name: 'Team Alpha', color: '#3ee6c1', members: players.slice(0, mid), code: nextCode(),
+      revealed: [false, false, false, false, false], codesCracked: 0 },
+    { id: 'beta', name: 'Team Beta', color: '#ffb347', members: players.slice(mid), code: nextCode(),
+      revealed: [false, false, false, false, false], codesCracked: 0 },
   ];
+  const teamOf = (p) => teams.find((t) => t.members.some((m) => m.id === p.id));
 
   const deck = ctx.shuffle([...TRANSMISSIONS]);
   let deckIdx = 0;
-  function nextWord() {
-    if (deckIdx >= deck.length) deckIdx = 0;
-    return deck[deckIdx++];
-  }
+  const nextWord = () => { if (deckIdx >= deck.length) deckIdx = 0; return deck[deckIdx++]; };
 
   function revealNextLetter(team) {
-    const locked = [];
-    team.revealed.forEach((r, i) => {
-      if (!r) locked.push(i);
-    });
+    const locked = team.revealed.map((r, i) => (r ? -1 : i)).filter((i) => i >= 0);
     if (!locked.length) return -1;
     const pick = locked[Math.floor(Math.random() * locked.length)];
     team.revealed[pick] = true;
     return pick;
   }
-
-  function isCodeCracked(team) {
-    return team.revealed.every(Boolean);
-  }
-
-  function formatCode(team) {
-    return team.code
-      .split('')
-      .map((ch, i) => (team.revealed[i] ? ch : '_'))
-      .join(' ');
-  }
+  const isCodeCracked = (team) => team.revealed.every(Boolean);
+  const formatCode = (team) => team.code.split('').map((ch, i) => (team.revealed[i] ? ch : '_')).join(' ');
 
   let round = 0;
   let activeTeamIdx = 0;
-  let borgAlert = false;
-  let statusText = 'SUBSPACE LINK ACTIVE';
-  let footerText = 'LCARS TELEMETRY ONLINE';
+  let jamAlert = false;
+  let statusText = 'Relay online';
+  let footerText = 'Kestrel relay • all channels clear';
 
   function renderScreen(stageChildren) {
     ctx.el.innerHTML = '';
@@ -637,9 +601,12 @@ export default async function (ctx) {
     });
   }
 
+  const clueCards = (words, cls = '', style = {}) => h('div.sx-clues', words.map((w, i) =>
+    h('div', { class: `sx-clue${cls}`, style }, h('div.sx-clabel', `Clue 0${i + 1}`), h('div.sx-cword', w))));
+
   // Intro
   ctx.sfx('start');
-  playVoice('sf_start');
+  announce('start');
   renderScreen([
     h('div.stage-kicker', {}, 'INCOMING STARFLEET BRIEFING'),
     h('div.stage-title', {}, 'SUBSPACE INTERCEPT'),
@@ -650,12 +617,13 @@ export default async function (ctx) {
   let winner = null;
   let winReason = '';
 
-  async function handleCodeCracked(team, reason) {
+  // A finished code counts toward the 3 a team needs; otherwise load a fresh one.
+  async function codeCracked(team, reason) {
     team.codesCracked += 1;
     if (team.codesCracked >= 2) {
       winner = team;
       winReason = reason;
-      return true;
+      return;
     }
     const oldCode = team.code;
     team.code = nextCode();
@@ -667,29 +635,22 @@ export default async function (ctx) {
       h('div.stage-sub', {}, `Loading next 5-letter override cipher (${2 - team.codesCracked} remaining).`),
     ]);
     await ctx.sleep(3200);
-    return false;
   }
 
   while (!winner) {
     round += 1;
 
-    // 1. SIMULTANEOUS TRANSMIT PHASE (everyone writes 3 clues for their own word)
-    borgAlert = false;
-    statusText = 'ALL TRANSMITTING';
-    footerText = `CYCLE ${round} • ALL CREW ENCODING CLUES`;
-    playVoice('sf_transmit');
+    // 1. Transmit: everyone writes 3 clues for their own secret word at once.
+    jamAlert = false;
+    statusText = 'Transmitting';
+    footerText = `Cycle ${round} • every crew member is encoding`;
+    announce('transmit');
     renderScreen([
-      h('div.stage-kicker', {}, `CYCLE ${round} • SIMULTANEOUS TRANSMISSION`),
-      h('div.stage-title', {}, 'EVERYONE: ENCODE 3 CLUES'),
-      h('div.subspace-wave', {},
-        h('span', {}), h('span', {}), h('span', {}), h('span', {}), h('span', {}), h('span', {}), h('span', {})
-      ),
-      h('div.stage-sub', {}, 'Check your phone! Everyone has a secret word—enter 3 one-word clues at the same time.'),
-      h('div.clue-grid', {},
-        h('div.clue-card.encrypted', {}, h('div.clue-label', {}, 'MARKER 01'), h('div.clue-word', {}, '•••')),
-        h('div.clue-card.encrypted', {}, h('div.clue-label', {}, 'MARKER 02'), h('div.clue-word', {}, '•••')),
-        h('div.clue-card.encrypted', {}, h('div.clue-label', {}, 'MARKER 03'), h('div.clue-word', {}, '•••'))
-      ),
+      h('div.sx-kicker', `Cycle ${round} • everyone transmits`),
+      h('div.sx-big', 'Everyone: write 3 clues'),
+      h('div.sx-wave', h('span'), h('span'), h('span'), h('span'), h('span'), h('span'), h('span')),
+      h('div.sx-sub', 'Check your phone! You each have a secret word. Enter 3 one-word clues for it.'),
+      clueCards(['•••', '•••', '•••'], ' hidden'),
     ]);
 
     const targetByPlayer = new Map();
@@ -750,21 +711,19 @@ export default async function (ctx) {
         ctx.show(p, { mode: 'threeClues', word: target.word, cat: target.cat, reqLetter, color: t.color });
       });
     });
-    players.forEach((p) => {
-      if (!cluesByPlayer.has(p.id)) cluesByPlayer.set(p.id, ['REDACTED', 'REDACTED', 'REDACTED']);
-    });
+    players.forEach((p) => { if (!cluesByPlayer.has(p.id)) cluesByPlayer.set(p.id, parseClues('')); });
 
-    // 2. SIMULTANEOUS BORG ASSIMILATION PHASE (everyone sabotages an opposing player's clues)
-    borgAlert = true;
-    statusText = 'BORG INTERCEPT';
-    footerText = `CYCLE ${round} • ALL BORG ASSIMILATING`;
+    // 2. Jam: everyone swaps one clue of a player on the other crew, all at once.
+    jamAlert = true;
+    statusText = 'Jamming';
+    footerText = `Cycle ${round} • everyone is jamming`;
     ctx.sfx('glitch');
     renderScreen([
-      h('div.scanline-overlay', {}),
-      h('div.borg-reticle', {}, 'BORG'),
-      h('div.stage-kicker', { style: 'color:#39ff14' }, 'WARNING // MASS SUBSPACE INTRUSION'),
-      h('div.stage-title', { style: 'color:#39ff14' }, 'EVERYONE: ASSIMILATE AN ENEMY CLUE'),
-      h('div.stage-sub', {}, 'Pick 1 clue on your phone and overwrite it with a misleading decoy word!'),
+      h('div.sx-noise'),
+      h('div.sx-cloud', '⚡'),
+      h('div.sx-kicker.jamtext', 'Warning // interference on every line'),
+      h('div.sx-big.jamtext', 'Everyone: jam a clue'),
+      h('div.sx-sub', 'Pick one clue from the other crew on your phone and swap it for a misleading word.'),
     ]);
 
     const assignments = new Map();
@@ -826,32 +785,30 @@ export default async function (ctx) {
     }));
 
     ctx.sfx('glitch');
-    playVoice('borg_assimilate');
+    announce('jam');
     renderScreen([
-      h('div.scanline-overlay', {}),
-      h('div.borg-reticle', {}, 'BORG'),
-      h('div.stage-kicker', { style: 'color:#39ff14' }, 'RESISTANCE IS FUTILE'),
-      h('div.stage-title', { style: 'color:#39ff14' }, 'ALL TRANSMISSIONS ASSIMILATED'),
-      h('div.stage-sub', {}, 'Every signal now contains one Borg decoy. Preparing in-person decode!'),
+      h('div.sx-noise'),
+      h('div.sx-cloud', '⚡'),
+      h('div.sx-kicker.jamtext', 'The Static got in'),
+      h('div.sx-big.jamtext', 'Every transmission jammed'),
+      h('div.sx-sub', 'Each set of clues now hides one fake. Time to decode!'),
     ]);
     await ctx.sleep(3000);
 
-    // 3. ALTERNATING IN-PERSON DECODE FOR EACH TRANSMISSION
+    // 3. Decode: crews take turns, one sender at a time, guessing out loud.
     const queue = [];
-    const maxLen = Math.max(teams[0].members.length, teams[1].members.length);
-    for (let i = 0; i < maxLen; i++) {
+    const longest = Math.max(teams[0].members.length, teams[1].members.length);
+    for (let i = 0; i < longest; i++) {
       if (i < teams[0].members.length) queue.push({ team: teams[0], opp: teams[1], sender: teams[0].members[i] });
       if (i < teams[1].members.length) queue.push({ team: teams[1], opp: teams[0], sender: teams[1].members[i] });
     }
 
-    for (const turn of queue) {
+    for (const { team, opp, sender } of queue) {
       if (winner) break;
-      const { team, opp, sender } = turn;
-      activeTeamIdx = team.id === 'alpha' ? 0 : 1;
+      activeTeamIdx = teams.indexOf(team);
       const guessers = team.members.filter((m) => m.id !== sender.id);
       const target = targetByPlayer.get(sender.id);
-      const sabo = saboBySender.get(sender.id);
-      const { chosenIdx, originalWord, fakeWord, finalClues } = sabo;
+      const { jammer, chosenIdx, originalWord, fakeWord, finalClues } = jamBySender.get(sender.id);
 
       borgAlert = false;
       statusText = 'AWAITING GUESSER';
@@ -902,7 +859,6 @@ export default async function (ctx) {
           )
         ),
       ]);
-
       ctx.show(guessers, {
         title: `Decode ${sender.name}'s Word (${target.cat})`,
         text: `Clues: ${finalClues.join('  •  ')}\n\n30 seconds — say your guess out loud to ${sender.name}!`,
@@ -932,28 +888,21 @@ export default async function (ctx) {
 
       const isHit = judgeAns.get(sender.id) === 'hit';
 
-      const revealedCards = finalClues.map((c, i) =>
-        h('div', { class: `clue-card${i === chosenIdx ? ' assimilated' : ''}` },
-          h('div.clue-label', {}, `MARKER 0${i + 1}`),
-          h('div.clue-word', {}, c),
-          ...(i === chosenIdx
-            ? [
-                h('div.clue-orig', {}, `Original: ${originalWord}`),
-                h('div.borg-tag', {}, 'ASSIMILATED'),
-              ]
-            : [])
-        )
-      );
+      const revealedCards = h('div.sx-clues', finalClues.map((c, i) =>
+        h('div', { class: `sx-clue${i === chosenIdx ? ' jammed' : ''}` },
+          h('div.sx-clabel', `Clue 0${i + 1}`),
+          h('div.sx-cword', c),
+          ...(i === chosenIdx ? [h('div.sx-orig', `Original: ${originalWord}`), h('div.sx-tag', 'FAKE')] : []))));
 
       if (isHit) {
         ctx.sfx('ding');
-        playVoice('sf_correct');
-        statusText = 'CONFIRMED';
+        announce('correct');
+        statusText = 'Confirmed';
         renderScreen([
-          h('div.stage-kicker', { style: 'color:#99ccff' }, `TARGET IDENTIFIED: ${target.word.toUpperCase()}`),
-          h('div.stage-title', {}, 'TRANSMISSION CONFIRMED!'),
-          h('div.stage-sub', {}, `${team.name} may reveal 1 override letter—or risk it all to guess the full 5-letter code!`),
-          h('div.clue-grid', {}, ...revealedCards),
+          h('div.sx-kicker', `Word decoded: ${target.word}`),
+          h('div.sx-big', 'Transmission confirmed!'),
+          h('div.sx-sub', `${team.name} may reveal 1 code letter, or risk it and guess the whole 5-letter code!`),
+          revealedCards,
         ]);
 
         const choiceAns = await ctx.ask(sender, {
@@ -961,22 +910,20 @@ export default async function (ctx) {
           text: 'Reveal 1 letter, or skip the letter to attempt the whole 5-letter override code?',
           color: team.color,
           choices: [
-            { label: '🔓 Reveal 1 Letter', value: 'letter' },
-            { label: '⚡ Attempt Full 5-Letter Code', value: 'full' },
+            { label: '🔓 Reveal 1 letter', value: 'letter' },
+            { label: '⚡ Try the full code', value: 'full' },
           ],
         }, { timeout: 45 });
-
         const choice = choiceAns.get(sender.id) || 'letter';
 
         if (choice === 'full') {
-          playVoice('sf_attempt');
+          announce('attempt');
           const fullAns = await ctx.ask(sender, {
-            title: `Attempt Full Code (${formatCode(team)})`,
-            text: 'Enter the exact 5-letter Starfleet override code:',
+            title: `Full code (${formatCode(team)})`,
+            text: 'Enter the exact 5-letter access code:',
             color: team.color,
-            input: { placeholder: '5-LETTER CODE', max: 12, submit: 'Execute Override' },
+            input: { placeholder: '5-LETTER CODE', max: 12, submit: 'Send code' },
           }, { timeout: 45 });
-
           const attempt = (fullAns.get(sender.id) || '').trim().toUpperCase();
           if (attempt === team.code) {
             team.revealed = [true, true, true, true, true];
@@ -984,9 +931,9 @@ export default async function (ctx) {
           } else {
             ctx.sfx('buzz');
             renderScreen([
-              h('div.stage-kicker', { style: 'color:#cc4444' }, 'OVERRIDE REJECTED'),
-              h('div.stage-title', { style: 'color:#cc4444' }, `INVALID CODE: "${attempt || '---'}"`),
-              h('div.stage-sub', {}, 'No cipher letter unlocked this turn.'),
+              h('div.sx-kicker.jamtext', 'Code rejected'),
+              h('div.sx-big.jamtext', `Wrong code: "${attempt || '---'}"`),
+              h('div.sx-sub', 'No letter this turn.'),
             ]);
             await ctx.sleep(2800);
           }
@@ -1006,52 +953,37 @@ export default async function (ctx) {
         }
       } else {
         ctx.sfx('buzz');
-        borgAlert = true;
-        statusText = 'SIGNAL LOST';
-        playVoice(Math.random() < 0.5 ? 'sf_wrong' : 'borg_round');
+        jamAlert = true;
+        statusText = 'Signal lost';
+        announce('wrong');
         revealNextLetter(opp);
-
         renderScreen([
-          h('div.scanline-overlay', {}),
-          h('div.stage-kicker', { style: 'color:#39ff14' }, `TARGET WAS: ${target.word.toUpperCase()}`),
-          h('div.stage-title', { style: 'color:#39ff14' }, 'SIGNAL LOST — BORG ADVANCE'),
-          h('div.stage-sub', {}, `${opp.name} decrypts 1 override letter!`),
-          h('div.clue-grid', {}, ...revealedCards),
+          h('div.sx-noise'),
+          h('div.sx-kicker.jamtext', `The word was: ${target.word}`),
+          h('div.sx-big.jamtext', 'Signal lost'),
+          h('div.sx-sub', `${opp.name} decodes 1 letter of their code!`),
+          revealedCards,
         ]);
         await ctx.sleep(3200);
-
         if (isCodeCracked(opp)) {
-          await handleCodeCracked(opp, `${opp.name} completed all 3 override codes via Borg interference!`);
+          await codeCracked(opp, `${opp.name} completed all ${CODES_TO_WIN} access codes thanks to the Static!`);
         }
       }
     }
   }
 
-  // VICTORY
-  borgAlert = false;
-  statusText = 'OVERRIDE COMPLETE';
-  footerText = `${winner.name.toUpperCase()} VICTORIOUS`;
+  // Victory
+  jamAlert = false;
+  statusText = 'Code accepted';
+  footerText = `${winner.name} holds the relay`;
   ctx.sfx('win');
-  playVoice('sf_win');
-
+  announce('win');
   renderScreen([
-    h('div.stage-kicker', {}, 'STARFLEET OVERRIDE ACCEPTED'),
-    h('div.stage-title', { style: `color:${winner.color}; font-size:2.6em;` }, `${winner.name} WINS!`),
-    h('div.stage-sub', {}, winReason),
+    h('div.sx-kicker', 'Access codes accepted'),
+    h('div.sx-big', { style: { color: winner.color, fontSize: '2.6em' } }, `${winner.name} wins!`),
+    h('div.sx-sub', winReason),
   ]);
-
-  ctx.show(winner.members, {
-    title: 'Victory!',
-    text: winReason,
-    color: winner.color,
-    buzz: true,
-  });
-  const losers = teams.find((t) => t.id !== winner.id).members;
-  ctx.show(losers, {
-    title: `${winner.name} Cracked the Code`,
-    text: winReason,
-    color: '#94a3b8',
-  });
-
+  ctx.show(winner.members, { title: 'Victory!', text: winReason, color: winner.color, buzz: true });
+  ctx.show(teams.find((t) => t.id !== winner.id).members, { title: `${winner.name} cracked the codes`, text: winReason, color: '#9fb4cc' });
   await ctx.sleep(8000);
 }

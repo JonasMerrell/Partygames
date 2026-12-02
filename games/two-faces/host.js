@@ -372,7 +372,7 @@ css.textContent = `
   .tf-gold { font-weight: 900; font-size: 1.2em; font-variant-numeric: tabular-nums; }
   .tf-log { background: var(--bg2); border: 2px solid var(--line); border-radius: 20px; padding: 1em 1.2em; max-height: 82vh; overflow: hidden; }
   .tf-log h3 { color: var(--accent); margin: 0 0 .5em; }
-  .tf-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45em; font-size: .85em; }
+  .tf-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45em; font-size: .8em; }
   .tf-log li { border-bottom: 1px solid var(--line); padding-bottom: .35em; }
   .tf-log li:first-child { font-weight: 800; }
   .tf-log li:last-child { border: 0; }

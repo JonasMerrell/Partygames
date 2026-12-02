@@ -361,7 +361,7 @@ function answerCard(h, e, i, opts = {}) {
     h('span.bt-num', String(i + 1)),
     h('div.bt-ans', e.text),
     e.custom ? h('div.bt-custom', '✏️ written') : null,
-    opts.who ? h('div.bt-by', { style: { color: opts.who.color } }, opts.who.name) : null);
+    opts.who ? h('div.bt-by', h('span.pname', { style: { '--pc': opts.who.color } }, opts.who.name)) : null);
 }
 
 function fillText(prompt, answer) {
@@ -380,7 +380,7 @@ async function scoreboard(ctx, score, title, ms) {
   ctx.sfx('whoosh');
   ctx.el.replaceChildren(h('div.bt-round', h('h1.bt-h', title), h('div.bt-scores', rows.map(({ p, s }, i) =>
     h('div.bt-srow', { style: { '--c': STICKER[i % STICKER.length], animationDelay: `${i * 90}ms` } },
-      h('span.bt-sname', { style: { color: p.color } }, p.name),
+      h('span.bt-sname', h('span.pname', { style: { '--pc': p.color } }, p.name)),
       h('span.bt-stars', s ? '⭐'.repeat(Math.min(s, 10)) : '·'),
       h('span.bt-spts', s))))));
   await ctx.sleep(ms);
