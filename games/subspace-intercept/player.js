@@ -1,24 +1,49 @@
-// Relay-console look for the phones; the standard views do the drawing,
-// except the 3-clue form, which the host asks for with a 'threeClues' message.
 export default function (ctx) {
-  document.body.classList.add('sx-phone');
-  if (!document.getElementById('sx-phone-css')) {
+  document.body.classList.add('lcars-phone');
+  if (!document.getElementById('lcars-phone-css')) {
     const style = document.createElement('style');
-    style.id = 'sx-phone-css';
+    style.id = 'lcars-phone-css';
     style.textContent = `
-      body.sx-phone { background: radial-gradient(40em 30em at 50% 20%, #13263f, #070c15 70%) !important; color: #e8f4ff !important;
-        font-family: 'Share Tech Mono', ui-monospace, 'SF Mono', Menlo, monospace; }
-      body.sx-phone .view { border: 2px solid #2a3d57; border-top: 5px solid #3ee6c1; background: #0d1726; padding: 14px;
-        clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
-      body.sx-phone h1, body.sx-phone h2 { letter-spacing: .06em; text-transform: uppercase; }
-      body.sx-phone button { border-radius: 4px !important; font-weight: 800 !important; letter-spacing: .04em; }
-      body.sx-phone input, body.sx-phone textarea { background: #060b14 !important; color: #e8f4ff !important;
-        border: 2px solid #3ee6c1 !important; border-radius: 4px !important; }
-      .sx-form { display: flex; flex-direction: column; gap: 10px; width: 100%; }
-      .sx-form input { width: 100%; padding: 12px 14px; font-size: 1.05rem; box-sizing: border-box; font-family: inherit; }
-      .sx-form .sx-cat { margin: 0 0 4px; color: #9fb4cc; }
-      .sx-form .sx-err { color: #ff8a8a; font-size: .95rem; min-height: 1.1em; }
-      .sx-form button { padding: 14px 18px; border: 0; font-size: 1.05rem; cursor: pointer; color: #04221b; font-family: inherit; }
+      body.lcars-phone {
+        background: #05050a !important;
+        color: #ffcf87 !important;
+        font-family: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
+      }
+      body.lcars-phone .card, body.lcars-phone .view {
+        border: 2px solid #ff9900;
+        border-radius: 18px;
+        background: #0c0d16;
+        box-shadow: 0 0 18px rgba(255, 153, 0, 0.16);
+      }
+      body.lcars-phone h1, body.lcars-phone h2, body.lcars-phone .title {
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #ff9900;
+      }
+      body.lcars-phone button {
+        border-radius: 999px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      body.lcars-phone input, body.lcars-phone textarea {
+        background: #04050a !important;
+        color: #99ccff !important;
+        border: 2px solid #cc99cc !important;
+        border-radius: 12px !important;
+      }
+      .lcars-clues-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+      .lcars-clues-form input {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 1.05rem;
+        box-sizing: border-box;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -40,7 +65,7 @@ export default function (ctx) {
     );
     const err = h('div', { style: 'color:#ff6b6b;font-size:0.9rem;min-height:1.1em;' });
     const btn = h('button', {
-      style: { background: color },
+      style: `background:${m.color || '#ff9900'};color:#000;padding:12px 18px;border:0;font-size:1rem;cursor:pointer;`,
       onclick: () => {
         const raw = inputs.map((el) => el.value.trim());
         if (raw.some((v) => !v)) {

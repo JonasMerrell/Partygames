@@ -126,7 +126,6 @@ export default async function (ctx) {
   const side = h('div.hm-side');
   const boom = h('div.hm-boom');
   const bloom = h('div.hm-bloom');
-  const side = h('div.hm-side');
   ctx.el.replaceChildren(h('div.hm', h('div.hm-boardwrap', board, boom, bloom), side));
 
   const triggerBloom = (color = 'rgba(212, 172, 13, 0.85)') => {

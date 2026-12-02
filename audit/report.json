@@ -1,0 +1,28 @@
+[
+ {
+  "id": "hollowmere",
+  "zoom": "0.95",
+  "outside": [],
+  "clipped": [
+   ".stage \"LIBRARYBALLROOMCONSERVATORYGRE\""
+  ],
+  "contrast": [],
+  "small": [
+   "div 19px \"📜 Dee added a codic\"",
+   "div 19px \"🎲 Dee rolled 1 and \"",
+   "div 19px \"📜 Esmeralda added a\"",
+   ".hm-k 20px \"The will names\"",
+   ".hm-small 20px \"If they walk out the\"",
+   ".hm-k 20px \"🕰 6:14 PM\"",
+   ".hm-small 20px \"The will is read at \"",
+   "div 19px \"🎲 Esmeralda rolled \""
+  ],
+  "phone": {
+   "outside": [],
+   "clipped": [],
+   "contrast": [],
+   "small": []
+  },
+  "errs": []
+ }
+]

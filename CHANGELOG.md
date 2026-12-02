@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0
+
+- New games: Co-Pilot Adventure (a two-player road-trip story), Road Wavelength and Wiretap, plus a roadtrip mode.
+- Codswallop is now a Victorian broadsheet, The Codswallop Gazette, with new sound effects, quips and music.
+- Polish, pacing and balance fixes across most games, a Play Again prompt at the end of every game, and buzzing phones on your turn.
+- Phones can send feedback from the game.
+- Subspace Intercept, Two Faces, Airlock and Blanktastic follow the original games more closely.
+- Fixed: Hollowmere and Subspace Intercept crashed at the start after the update.
+
 ## 0.16.0
 
 - New game: Tread Carefully, 1–8 players plus computer tanks. A free-for-all pixel tank battle: drive with one thumb, drag to aim and tap to fire with the other. Bouncing shells, mines, breakable crates, rockets, a ricochet laser, homing missiles and five power-ups (each can be switched off). Four modes (Last Tank Standing, Frag Frenzy, Hold the Hill, Bank Shots Only) across six arenas: meadow, ice, lava, teleporters, a dark city and bushes to hide in.

@@ -51,7 +51,6 @@ export default function (ctx) {
             ? `${queue.map((d) => ARROW[d]).join(' ')} (${queue.length}/${view.steps})`
             : `Tap arrows to queue up to ${view.steps} step${view.steps > 1 ? 's' : ''}`;
         };
-        sync();
         ctx.el.replaceChildren(h('div.view',
           h('div.hmp-who', svg(portrait(hr, 56)), h('div', h('h2', hr.name), h('p.view-text', view.text))),
           trail,
@@ -60,6 +59,7 @@ export default function (ctx) {
             goBtn,
             mkDir('r', 'r', '▶'), mkDir('d', 'd', '▼')),
           undoBtn));
+        sync();
       } else {
         const by = Object.fromEntries(view.choices.map((c) => [c.value, c]));
         const btn = (d, cls, label) => h('button.hmp-dir.' + cls, { disabled: by[d]?.disabled, onclick: () => answer(d) }, label);
