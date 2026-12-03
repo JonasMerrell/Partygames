@@ -96,7 +96,8 @@ async function auditGame(b, g) {
     const host = await hc.newPage();
     host.on('pageerror', (e) => res.errs.push(e.message));
     await host.goto(BASE + '/host');
-    await host.click(`.gcard:has-text(${JSON.stringify(g.name)})`);
+    await host.click(`.spine[title=${JSON.stringify(g.name)}]`);
+    await host.click('.shelf-home .open');
     await host.waitForSelector('.roomcode');
     const code = await host.textContent('.roomcode');
     const n = Math.min(g.maxPlayers || 8, Math.max(g.minPlayers || 1, 5));
