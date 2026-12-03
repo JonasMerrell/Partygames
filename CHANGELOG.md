@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.18.2
 
+- Fixed: long player names were cut off in the phone's top bar.
 - Tread Carefully: an Auto-fire button on the phone. Switch it on and your tank keeps firing wherever your turret points, so you only have to drive and aim. Your phone remembers the setting.
 
 ## 0.18.1
