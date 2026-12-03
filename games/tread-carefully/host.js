@@ -79,6 +79,7 @@ async function game(ctx, cleanups) {
       if (typeof data.aim === 'number' && Number.isFinite(data.aim)) t.input.aim = data.aim;
       if (Number.isInteger(data.fire)) t.input.fire = data.fire;
       if (Number.isInteger(data.mine)) t.input.mine = data.mine;
+      if (typeof data.auto === 'boolean') t.input.auto = data.auto;
     }
   });
   ctx.on('join', (p) => {

@@ -1,7 +1,7 @@
 [
   {
     "title": "Your phone is the controller",
-    "text": "Drag on the left pad to drive. On the right pad, drag to turn your turret and tap to fire.",
+    "text": "Drag on the left pad to drive. On the right pad, drag to turn your turret and tap to fire. Or switch on Auto-fire and just aim.",
     "flow": true,
     "scene": [
       { "phone": "Drive", "buttons": ["Drag anywhere"], "tap": 0, "label": "left thumb" },
