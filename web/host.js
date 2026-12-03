@@ -249,6 +249,19 @@ function startLobbyAudio(g) {
   lobbyAudio = a;
 }
 
+// Game ids that have a bespoke `.lobby-<id>` theme in any loaded stylesheet.
+let themed = null;
+function themedLobbies() {
+  if (themed) return themed;
+  themed = new Set();
+  const walk = (rules) => { for (const r of rules) {
+    if (r.selectorText) for (const m of r.selectorText.matchAll(/\.lobby-([\w-]+)/g)) if (m[1] !== 'head' && m[1] !== 'birch') themed.add(m[1]);
+    if (r.cssRules) walk(r.cssRules);
+  } };
+  for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} }
+  return themed;
+}
+
 function lobby() {
   if (!room) return;
   keepAwake(true);
@@ -256,7 +269,11 @@ function lobby() {
   const list = [...players.values()];
   const min = game?.minPlayers || 1;
   const enough = list.filter((p) => p.connected).length >= min;
-  app.replaceChildren(h('div.lobby' + (game?.id ? `.lobby-${game.id}` : ''), { style: { '--accent': game?.color || '#7d8cff' } },
+  // Games without their own lobby look get the light bookshelf look of the home screen.
+  const birch = !themedLobbies().has(game?.id);
+  document.body.classList.toggle('home', birch);
+  app.replaceChildren(h('div.lobby' + (game?.id ? `.lobby-${game.id}` : '') + (birch ? '.lobby-birch' : ''),
+    { style: { '--accent': game?.color || '#7d8cff', '--c': pastel(game?.color, 45) } },
     h('div.lobby-head',
       h('div.qr', h('img', { src: '/qr.svg?text=' + encodeURIComponent(`${location.origin}/?code=${room.code}`), alt: 'Scan to join' }),
         h('p.sub', 'Scan to join')),
@@ -345,6 +362,7 @@ audio.onAudioChange(() => {
 });
 
 async function start() {
+  document.body.classList.remove('home');
   if (!game.lateJoin) sock.send({ t: 'lock', locked: true });
   // Re-read the list so an edited game is picked up without a page reload.
   try { game = (await (await fetch('/api/games')).json()).find((g) => g.id === game.id) || game; } catch {}

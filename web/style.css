@@ -160,6 +160,36 @@ body.tv.home main#app { background: linear-gradient(180deg, #fbfaf7, #f3efe7); p
 .lobby { display: flex; flex-direction: column; gap: 3.2vh; align-items: center; justify-content: center; text-align: center;
   width: 100%; height: 100%; padding: 1.6em 2.2em; border-radius: 1.1em; position: relative; overflow: hidden; }
 
+/* ---------- Default lobby: the light bookshelf look of the home screen ---------- */
+/* Used by every game without a bespoke .lobby-<id> theme (host.js adds .lobby-birch). */
+.lobby.lobby-birch { --ink: #2d2a26; --sub: #6f675f; --hot: #cf553a;
+  color: var(--ink); font-family: 'Bricolage Grotesque', var(--font); border-radius: 0; padding: 2em 3em 1.8em;
+  justify-content: space-between; gap: 1em; }
+.lobby.lobby-birch h2 { order: -1; margin: 0; display: inline-flex; align-items: baseline; gap: .3em;
+  background: var(--c); padding: .35em .9em .4em; border-radius: .45em; font-size: 2.6em; font-weight: 800; letter-spacing: -.035em;
+  box-shadow: 0 .4em 1em -.4em rgba(120, 90, 60, .35), 0 0 0 1px rgba(0, 0, 0, .04); }
+.lobby.lobby-birch .inspired { color: #4a433c; font-size: .42em; font-weight: 700; letter-spacing: 0; }
+.lobby.lobby-birch .lobby-head { background: #fff; border-radius: 1em; padding: 1.1em 2.4em; gap: 3.2em; align-items: center;
+  box-shadow: 0 1em 2.2em -.8em rgba(120, 90, 60, .35), 0 0 0 1px rgba(0, 0, 0, .05); }
+.lobby.lobby-birch .lobby-head .sub { color: var(--sub); font-weight: 600; font-size: .95em; }
+.lobby.lobby-birch .qr img { width: 7.6em; box-shadow: none; padding: 0; border-radius: .2em; }
+.lobby.lobby-birch .url { font-size: 2.1em; font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+.lobby.lobby-birch .roomcode { color: var(--ink); font-size: 4.6em; font-weight: 800; letter-spacing: .1em;
+  padding: 0 0 0 .1em; background: linear-gradient(transparent 62%, var(--c) 62%, var(--c) 92%, transparent 92%); }
+.lobby.lobby-birch .chips { gap: .55em; }
+.lobby.lobby-birch .chip { background: color-mix(in srgb, var(--c) 45%, #fff); border: 0; border-radius: .25em; color: var(--ink);
+  font-weight: 800; font-size: 1.2em; padding: .35em .45em .35em .85em; box-shadow: inset 0 -.2em 0 rgba(0, 0, 0, .1), 0 .1em .3em rgba(0, 0, 0, .1); }
+.lobby.lobby-birch .chip.away { opacity: .6; outline: .1em dashed color-mix(in srgb, var(--c) 70%, #000); }
+.lobby.lobby-birch .chip .x { color: var(--ink); }
+.lobby.lobby-birch > .sub, .lobby.lobby-birch .chips > .sub { color: var(--sub); font-size: 1.2em; font-weight: 600; }
+.lobby.lobby-birch button.big { background: var(--hot); color: #fff; border-radius: 99px; padding: .55em 1.4em; font-weight: 800;
+  box-shadow: 0 .25em 0 #a8442d; }
+.lobby.lobby-birch button.big:disabled { filter: none; background: #d9d2c7; color: #6f675f; box-shadow: 0 .25em 0 #bdb4a7; }
+.lobby.lobby-birch button.ghost { border: .1em solid #d6cec3; color: var(--ink); background: rgba(255, 255, 255, .7); border-radius: 99px; }
+.lobby.lobby-birch .row { --accent: #cf553a; }
+.lobby.lobby-birch::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: .5em;
+  background: linear-gradient(#f1dcb8, #dcbf91); box-shadow: 0 -.07em 0 #c9a774; }
+
 /* ---------- Bespoke Game Lobby Themes ---------- */
 /* 1. Saltwind Isles — Papercraft & Cut-Paper Diorama */
 .lobby.lobby-saltwind {

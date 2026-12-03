@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Home screen: the book you click stays picked when the mouse moves over other games.
+- Games without their own lobby look now use the light bookshelf style of the home screen.
 
 ## 0.18.0
 
