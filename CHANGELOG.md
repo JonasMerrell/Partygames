@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The light bookshelf look is now the default background for every game, on the TV and on phones. Player and game colours that would be too pale on it are darkened automatically. Games drawn for a dark room (Hexam Night, Glitch Squad, Tread Carefully, Star Charts, Bot Brawl, Hollowmere, Subspace Intercept, Tin Tongue) keep their dark look.
+
 ## 0.18.2
 
 - Fixed: long player names were cut off in the phone's top bar.

@@ -1,15 +1,26 @@
 :root {
-  --bg: #14111f; --bg2: #1f1a33; --card: #2a2445; --line: #3d3560;
-  --fg: #f4f1ff; --dim: #a9a2c8; --accent: #7d8cff; --err: #ff5d73;
+  /* Light "bookshelf" palette, shared by the home screen, lobbies, phones and
+     every game that doesn't paint its own background. */
+  --bg: #f6f2ea; --bg2: #ffffff; --card: #ffffff; --line: #ddd5c8;
+  --fg: #2d2a26; --dim: #6a625a; --accent: #cf553a; --err: #c8323f;
   --font: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
 }
+/* Bricolage Grotesque, SIL Open Font License 1.1 (fonts.google.com/specimen/Bricolage+Grotesque). */
+@font-face { font-family: 'Bricolage Grotesque'; src: url(/sdk/bricolage.woff2) format('woff2');
+  font-weight: 200 800; font-display: swap; }
 * { box-sizing: border-box; }
+/* Games drawn for a dark room set "dark": true in game.json and keep the old
+   dark palette while they're being played (host.js / play.js add the class). */
+body.dark-game {
+  --bg: #14111f; --bg2: #1f1a33; --card: #2a2445; --line: #3d3560;
+  --fg: #f4f1ff; --dim: #a9a2c8; --accent: #7d8cff; --err: #ff5d73; color-scheme: dark;
+  background: radial-gradient(1200px 800px at 20% -10%, #2b2160 0%, transparent 60%),
+              radial-gradient(900px 700px at 110% 110%, #3a1d4f 0%, transparent 60%) fixed, var(--bg);
+}
 html, body { margin: 0; min-height: 100%; }
 body {
-  background: radial-gradient(1200px 800px at 20% -10%, #2b2160 0%, transparent 60%),
-              radial-gradient(900px 700px at 110% 110%, #3a1d4f 0%, transparent 60%), var(--bg);
-  background-attachment: fixed;
+  background: linear-gradient(180deg, #fbfaf7, #f3efe7) fixed, var(--bg);
   color: var(--fg); font-family: var(--font); font-size: 18px; line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
@@ -64,7 +75,7 @@ body.phone main { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(24px
 .choice { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 18px;
   font-size: 1.15em; font-weight: 700; text-align: left; cursor: pointer; }
 .choice:active, .choice.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, var(--card)); }
-.choice:disabled { opacity: .4; }
+.choice:disabled { color: var(--dim); background: #efeae2; border-style: dashed; }
 .num-val { font-size: 3em; font-weight: 900; text-align: center; color: var(--accent); }
 .wait { text-align: center; color: var(--dim); padding: 8vh 0; font-size: 1.2em; }
 .spinner { width: 44px; height: 44px; margin: 0 auto 16px; border-radius: 50%;
@@ -95,11 +106,10 @@ body.phone main { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(24px
 /* The TV is always a 16:9 frame, letterboxed into any window. Font sizes
    scale with the frame (1em = 1/64 of its width), and host.js shrinks a
    screen whose content would not fit. */
-body.tv { height: 100vh; overflow: hidden; display: grid; place-items: center; background-color: #0b0910; }
+body.tv { height: 100vh; overflow: hidden; display: grid; place-items: center; background: #e9e4da; }
 body.tv main#app { position: relative; width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
   font-size: calc(min(100vw, 100vh * 16 / 9) / 64); padding: 2.2% 3%; overflow: hidden;
-  background: radial-gradient(80% 80% at 20% -10%, #2b2160 0%, transparent 60%),
-              radial-gradient(70% 70% at 110% 110%, #3a1d4f 0%, transparent 60%), var(--bg); }
+  background: linear-gradient(180deg, #fbfaf7, #f3efe7), var(--bg); }
 body.tv main#app > * { transform-origin: top center; }
 body.tv main#app > .t-overlay { transform: none; }
 body.tv.offline::after { content: 'Reconnecting to server…'; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
@@ -107,10 +117,10 @@ body.tv.offline::after { content: 'Reconnecting to server…'; position: fixed; 
 /* ---------- Home: the game shelf ---------- */
 /* Light "birch" room. Sizes are in em (1em = 1/64 of the 16:9 frame), so the
    whole shelf always fits the frame without scrolling. */
-/* Bricolage Grotesque, SIL Open Font License 1.1 (fonts.google.com/specimen/Bricolage+Grotesque). */
-@font-face { font-family: 'Bricolage Grotesque'; src: url(/sdk/bricolage.woff2) format('woff2');
-  font-weight: 200 800; font-display: swap; }
 body.tv.home { background: #e9e4da; }
+body.tv.dark-game { background: #0b0910; }
+body.tv.dark-game main#app { background: radial-gradient(80% 80% at 20% -10%, #2b2160 0%, transparent 60%),
+  radial-gradient(70% 70% at 110% 110%, #3a1d4f 0%, transparent 60%), var(--bg); }
 body.tv.home main#app { background: linear-gradient(180deg, #fbfaf7, #f3efe7); padding: 0; }
 .shelf-home { --ink: #2d2a26; --sub: #6f675f; --hot: #cf553a;
   position: relative; width: 100%; height: 100%; color: var(--ink);
@@ -336,8 +346,8 @@ body.tv.home main#app { background: linear-gradient(180deg, #fbfaf7, #f3efe7); p
 }
 .chip.new { animation: pop .3s ease-out; }
 .chip.away { opacity: .7; border-style: dashed; }
-.chip .x { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 1.1em; padding: 0 6px; opacity: .5; }
-.chip .x:hover { opacity: 1; }
+.chip .x { background: none; border: 0; color: var(--dim); cursor: pointer; font-size: 1.1em; padding: 0 6px; }
+.chip .x:hover { color: var(--fg); }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } }
 
 .game { display: flex; flex-direction: column; height: 100%; }

@@ -7,5 +7,6 @@
   "minPlayers": 4,
   "maxPlayers": 16,
   "music": "party",
-  "roadTrip": "roadtrip.html"
+  "roadTrip": "roadtrip.html",
+  "dark": true
 }

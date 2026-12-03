@@ -1,8 +1,9 @@
 // The phone: join a room, then show whatever the host's game sends.
-import { h, socket, colorOf, keepAwake } from './common.js';
+import { h, socket, colorOf, keepAwake, inkGuard } from './common.js';
 import { renderView } from './widgets.js';
 
 const app = document.getElementById('app');
+inkGuard(app);
 const SAVE = 'partyhall.session';
 const load = () => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch { return {}; } };
 const save = (s) => { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch {} };
@@ -147,6 +148,7 @@ async function loadCustom(game) {
   try {
     const list = await (await fetch('/api/games')).json();
     const meta = list.find((g) => g.id === game);
+    document.body.classList.toggle('dark-game', !!meta?.dark);
     if (!meta?.hasPlayer) return null;
     const mod = await import(`/games/${game}/player.js?v=${meta.version}`);
     const fn = mod.default || mod.player;
@@ -193,7 +195,7 @@ function connect() {
           const d = m.data;
           if (d && d.kind === 'view') {
             lastView = d.view;
-            if (d.view?.lobby) document.body.className = 'phone';
+            if (d.view?.lobby) document.body.className = document.body.classList.contains('dark-game') ? 'phone dark-game' : 'phone';
             if (!d.view?.lobby && listeners.view.length) listeners.view.forEach((f) => f(d.view));
             else renderView(stage, d.view, (x) => sock.send({ t: 'send', data: x }));
             if (d.view?.color) document.body.style.setProperty('--accent', d.view.color);

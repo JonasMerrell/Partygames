@@ -7,5 +7,6 @@
   "minPlayers": 4,
   "maxPlayers": 16,
   "lateJoin": true,
-  "music": "think"
+  "music": "think",
+  "dark": true
 }
