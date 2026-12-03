@@ -149,6 +149,18 @@ async fn main() {
         .route("/sdk/widgets.js", asset!("widgets.js", "text/javascript"))
         .route("/sdk/audio.js", asset!("audio.js", "text/javascript"))
         .route("/sdk/tutorial.js", asset!("tutorial.js", "text/javascript"))
+        .route(
+            "/sdk/bricolage.woff2",
+            get(|| async {
+                (
+                    [
+                        (header::CONTENT_TYPE, "font/woff2"),
+                        (header::CACHE_CONTROL, "public, max-age=604800"),
+                    ],
+                    include_bytes!("../web/bricolage.woff2").as_slice(),
+                )
+            }),
+        )
         .route("/healthz", get(|| async { "ok" }))
         .route("/qr.svg", get(qr))
         .route("/ws", get(ws))

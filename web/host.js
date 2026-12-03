@@ -70,38 +70,94 @@ new MutationObserver(queueFit).observe(app, { childList: true, subtree: true, ch
 addEventListener('resize', queueFit);
 
 // ---------- game picker ----------
+// The home screen is a bookshelf: every game is a box spine, and the chosen
+// one is shown face-out on the left. Arrow keys / remote move along the
+// shelves, Enter opens a room. Click or tap a spine to pick it, again to open.
 let pickerNavHandler = null;
+const LAST_PICK = 'partyhall.lastGame';
+const SPINE_H = [8.4, 7.87, 8.2, 7.53, 8.33, 8, 7.73]; // em, so the shelf looks hand-stacked
+const pastel = (c, p) => `color-mix(in srgb, ${c || '#7d8cff'} ${p}%, #fff)`;
+const playersLabel = (g) => (g.standalone ? '1 phone · 2 players' : `${g.minPlayers || 1}–${g.maxPlayers || 16} players`);
+
+function openGame(g) {
+  audio.unlock();
+  try { localStorage.setItem(LAST_PICK, g.id); } catch {}
+  if (g.standalone) { location.href = `/games/${g.id}/index.html`; return; }
+  create(g);
+}
+
 async function picker(err) {
   keepAwake(false);
   stopGameMusic();
   audio.music(null);
+  document.body.classList.add('home');
   try { games = await (await fetch('/api/games')).json(); } catch { games = []; }
-  const cards = games.map((g) => h('button.gcard', {
-    onclick: () => {
-      audio.unlock();
-      if (g.standalone) { location.href = `/games/${g.id}/index.html`; return; }
-      create(g);
-    },
-    style: { '--accent': g.color || '#7d8cff' },
-  }, h('div.gicon', g.icon || '🎲'), h('h3', g.name || g.id, g.inspiredBy && h('span.inspired', ` (${g.inspiredBy})`)), h('p', g.description || ''),
-    h('span.tag', g.standalone ? '1 phone · 2 players' : `${g.minPlayers || 1}–${g.maxPlayers || 16} players`)));
-  app.replaceChildren(h('div.picker',
-    h('h1.logo', 'Party', h('span', 'Hall')),
+  let lastId = null;
+  try { lastId = localStorage.getItem(LAST_PICK); } catch {}
+  let cur = Math.max(0, games.findIndex((g) => g.id === lastId));
+
+  const feature = h('div.feature');
+  const perRow = Math.max(1, Math.ceil(games.length / 3));
+  const spines = games.map((g, i) => h('button.spine', {
+    title: g.name || g.id,
+    style: { '--c': pastel(g.color, 50), height: SPINE_H[(i % perRow + Math.floor(i / perRow) * 3) % SPINE_H.length] + 'em' },
+    onfocus: () => select(i),
+    onmouseenter: () => spines[i].focus({ preventScroll: true }),
+    onclick: () => (cur === i && spines[i].dataset.armed ? openGame(g) : (select(i), spines[i].dataset.armed = '1')),
+    ondblclick: () => openGame(g),
+  }, h('span.e', g.icon || '🎲'), h('b', g.name || g.id)));
+  const rows = [0, 1, 2].map((r) => spines.slice(r * perRow, (r + 1) * perRow)).filter((r) => r.length);
+
+  function select(i) {
+    if (!games[i]) return;
+    spines.forEach((s, k) => { s.classList.toggle('on', k === i); if (k !== i) delete s.dataset.armed; });
+    cur = i;
+    const g = games[i];
+    feature.style.setProperty('--c', pastel(g.color, 45));
+    feature.replaceChildren(
+      h('div.box',
+        h('div.ic', g.icon || '🎲'),
+        h('h2', g.name || g.id),
+        g.inspiredBy && h('div.like', `(${g.inspiredBy})`),
+        h('div.meta', h('span', playersLabel(g)))),
+      h('p.desc', g.description || ''),
+      h('div.acts',
+        h('button.open', { onclick: () => openGame(g) }, g.standalone ? 'Play' : 'Open a room'),
+        g.hasTutorial && !g.standalone && h('button.how', { onclick: () => playTutorial(app, g) }, '▶ How to play')));
+  }
+
+  app.replaceChildren(h('div.picker.shelf-home',
+    h('header',
+      h('h1.wordmark', 'Party ', h('span', 'Hall')),
+      h('p.tagline', 'Pick a game. Everyone plays on their phone.')),
     err && h('p.err', err),
-    h('p.sub', 'Pick a game. Everyone else joins on their phone.'),
-    h('div.grid', cards),
-    !games.length && h('p', 'No games found. Add a folder to the games directory.'),
-  ));
+    games.length ? feature : h('p.tagline', 'No games found. Add a folder to the games directory.'),
+    h('div.shelves', rows.map((r) => h('div.shelf', r))),
+    h('div.foot', `${games.length} games · ← → to browse · OK to open`, muteButton('.home-mute'))));
+  if (games.length) select(cur);
+  // A name too long for its spine goes onto two lines, then shrinks a little.
+  document.fonts.ready.then(() => spines.forEach((s) => {
+    const b = s.querySelector('b');
+    b.style.cssText = '';
+    const max = s.clientHeight - s.querySelector('.e').offsetHeight - parseFloat(getComputedStyle(s).fontSize);
+    if (b.offsetHeight <= max) return;
+    b.style.whiteSpace = 'normal';
+    b.style.height = max + 'px';
+    let f = parseFloat(getComputedStyle(b).fontSize);
+    const min = f * 0.8;
+    while ((b.scrollHeight > max + 1 || b.scrollWidth > s.clientWidth) && f > min) { f -= 0.5; b.style.fontSize = f + 'px'; }
+  }));
+
   if (pickerNavHandler) document.removeEventListener('keydown', pickerNavHandler);
   pickerNavHandler = (e) => {
-    if (!app.querySelector('.picker') || !cards.length) return;
-    const idx = cards.indexOf(document.activeElement);
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowDown' ? 3 : e.key === 'ArrowUp' ? -3 : 0;
+    if (!app.querySelector('.shelf-home') || !spines.length || app.querySelector('.t-overlay')) return;
+    const onSpine = spines.includes(document.activeElement);
+    if (e.key === 'Enter' && onSpine) { e.preventDefault(); openGame(games[cur]); return; }
+    const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: perRow, ArrowUp: -perRow }[e.key];
     if (!step) return;
     e.preventDefault();
-    const next = idx < 0 ? 0 : Math.max(0, Math.min(cards.length - 1, idx + step));
-    cards[next].focus();
-    cards[next].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const next = !onSpine ? cur : Math.max(0, Math.min(spines.length - 1, cur + step));
+    spines[next].focus();
   };
   document.addEventListener('keydown', pickerNavHandler);
 }
@@ -112,6 +168,7 @@ function create(g) {
     location.href = `/games/${g.id}/index.html`;
     return;
   }
+  document.body.classList.remove('home');
   run?.finish();
   game = g;
   players.clear();
