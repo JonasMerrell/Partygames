@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Tread Carefully: an Auto-fire button on the phone. Switch it on and your tank keeps firing wherever your turret points, so you only have to drive and aim. Your phone remembers the setting.
+
 ## 0.18.1
 
 - Home screen: the book you click stays picked when the mouse moves over other games.

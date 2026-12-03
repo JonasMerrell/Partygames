@@ -10,13 +10,15 @@ export default async function (ctx) {
     document.head.append(Object.assign(document.createElement('link'), { id: 'tread-carefully-style', rel: 'stylesheet', href: ctx.asset('style.css') }));
   }
   let view = null, status = null, ctl = null;
-  const input = { mx: 0, my: 0, aim: null, fire: 0, mine: 0 };
+  let autoSaved = false;
+  try { autoSaved = localStorage.getItem('tread-carefully.auto') === '1'; } catch {}
+  const input = { mx: 0, my: 0, aim: null, fire: 0, mine: 0, auto: autoSaved };
   let sendT = 0, dirty = false, lastSend = 0;
   const send = (d) => view && ctx.send({ ...d, match: view.match });
 
   function flush() {
     if (!view || view.phase !== 'play') return;
-    send({ type: 'in', mx: +input.mx.toFixed(2), my: +input.my.toFixed(2), aim: input.aim == null ? null : +input.aim.toFixed(3), fire: input.fire, mine: input.mine });
+    send({ type: 'in', mx: +input.mx.toFixed(2), my: +input.my.toFixed(2), aim: input.aim == null ? null : +input.aim.toFixed(3), fire: input.fire, mine: input.mine, auto: input.auto });
     dirty = false; lastSend = performance.now();
   }
   function changed(now = false) {
@@ -52,7 +54,7 @@ export default async function (ctx) {
       h('h2.center', 'Tread Carefully'),
       A.tankIcon(view.color, 6), h('p.center', 'This is your tank.'),
       h('p.center.dim', `${view.captainName} is picking the mode and arena on the TV or their phone.`),
-      h('p.center.dim', 'Left pad drives. Right pad aims: drag to turn your turret, tap to fire.')));
+      h('p.center.dim', 'Left pad drives. Right pad aims: drag to turn your turret, tap to fire. Turn on Auto-fire to shoot automatically.')));
     ctx.el.querySelector('canvas').className = 'big-tank';
   }
 
@@ -101,9 +103,22 @@ export default async function (ctx) {
     const stat = h('div.tc-status');
     const moveC = h('canvas'), aimC = h('canvas');
     const movePad = h('div.tc-pad', moveC, h('div.cap', 'Drive'));
-    const aimPad = h('div.tc-pad', aimC, h('div.cap', 'Drag to aim · tap to fire'));
+    const cap = h('div.cap');
+    const aimPad = h('div.tc-pad', aimC, cap);
     const mineBtn = h('button.tc-minebtn', { onclick: () => { input.mine++; changed(true); } }, 'Drop mine');
-    const root = h('div.tc-p', { style: { '--pc': view.color } }, hud, stat, h('div.tc-pads', movePad, aimPad), mineBtn);
+    const autoBtn = h('button.tc-autobtn', { 'aria-pressed': 'false', onclick: () => {
+      input.auto = !input.auto;
+      try { localStorage.setItem('tread-carefully.auto', input.auto ? '1' : '0'); } catch {}
+      showAuto(); changed(true);
+    } });
+    const showAuto = () => {
+      autoBtn.textContent = input.auto ? 'Auto-fire: ON' : 'Auto-fire: OFF';
+      autoBtn.classList.toggle('on', input.auto);
+      autoBtn.setAttribute('aria-pressed', String(input.auto));
+      cap.textContent = input.auto ? 'Drag to aim · firing automatically' : 'Drag to aim · tap to fire';
+    };
+    showAuto();
+    const root = h('div.tc-p', { style: { '--pc': view.color } }, hud, stat, h('div.tc-pads', movePad, aimPad), h('div.tc-btnrow', autoBtn, mineBtn));
     ctx.el.replaceChildren(root);
     const size = () => {
       const top = root.getBoundingClientRect().top;

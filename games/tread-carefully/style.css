@@ -96,6 +96,10 @@ body.tc-phone { background: #101018; }
 .tc-pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tc-pad .cap { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-size: 14px; color: #e6e1d2; pointer-events: none; }
 .tc-minebtn { font-family: 'Press Start 2P', monospace; font-size: 14px; color: #fff; background: #5a1a1a; border: 2px solid #ff6a5a; border-radius: 8px; padding: 14px 8px; box-shadow: 3px 3px 0 #000; touch-action: manipulation; }
+.tc-btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tc-autobtn { font-family: 'Press Start 2P', monospace; font-size: 13px; line-height: 1.4; color: #fff; background: #1e1e2a; border: 2px solid #5a5a70; border-radius: 8px; padding: 12px 6px; box-shadow: 3px 3px 0 #000; touch-action: manipulation; }
+.tc-autobtn.on { background: #3a2c08; border-color: #ffd84a; color: #ffd84a; }
+.tc-minebtn { font-size: 13px; line-height: 1.4; padding: 12px 6px; }
 .tc-minebtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
 .tc-p .tc-opt, .tc-p .tc-btn, .tc-p .tc-item { font-size: 15px; }
 .tc-p .tc-opt span { font-size: 14px; }

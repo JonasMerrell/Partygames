@@ -81,7 +81,7 @@ function resetTank(t, sp, s) {
   Object.assign(t, {
     x: sp.x, y: sp.y, vx: 0, vy: 0, alive: true,
     body: Math.atan2(H / 2 - sp.y, W / 2 - sp.x), aim: Math.atan2(H / 2 - sp.y, W / 2 - sp.x),
-    input: { mx: 0, my: 0, aim: null, fire: 0, mine: 0 }, fired: t.input?.fire || 0, mined: t.input?.mine || 0,
+    input: { mx: 0, my: 0, aim: null, fire: 0, mine: 0, auto: !!t.input?.auto }, fired: t.input?.fire || 0, mined: t.input?.mine || 0,
     cool: 0, ammo: 'shell', ammoLeft: 0, power: null, powerT: 0, shield: false, extraMines: 0,
     respawnT: 0, prot: s.mode === 'lts' ? 0 : 2, teleCd: 0, ai: t.ai || null, treadT: 0,
   });
@@ -241,6 +241,12 @@ function tankUpdate(s, t, dt) {
   // fire
   if (inp.fire !== t.fired) {
     t.fired = inp.fire;
+    fire(s, t);
+  }
+  // auto-fire: a steady shot every ~0.6s in the turret's direction
+  t.autoCool = (t.autoCool || 0) - dt;
+  if (inp.auto && !t.cpu && !t.autopilot && t.autoCool <= 0 && canFire(s, t)) {
+    t.autoCool = t.power === 'rapid' ? 0.22 : 0.6;
     fire(s, t);
   }
   if (inp.mine !== t.mined) {
