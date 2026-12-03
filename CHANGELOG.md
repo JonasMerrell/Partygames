@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Home screen: the book you click stays picked when the mouse moves over other games.
+
 ## 0.18.0
 
 - New light home screen: every game is a box on a bookshelf, and the one you pick is shown face-out with its description. Arrow keys or a remote move along the shelves, OK opens a room. Everything fits on one 16:9 screen with no scrolling.

@@ -102,7 +102,6 @@ async function picker(err) {
     title: g.name || g.id,
     style: { '--c': pastel(g.color, 50), height: SPINE_H[(i % perRow + Math.floor(i / perRow) * 3) % SPINE_H.length] + 'em' },
     onfocus: () => select(i),
-    onmouseenter: () => spines[i].focus({ preventScroll: true }),
     onclick: () => (cur === i && spines[i].dataset.armed ? openGame(g) : (select(i), spines[i].dataset.armed = '1')),
     ondblclick: () => openGame(g),
   }, h('span.e', g.icon || '🎲'), h('b', g.name || g.id)));
