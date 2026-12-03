@@ -111,9 +111,13 @@ People read the TV from across a room, so:
 
 - Keep TV text at `.67em` or more (20px on a 1080p TV) and phone text at 14px or more.
 - Keep text contrast at WCAG AA: 4.5:1, or 3:1 for big bold text. Don't fade text with `opacity`.
-- Player colours are bright, so they read on the dark theme but not on light cards.
-  On a light background use the built-in name tag, which puts dark text on the
-  player's colour: `h('span.pname', { style: { '--pc': p.color } }, p.name)`.
+- The shared page is light (the bookshelf look of the home screen). Player colours
+  are bright, so the TV and phones darken any text that would be too pale on a
+  light background automatically, but a name tag still reads best:
+  `h('span.pname', { style: { '--pc': p.color } }, p.name)`.
+- A game drawn for a dark room can add `"dark": true` to game.json. It then gets
+  the old dark palette (`--bg`, `--fg`, `--dim`, …) and background while it's
+  being played, on the TV and the phones.
 - Everything must fit the 16:9 frame without the auto zoom kicking in. Cap long
   lists (show the latest few) and use columns rather than one tall stack.
 

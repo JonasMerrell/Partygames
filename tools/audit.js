@@ -35,15 +35,17 @@ const CHECK = (isTv) => {
   };
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
   const blend = (fg, bg) => { const a = fg[3] ?? 1; return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a)); };
+  const pageBg = document.body.classList.contains('dark-game') ? [20, 17, 31] : [246, 242, 234];
   const bgOf = (el) => {
     const stack = [];
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
+      if (e.id === 'app' || e === document.body) { stack.push([...pageBg, 1]); break; } // the shared page background
       if (cs.backgroundImage && cs.backgroundImage !== 'none' && !cs.backgroundImage.startsWith('url')) return null; // gradient: unknown
       const c = parse(cs.backgroundColor);
       if ((c[3] ?? 1) > 0) { stack.push(c); if ((c[3] ?? 1) >= 1) break; }
     }
-    let bg = [20, 17, 31];
+    let bg = pageBg;
     for (const c of stack.reverse()) bg = blend(c, bg);
     return bg;
   };

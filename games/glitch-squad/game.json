@@ -6,5 +6,6 @@
   "color": "#00f0ff",
   "minPlayers": 4,
   "music": "think",
-  "maxPlayers": 10
+  "maxPlayers": 10,
+  "dark": true
 }

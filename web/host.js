@@ -1,6 +1,6 @@
 // The host screen (the TV). Picks a game, runs the lobby, then loads the game's
 // host.js and hands it a `ctx` with everything a game needs. See GAMES.md.
-import { h, esc, sleep, shuffle, pick, socket, colorOf, keepAwake } from './common.js';
+import { h, esc, sleep, shuffle, pick, socket, colorOf, keepAwake, inkGuard } from './common.js';
 import * as audio from './audio.js';
 import { playTutorial } from './tutorial.js?v=2';
 
@@ -34,6 +34,7 @@ function muteButton(cls = '') {
 }
 
 const app = document.getElementById('app');
+inkGuard(app);
 const SAVE = 'partyhall.host';
 const players = new Map(); // id -> { id, name, connected, color }
 let sock = null, room = null, games = [], game = null, run = null;
@@ -91,6 +92,7 @@ async function picker(err) {
   stopGameMusic();
   audio.music(null);
   document.body.classList.add('home');
+  document.body.classList.remove('dark-game');
   try { games = await (await fetch('/api/games')).json(); } catch { games = []; }
   let lastId = null;
   try { lastId = localStorage.getItem(LAST_PICK); } catch {}
@@ -272,6 +274,7 @@ function lobby() {
   // Games without their own lobby look get the light bookshelf look of the home screen.
   const birch = !themedLobbies().has(game?.id);
   document.body.classList.toggle('home', birch);
+  document.body.classList.remove('dark-game');
   app.replaceChildren(h('div.lobby' + (game?.id ? `.lobby-${game.id}` : '') + (birch ? '.lobby-birch' : ''),
     { style: { '--accent': game?.color || '#7d8cff', '--c': pastel(game?.color, 45) } },
     h('div.lobby-head',
@@ -366,6 +369,8 @@ async function start() {
   if (!game.lateJoin) sock.send({ t: 'lock', locked: true });
   // Re-read the list so an edited game is picked up without a page reload.
   try { game = (await (await fetch('/api/games')).json()).find((g) => g.id === game.id) || game; } catch {}
+  // Games drawn for a dark room (game.json "dark": true) keep the old dark palette while playing.
+  document.body.classList.toggle('dark-game', !!game.dark);
   let mod;
   try {
     mod = await import(`/games/${game.id}/host.js?v=${game.version}`);

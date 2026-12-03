@@ -98,3 +98,75 @@ export function keepAwake(on) {
 document.addEventListener('visibilitychange', () => {
   if (keepAwake.want && document.visibilityState === 'visible') keepAwake(true);
 });
+
+/**
+ * Keeps text readable on the light page background. Player and game colours
+ * were picked for dark screens, so a name drawn in a pale player colour on a
+ * light card can vanish. This watches `root` and, for any text whose colour is
+ * too faint for the light background behind it, darkens that colour (same hue)
+ * until it passes WCAG AA. Text on dark or patterned backgrounds is left alone.
+ */
+export function inkGuard(root, { pageBg = [246, 242, 234] } = {}) {
+  const parse = (c) => { const v = (c.match(/[\d.]+/g) || []).map(Number); return c.startsWith('color(') ? [v[0] * 255, v[1] * 255, v[2] * 255, v[3] ?? 1] : v; };
+  const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const blend = (fg, bg) => { const a = fg[3] ?? 1; return [0, 1, 2].map((i) => fg[i] * a + bg[i] * (1 - a)); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const bgOf = (el) => {
+    const stack = [];
+    for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
+      if (e.id === 'app' || e === document.body) { stack.push([...page(), 1]); break; }
+      const cs = getComputedStyle(e);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null; // gradient or picture: can't tell
+      const c = parse(cs.backgroundColor);
+      if ((c[3] ?? 1) > 0) { stack.push(c); if ((c[3] ?? 1) >= 1) break; }
+    }
+    let bg = page();
+    for (const c of stack.reverse()) bg = blend(c, bg);
+    return bg;
+  };
+  const page = () => (document.body.classList.contains('dark-game') ? [20, 17, 31] : pageBg);
+  const INK = [45, 42, 38];
+  const fix = (el) => {
+    if (el.closest('.t-overlay, canvas')) return;
+    const svg = el instanceof SVGElement;
+    const cs = getComputedStyle(el);
+    const prop = svg ? 'fill' : 'color';
+    const cur = cs[prop];
+    if (el.dataset.inkFor === cur) return; // already ours
+    if (el.dataset.inkFor) { el.style.removeProperty(prop); delete el.dataset.inkFor; } // colour changed underneath us: start over
+    const raw = getComputedStyle(el)[prop];
+    if (!raw || raw === 'none' || raw.startsWith('url')) return;
+    const bg = bgOf(el);
+    if (!bg || lum(bg) < 0.4) return;
+    let op = 1; for (let e = el; e && e !== document.documentElement; e = e.parentElement) op *= Number(getComputedStyle(e).opacity);
+    if (op < 0.35) op = 1; // fading in: judge it as it will look once shown
+    const fc = parse(raw);
+    const fg = blend(fc, bg);
+    const seen = (c) => blend([...c, op], bg);
+    const px = parseFloat(cs.fontSize);
+    const need = px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 700) ? 3.1 : 4.6;
+    if (ratio(seen(fg), bg) >= need) return;
+    let c = fg;
+    for (let t = 0.1; t <= 1.01 && ratio(seen(c), bg) < need; t += 0.1) c = fg.map((v, i) => v * (1 - t) + INK[i] * t);
+    const out = `rgb(${c.map(Math.round).join(', ')})`;
+    el.style.setProperty(prop, out);
+    el.dataset.inkFor = getComputedStyle(el)[prop];
+  };
+  const hasText = (n) => [...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim());
+  const scan = (el) => {
+    if (!(el instanceof Element) || el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return;
+    if (hasText(el)) fix(el);
+    for (const n of el.querySelectorAll('*')) if (hasText(n)) fix(n);
+  };
+  // Runs in the mutation callback (before the next paint), and only over what changed.
+  new MutationObserver((list) => {
+    const todo = new Set();
+    for (const m of list) {
+      if (m.type === 'childList') m.addedNodes.forEach((n) => todo.add(n.nodeType === 3 ? n.parentElement : n));
+      else if (m.type === 'characterData') todo.add(m.target.parentElement);
+      else todo.add(m.target);
+    }
+    for (const n of todo) if (n && n.isConnected) scan(n);
+  }).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  scan(root);
+}

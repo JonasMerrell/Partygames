@@ -6,5 +6,6 @@
   "color": "#ffb547",
   "minPlayers": 2,
   "maxPlayers": 8,
-  "music": "factory"
+  "music": "factory",
+  "dark": true
 }
