@@ -24,8 +24,16 @@ const MAX_IMG = 450_000;  // characters of data URL we accept for a drawing
 export default async function (ctx) {
   const { h } = ctx;
   const sfx = (n) => { try { ctx.sfx?.(n); } catch {} };
-  addStyles(ctx);
+  if (!document.getElementById('sr-font')) {
+    document.head.append(h('link#sr-font', { rel: 'stylesheet',
+      href: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap' }));
+  }
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  const loaded = new Promise((resolve) => { css.onload = resolve; css.onerror = resolve; });
+  document.head.append(css);
+  ctx.el.classList.add('sr-stage');
   try {
+  await loaded;
   const root = h('div.sr');
   const paint = (...kids) => { root.replaceChildren(...kids); if (!root.isConnected) ctx.el.replaceChildren(root); };
 
@@ -102,7 +110,7 @@ export default async function (ctx) {
 
   const order = ctx.shuffle(ctx.connected);
   const n = order.length;
-  if (n < 3) return ctx.say('Not enough players', 'Sketchy Rumours needs at least 3 people.', 5000);
+  if (n < 3) return await ctx.say('Not enough players', 'Sketchy Rumours needs at least 3 people.', 5000);
   const rawSteps = Math.min(n, MAX_STEPS);
   const steps = rawSteps % 2 === 0 ? rawSteps - 1 : rawSteps;
   const books = order.map((owner) => ({ owner, pages: [] }));
@@ -281,79 +289,7 @@ export default async function (ctx) {
       h('div.sr-words', pg.value), pg.auto ? h('div.sr-auto', '(picked by the notebook)') : null, by);
   }
   } finally {
-    document.getElementById('sr-css')?.remove();
+    css.remove();
+    ctx.el.classList.remove('sr-stage');
   }
-}
-
-function addStyles() {
-  if (!document.getElementById('sr-font')) {
-    document.head.append(Object.assign(document.createElement('link'), { id: 'sr-font', rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap' }));
-  }
-  document.getElementById('sr-css')?.remove();
-  const css = Object.assign(document.createElement('style'), { id: 'sr-css' });
-  css.textContent = `
-  .sr { --ink: #24305e; --paper: #fbf8ef; --grid: #d9e3f3; --hand: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
-    --marker: 'Permanent Marker', 'Patrick Hand', 'Comic Sans MS', cursive;
-    width: 100%; flex: 1; display: flex; color: var(--ink); font-family: var(--hand); }
-  .sr-page { position: relative; flex: 1; border-radius: 18px; padding: 4vh 4vw 5vh;
-    background: linear-gradient(90deg, transparent 6vw, #f4a6a6 6vw, #f4a6a6 calc(6vw + 2px), transparent calc(6vw + 2px)),
-      repeating-linear-gradient(0deg, var(--grid) 0 1px, transparent 1px 32px),
-      repeating-linear-gradient(90deg, var(--grid) 0 1px, transparent 1px 32px), var(--paper);
-    box-shadow: 0 20px 60px #0008, inset 0 0 80px #e9dfc8; display: flex; flex-direction: column; align-items: center; gap: 3vh; overflow: hidden; }
-  .sr-center { justify-content: center; }
-  .sr-logo { font-family: var(--marker); font-size: 5em; transform: rotate(-3deg); line-height: 1; }
-  .sr-logo span { display: block; color: #e8553e; margin-left: 1.5em; }
-  .sr-title { font-family: var(--marker); font-size: 2.6em; font-weight: 400; margin: 0; }
-  .sr-sub { font-size: 1.4em; color: #4b5687; margin: 0; }
-  .sr-steps { display: flex; gap: .6em; font-size: 1.3em; }
-  .sr-steps span { opacity: .3; filter: grayscale(1); }
-  .sr-steps .past { opacity: .6; filter: none; }
-  .sr-steps .now { opacity: 1; filter: none; transform: scale(1.4); }
-  .sr-notes { display: flex; flex-wrap: wrap; gap: 2.2vw; justify-content: center; max-width: 1300px; margin-top: 2vh; }
-  .sr-note { width: 9em; min-height: 6em; padding: .7em; background: color-mix(in srgb, var(--c) 35%, #fff7c8);
-    transform: rotate(var(--r)); box-shadow: 0 6px 14px #0003; display: flex; flex-direction: column; justify-content: space-between;
-    font-size: 1.25em; transition: transform .3s; }
-  .sr-note.away { opacity: .4; }
-  .sr-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sr-stamp { align-self: flex-end; font-family: var(--marker); font-size: 1.6em; opacity: .35; }
-  .sr-note.done { transform: rotate(var(--r)) scale(1.06); }
-  .sr-note.done .sr-stamp { opacity: 1; color: #1f8a4c; animation: sr-stamp .35s ease-out; }
-  @keyframes sr-stamp { from { transform: scale(3); opacity: 0; } }
-  .sr-pass { font-size: 5em; animation: sr-slide 1.6s ease-in-out infinite; }
-  @keyframes sr-slide { 0% { transform: translateX(-30%); } 50% { transform: translateX(30%); } 100% { transform: translateX(-30%); } }
-
-  .sr-reveal { justify-content: flex-start; padding-left: 0; padding-right: 0; gap: 1vh; max-height: 88vh; }
-  .sr-track { width: 100%; display: flex; align-items: center; gap: 2vw; overflow: hidden; padding: 3vh 40vw; flex: 1; min-height: 0; }
-  .sr-card { flex: none; position: relative; animation: sr-in .5s cubic-bezier(.2,1.4,.5,1); }
-  @keyframes sr-in { from { transform: translateY(40px) rotate(-6deg) scale(.7); opacity: 0; } }
-  .sr-polaroid { background: #fff; padding: 1.2vh 1.2vh 0; box-shadow: 0 10px 30px #0004; transform: rotate(1.5deg); }
-  .sr-polaroid img, .sr-blank { display: block; width: min(44vh, 38vw); height: min(44vh, 38vw); object-fit: contain; background: #fff; }
-  .sr-blank { display: grid; place-items: center; font-size: 1.6em; color: #9aa; border: 3px dashed #ccd; }
-  .sr-tape { position: absolute; top: -14px; left: 50%; width: 120px; height: 30px; transform: translateX(-50%) rotate(-4deg);
-    background: repeating-linear-gradient(45deg, #ffd96680 0 10px, #ffcf4080 10px 20px); }
-  .sr-sticky { width: min(34vh, 30vw); min-height: 26vh; padding: 3vh 2.4vh 2vh; background: #fff27a; box-shadow: 0 10px 24px #0003;
-    transform: rotate(-2deg); display: flex; flex-direction: column; justify-content: space-between; gap: 1em; }
-  .sr-sticky.first { background: #ffc2d6; }
-  .sr-words { font-size: 2em; line-height: 1.15; overflow-wrap: anywhere; }
-  .sr-auto { font-size: .9em; opacity: .6; }
-  .sr-by { font-family: var(--hand); font-size: 1.2em; padding: .6em 0; text-align: center; font-weight: 700;
-    color: var(--ink); }
-  .sr-arrow { flex: none; font-size: 2.4em; color: #8d97c4; }
-  .sr-foot { min-height: 3em; font-size: 1.6em; padding: 0 4vw; }
-  .sr-verdict { animation: sr-in .5s ease-out; }
-  .sr-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .sr-fly { position: absolute; bottom: -1em; font-size: 3em; animation: sr-fly 2.5s ease-out forwards; }
-  @keyframes sr-fly { to { transform: translate(var(--x), -75vh) scale(1.4); opacity: 0; } }
-
-  .sr-podium { display: flex; gap: 3vw; align-items: flex-end; }
-  .sr-place { background: color-mix(in srgb, var(--c) 30%, #fff); padding: 3vh 2.5vw; box-shadow: 0 10px 24px #0003;
-    min-width: 12em; animation: sr-in .6s backwards; animation-delay: var(--d); }
-  .sr-place:first-child { transform: scale(1.12); }
-  .sr-medal { font-size: 3em; }
-  .sr-pname { font-family: var(--marker); font-size: 1.8em; }
-  .sr-pemoji { font-size: 1.3em; margin: .3em 0; }
-  .sr-pcount { opacity: .7; }
-  `;
-  document.head.append(css);
 }

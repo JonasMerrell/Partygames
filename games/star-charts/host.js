@@ -16,6 +16,25 @@ const other = (t) => (t === 'sun' ? 'moon' : 'sun');
 
 export default async function (ctx) {
   const { h } = ctx;
+  const css = h('link', { id: 'star-charts-css', rel: 'stylesheet', href: ctx.asset('style.css') });
+  document.getElementById('star-charts-css')?.remove();
+  await new Promise((resolve) => {
+    css.addEventListener('load', resolve, { once: true });
+    css.addEventListener('error', resolve, { once: true });
+    setTimeout(resolve, 1500);
+    document.head.append(css);
+  });
+  ctx.el.classList.add('sc-stage');
+  try {
+    return await runCharts(ctx);
+  } finally {
+    ctx.el.classList.remove('sc-stage');
+    css.remove();
+  }
+}
+
+async function runCharts(ctx) {
+  const { h } = ctx;
   const sfx = (n) => { try { ctx.sfx?.(n); } catch {} };
   if (ctx.connected.length < 4) {
     return ctx.say('Not enough players', 'Star Charts needs at least 4 people: two teams of two.', 5000);
@@ -328,78 +347,3 @@ export function checkClue(word, n, board) {
   }
   return null;
 }
-
-// ---------- styles ----------
-document.getElementById('star-charts-css')?.remove();
-const css = Object.assign(document.createElement('style'), { id: 'star-charts-css' });
-css.textContent = `
-  .game:has(.sc-wrap), .game:has(.sc-intro) {
-    background:
-      radial-gradient(1.5px 1.5px at 12% 18%, #fff8 50%, transparent 51%),
-      radial-gradient(1px 1px at 33% 72%, #fff9 50%, transparent 51%),
-      radial-gradient(2px 2px at 58% 12%, #fffa 50%, transparent 51%),
-      radial-gradient(1px 1px at 81% 44%, #fff8 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 92% 82%, #fff9 50%, transparent 51%),
-      radial-gradient(1px 1px at 6% 88%, #fff7 50%, transparent 51%),
-      radial-gradient(1200px 600px at 50% 120%, #2a1a5e 0%, transparent 70%);
-    background-size: 340px 300px, 410px 380px, 520px 460px, 300px 330px, 470px 420px, 390px 350px, 100% 100%;
-    border-radius: 20px;
-  }
-  .sc-wrap { display: grid; grid-template-columns: minmax(9em, 1fr) minmax(0, 4.2fr) minmax(9em, 1fr); gap: 2vw; width: 100%; align-items: start; }
-  .sc-team { --tc: #fff; background: color-mix(in srgb, var(--tc) 8%, #16122acc); border: 3px solid color-mix(in srgb, var(--tc) 35%, transparent);
-    border-radius: 22px; padding: 1em .8em; display: flex; flex-direction: column; gap: .5em; align-items: center; transition: box-shadow .3s, border-color .3s; }
-  .sc-team.active { border-color: var(--tc); box-shadow: 0 0 40px color-mix(in srgb, var(--tc) 35%, transparent); }
-  .sc-team h2 { color: var(--tc); font-size: 1.3em; margin: 0; }
-  .sc-emblem { width: 3.4em; height: 3.4em; border-radius: 50%; padding: .35em; background: color-mix(in srgb, var(--tc) 70%, #000); }
-  .sc-svg, .sc-svg svg { display: block; width: 100%; height: 100%; }
-  .sc-left { display: flex; flex-direction: column; line-height: 1; }
-  .sc-left b { font-size: 3em; color: var(--tc); }
-  .sc-left span { color: var(--dim); font-size: .8em; }
-  .sc-who { display: flex; flex-direction: column; gap: .2em; font-weight: 800; }
-  .sc-member.away { opacity: .4; }
-  .sc-log { font-size: .75em; color: var(--dim); display: flex; flex-direction: column; gap: .15em; }
-  .sc-log b { color: var(--fg); }
-  .sc-mid { display: flex; flex-direction: column; gap: 1.6vh; position: relative; }
-  .sc-banner { --tc: #fff; display: flex; align-items: baseline; justify-content: center; gap: .6em; flex-wrap: wrap;
-    background: color-mix(in srgb, var(--tc) 16%, #16122a); border: 3px solid var(--tc); border-radius: 18px; padding: .5em 1em; font-size: 1.15em; min-height: 3.2em; align-items: center; }
-  .sc-sun { --tc: #ffb547; } .sc-moon { --tc: #7fc8ff; }
-  .sc-banner b { color: var(--tc); font-size: 1.4em; }
-  .sc-clue { font-size: 1.9em; font-weight: 900; letter-spacing: .06em; }
-  .sc-n { font-size: 1.9em; font-weight: 900; color: var(--tc); }
-  .sc-hint { color: var(--dim); }
-  .sc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vw; }
-  .sc-card { position: relative; aspect-ratio: 1.75; border-radius: 14px; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(160deg, #3a3266, #221c40); border: 2px solid #4d4580; box-shadow: inset 0 2px 0 #ffffff1a;
-    overflow: hidden; padding: 0 .3em; }
-  .sc-word { position: relative; font-weight: 900; font-size: .82em; letter-spacing: .03em; overflow-wrap: anywhere; z-index: 1; }
-  .sc-art { position: absolute; inset: 12% 30%; opacity: .9; }
-  .sc-card.open .sc-word { font-size: .7em; align-self: flex-end; margin-bottom: .25em; }
-  .sc-card.open .sc-art { inset: 6% 32% 32%; }
-  .sc-card.k-sun { background: linear-gradient(160deg, #ffc867, #d9781f); border-color: #ffd998; color: #3b1d00; }
-  .sc-card.k-moon { background: linear-gradient(160deg, #8fd2ff, #3a6fc7); border-color: #c2e6ff; color: #04173a; }
-  .sc-card.k-dust { background: linear-gradient(160deg, #57506f, #3a3550); border-color: #6c6490; color: #cfc8e8; }
-  .sc-card.k-hole { background: radial-gradient(circle at 50% 50%, #000 30%, #2b0f3f 70%, #150a22); border-color: #c77dff; color: #f2d9ff;
-    animation: sc-swirl 3s ease-in-out infinite alternate; }
-  .sc-card.ghost { opacity: .7; filter: saturate(.6); }
-  .sc-card.ghost .sc-word { font-size: .7em; align-self: flex-end; margin-bottom: .25em; }
-  .sc-card.ghost .sc-art { inset: 6% 32% 32%; }
-  .sc-card.flash { animation: sc-flip .6s ease-out; box-shadow: 0 0 50px #fff8; }
-  @keyframes sc-flip { from { transform: rotateY(90deg) scale(1.1); } }
-  @keyframes sc-swirl { to { box-shadow: 0 0 34px #c77dff; } }
-  .sc-votes { position: absolute; top: 4px; right: 4px; display: flex; gap: 3px; z-index: 2; }
-  .sc-dot { width: 1.3em; height: 1.3em; border-radius: 50%; font-size: .65em; font-weight: 900; color: #120f1d;
-    display: flex; align-items: center; justify-content: center; border: 2px solid #fff; animation: pop .25s ease-out; }
-  .sc-notice { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); z-index: 5; background: #0d0a1ae8;
-    border: 3px solid var(--accent); border-radius: 22px; padding: 1em 2em; display: flex; flex-direction: column; gap: .3em;
-    font-size: 1.6em; animation: pop .3s ease-out; white-space: nowrap; }
-  .sc-notice span { font-size: .6em; color: var(--dim); }
-  .sc-intro { display: flex; flex-direction: column; align-items: center; gap: 3vh; }
-  .sc-intro h1 { font-size: 3.4em; background: linear-gradient(90deg, #ffb547, #fff, #7fc8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sc-teams { display: flex; gap: 4vw; }
-  .sc-teams .sc-team { min-width: 14em; font-size: 1.3em; animation: pop .4s ease-out; }
-  @media (max-aspect-ratio: 4/3) {
-    .sc-wrap { grid-template-columns: 1fr 1fr; }
-    .sc-mid { grid-column: 1 / -1; grid-row: 1; }
-  }
-`;
-document.head.append(css);

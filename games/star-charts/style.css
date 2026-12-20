@@ -1,0 +1,680 @@
+/* Star Charts — Gold-Leaf Star Atlas Theme */
+
+.game:has(.sc-stage) {
+  --sc-indigo: #0d102b;
+  --sc-indigo-card: #141942;
+  --sc-gold: #e0b354;
+  --sc-gold-hi: #f5d88c;
+  --sc-brass: #96742b;
+  --sc-amber: #f5b841;
+  --sc-ice: #7fd4ff;
+  --sc-ivory: #f5f2eb;
+  --sc-parchment: #ddd7c5;
+
+  --fg: var(--sc-ivory);
+  --dim: var(--sc-parchment);
+  --accent: var(--sc-gold);
+  --card: var(--sc-indigo-card);
+  --line: var(--sc-brass);
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  background-color: var(--sc-indigo);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(245, 216, 140, 0.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 72%, rgba(245, 242, 235, 0.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 58% 12%, rgba(224, 179, 84, 0.9) 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 44%, rgba(245, 242, 235, 0.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 92% 82%, rgba(245, 216, 140, 0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 88%, rgba(127, 212, 255, 0.75) 50%, transparent 51%),
+    linear-gradient(30deg, transparent 49.4%, rgba(224, 179, 84, 0.08) 49.8%, rgba(224, 179, 84, 0.08) 50.2%, transparent 50.6%),
+    linear-gradient(-30deg, transparent 49.4%, rgba(224, 179, 84, 0.08) 49.8%, rgba(224, 179, 84, 0.08) 50.2%, transparent 50.6%),
+    radial-gradient(ellipse at 50% 45%, #192052 0%, #0d102b 70%, #07091a 100%);
+  background-size: 340px 300px, 410px 380px, 520px 460px, 300px 330px, 470px 420px, 390px 350px, 240px 240px, 240px 240px, 100% 100%;
+  border: 3px solid var(--sc-gold);
+  box-shadow: inset 0 0 0 4px var(--sc-indigo), inset 0 0 0 5px rgba(224, 179, 84, 0.45);
+  border-radius: 0.7em;
+}
+
+.game:has(.sc-stage) .hostbar {
+  color: var(--sc-parchment);
+  border-bottom: 1px solid rgba(224, 179, 84, 0.35);
+  padding-bottom: 0.25em;
+  margin-bottom: 0.15em;
+}
+.game:has(.sc-stage) .hostbar .roomcode-sm {
+  color: var(--sc-gold-hi);
+  letter-spacing: 0.2em;
+}
+.game:has(.sc-stage) .hostbar button.ghost.sm {
+  color: var(--sc-gold-hi);
+  border-color: var(--sc-gold);
+  border-radius: 0.3em;
+}
+
+.game > .stage.sc-stage {
+  color: var(--sc-ivory);
+  padding: 0.25em 0.4em;
+}
+.sc-stage .say h1 {
+  color: var(--sc-gold-hi);
+  letter-spacing: 0.04em;
+}
+.sc-stage .say p {
+  color: var(--sc-parchment);
+}
+
+.sc-wrap {
+  display: grid;
+  grid-template-columns: minmax(9em, 1fr) minmax(0, 4.4fr) minmax(9em, 1fr);
+  gap: 1.6vw;
+  width: 100%;
+  align-items: start;
+}
+
+/* Velvet Constellation Team Panels */
+.sc-team {
+  --tc: #f5d88c;
+  background: linear-gradient(175deg, color-mix(in srgb, var(--tc) 10%, #141942), #0b0e26);
+  border: 2px solid var(--sc-brass);
+  box-shadow: inset 0 0 0 3px #0d102b, inset 0 0 0 4px color-mix(in srgb, var(--tc) 35%, transparent);
+  border-radius: 0.8em;
+  padding: 0.9em 0.75em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  align-items: center;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+.sc-team.active {
+  border-color: var(--sc-gold);
+  box-shadow: inset 0 0 0 3px #0d102b, inset 0 0 0 4px var(--tc), 0 0 32px color-mix(in srgb, var(--tc) 35%, transparent);
+}
+.sc-team h2 {
+  color: var(--tc);
+  font-size: 1.25em;
+  margin: 0;
+  letter-spacing: 0.04em;
+}
+.sc-emblem {
+  width: 3.3em;
+  height: 3.3em;
+  border-radius: 50%;
+  padding: 0.35em;
+  background: color-mix(in srgb, var(--tc) 35%, #090c21);
+  border: 2px solid var(--sc-gold);
+}
+.sc-svg, .sc-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sc-left {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.sc-left b {
+  font-size: 2.8em;
+  color: var(--tc);
+}
+.sc-left span {
+  color: var(--sc-parchment);
+  font-size: 0.8em;
+}
+.sc-who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  font-weight: 700;
+  font-size: 0.9em;
+}
+.sc-member {
+  color: var(--sc-ivory);
+}
+.sc-member.away {
+  color: #b4bcdb;
+  font-style: italic;
+}
+.sc-member.away::after {
+  content: ' (away)';
+  font-weight: 400;
+}
+.sc-log {
+  font-size: 0.75em;
+  color: var(--sc-parchment);
+  display: flex;
+  flex-direction: column;
+  gap: 0.18em;
+  border-top: 1px solid rgba(224, 179, 84, 0.35);
+  padding-top: 0.4em;
+  width: 100%;
+}
+.sc-log b {
+  color: var(--sc-gold-hi);
+}
+
+.sc-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3vh;
+  position: relative;
+}
+
+.sc-banner {
+  --tc: #f5d88c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  flex-wrap: wrap;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 16%, #141942), #0d102b);
+  border: 2px solid var(--sc-gold);
+  box-shadow: inset 0 0 0 2px #0d102b, 0 0 20px color-mix(in srgb, var(--tc) 25%, transparent);
+  border-radius: 0.75em;
+  padding: 0.45em 1em;
+  font-size: 1.1em;
+  min-height: 3em;
+}
+.sc-sun { --tc: #f5b841; }
+.sc-moon { --tc: #7fd4ff; }
+.sc-banner b {
+  color: var(--tc);
+  font-size: 1.35em;
+}
+.sc-clue {
+  font-size: 1.75em;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--sc-ivory);
+}
+.sc-n {
+  font-size: 1.75em;
+  font-weight: 900;
+  color: var(--tc);
+}
+.sc-hint {
+  color: var(--sc-parchment);
+  font-size: 0.88em;
+}
+
+/* Brass Telescope Bezel Framing the 5x5 Star Grid */
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75vw;
+  padding: 0.7em;
+  border-radius: 1.15em;
+  background:
+    radial-gradient(circle at 50% 50%, #13173c 0%, #090b1f 100%);
+  border: 5px solid var(--sc-gold);
+  box-shadow:
+    inset 0 0 0 3px #42310d,
+    inset 0 0 22px rgba(224, 179, 84, 0.25),
+    0 0 0 3px #5c4414,
+    0 12px 32px rgba(0, 0, 0, 0.65);
+}
+
+.sc-card {
+  position: relative;
+  aspect-ratio: 1.78;
+  border-radius: 0.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #1b2254, #101436);
+  border: 2px solid var(--sc-brass);
+  box-shadow: inset 0 0 0 2px rgba(224, 179, 84, 0.22);
+  overflow: hidden;
+  padding: 0 0.3em;
+  color: var(--sc-ivory);
+}
+.sc-word {
+  position: relative;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-weight: 800;
+  font-size: 0.84em;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  z-index: 1;
+}
+.sc-art {
+  position: absolute;
+  inset: 12% 30%;
+}
+.sc-card.open .sc-word {
+  font-size: 0.72em;
+  align-self: flex-end;
+  margin-bottom: 0.2em;
+}
+.sc-card.open .sc-art {
+  inset: 6% 32% 34%;
+}
+
+/* Luminous Amber vs Ice-Blue Star Cards + Obsidian Black Hole */
+.sc-card.k-sun {
+  background: linear-gradient(160deg, #ffd166, #e09124);
+  border-color: #ffe8a3;
+  color: #1a0e00;
+  box-shadow: 0 0 18px rgba(245, 184, 65, 0.38);
+}
+.sc-card.k-moon {
+  background: linear-gradient(160deg, #a6e2ff, #58a6eb);
+  border-color: #e0f5ff;
+  color: #051329;
+  box-shadow: 0 0 18px rgba(127, 212, 255, 0.38);
+}
+.sc-card.k-dust {
+  background: linear-gradient(160deg, #2d335c, #1d2142);
+  border-color: #7c84b3;
+  color: #e6e9fa;
+}
+.sc-card.k-hole {
+  background: radial-gradient(circle at 50% 45%, #000000 35%, #1c0c2e 75%, #07050c 100%);
+  border: 2px solid var(--sc-gold);
+  color: #f8eaff;
+  animation: sc-swirl 3s ease-in-out infinite alternate;
+}
+
+/* End-of-round unpicked reveal without low-contrast opacity fade */
+.sc-card.ghost.k-sun {
+  background: linear-gradient(160deg, #e8bc64, #bf7e26);
+  border-color: #f5d88c;
+  color: #1a0e00;
+}
+.sc-card.ghost.k-moon {
+  background: linear-gradient(160deg, #8cc8eb, #4c88c4);
+  border-color: #cceeff;
+  color: #051329;
+}
+.sc-card.ghost.k-dust {
+  background: linear-gradient(160deg, #24284d, #181b38);
+  border-color: #636b99;
+  color: #d5d9f0;
+}
+.sc-card.ghost.k-hole {
+  background: #05050a;
+  border-color: var(--sc-gold);
+  color: #f8eaff;
+}
+.sc-card.ghost .sc-word {
+  font-size: 0.72em;
+  align-self: flex-end;
+  margin-bottom: 0.2em;
+}
+.sc-card.ghost .sc-art {
+  inset: 6% 32% 34%;
+}
+.sc-card.flash {
+  animation: sc-flip 0.6s ease-out;
+  box-shadow: 0 0 42px rgba(245, 216, 140, 0.85);
+}
+@keyframes sc-flip {
+  from { transform: rotateY(90deg) scale(1.1); }
+}
+@keyframes sc-swirl {
+  to { box-shadow: 0 0 28px rgba(224, 179, 84, 0.65), 0 0 18px rgba(199, 125, 255, 0.55); }
+}
+
+.sc-votes {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 3px;
+  z-index: 2;
+}
+.sc-dot {
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  font-size: 0.68em;
+  font-weight: 900;
+  color: #0d102b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  animation: pop 0.25s ease-out;
+}
+
+.sc-notice {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  background: #0b0e26;
+  border: 3px solid var(--sc-gold);
+  box-shadow: inset 0 0 0 3px #0b0e26, inset 0 0 0 4px rgba(224, 179, 84, 0.5), 0 16px 40px rgba(0, 0, 0, 0.7);
+  border-radius: 0.9em;
+  padding: 0.9em 1.8em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 1.5em;
+  animation: pop 0.3s ease-out;
+  white-space: nowrap;
+  color: var(--sc-gold-hi);
+}
+.sc-notice span {
+  font-size: 0.6em;
+  color: var(--sc-ivory);
+}
+
+.sc-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.6vh;
+}
+.sc-intro h1 {
+  font-size: 3.3em;
+  color: var(--sc-gold-hi);
+  letter-spacing: 0.05em;
+  text-shadow: 0 3px 18px rgba(224, 179, 84, 0.4);
+}
+.sc-intro .sub {
+  color: var(--sc-parchment);
+  font-size: 1.05em;
+}
+.sc-teams {
+  display: flex;
+  gap: 3.5vw;
+}
+.sc-teams .sc-team {
+  min-width: 14em;
+  font-size: 1.2em;
+  animation: pop 0.4s ease-out;
+}
+@media (max-aspect-ratio: 4/3) {
+  .sc-wrap { grid-template-columns: 1fr 1fr; }
+  .sc-mid { grid-column: 1 / -1; grid-row: 1; }
+}
+
+/* ---------- Phone View ---------- */
+body.phone:has(.sc-phone) {
+  background: radial-gradient(circle at 50% 0%, #192052 0%, #0d102b 75%);
+}
+.sc-phone {
+  --fg: #f5f2eb;
+  --dim: #ddd7c5;
+  --accent: #e0b354;
+  --card: #141942;
+  --line: #96742b;
+  background: linear-gradient(175deg, #13183d, #0d102b);
+  border: 2px solid #e0b354;
+  box-shadow: inset 0 0 0 3px #0d102b, inset 0 0 0 4px rgba(224, 179, 84, 0.4);
+  border-radius: 14px;
+  padding: 12px 10px;
+  color: #f5f2eb;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+}
+.sc-phone .view h2 {
+  font-size: 24px;
+  color: #f5d88c;
+}
+.sc-phone .view-text {
+  font-size: 18px;
+  color: #f5f2eb;
+}
+.sc-phone .choice {
+  background: #171d4d;
+  border: 2px solid #96742b;
+  border-radius: 10px;
+  color: #f5f2eb;
+  font-size: 17px;
+  padding: 15px 16px;
+}
+.sc-phone .choice:active, .sc-phone .choice.on {
+  background: #232c70;
+  border-color: #f5d88c;
+}
+.sc-phone button.big {
+  background: #e0b354;
+  color: #0d102b;
+  border: 2px solid #f5d88c;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #7a5c1d;
+  font-size: 18px;
+}
+.sc-phone button.ghost {
+  border: 2px solid #e0b354;
+  color: #f5d88c;
+  background: #121638;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.sc-phone .wait {
+  color: #ddd7c5;
+  font-size: 18px;
+}
+.sc-phone .spinner {
+  border-color: #242b63;
+  border-top-color: #e0b354;
+}
+
+.scp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scp-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scp-head b {
+  color: var(--tc);
+  font-size: 20px;
+}
+.scp-head span {
+  color: #ddd7c5;
+  font-size: 15px;
+}
+.scp-emb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  padding: 4px;
+  background: color-mix(in srgb, var(--tc) 35%, #090c21);
+  border: 2px solid #e0b354;
+  flex: none;
+}
+.scp-emb svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scp-score {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 17px;
+}
+.scp-status {
+  border: 2px solid #e0b354;
+  background: color-mix(in srgb, var(--tc) 14%, #11163b);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.scp-status b {
+  color: var(--tc);
+  font-size: 17px;
+}
+.scp-status span {
+  color: #f5f2eb;
+  font-size: 15px;
+}
+.scp-clue {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+.scp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 5px;
+  border-radius: 10px;
+  border: 2px solid #e0b354;
+  background: #090b1f;
+}
+.scp-cell {
+  position: relative;
+  min-height: 46px;
+  border-radius: 7px;
+  border: 1.5px solid #96742b;
+  padding: 3px 2px;
+  background: linear-gradient(160deg, #1b2254, #101436);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #f5f2eb;
+  text-align: center;
+}
+.scp-cell span {
+  overflow-wrap: anywhere;
+  line-height: 1.05;
+}
+.scp-cell:disabled {
+  cursor: default;
+}
+.scp-cell.mine {
+  outline: 3px solid #f5d88c;
+  outline-offset: 1px;
+}
+.scp-cell i {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 900;
+  color: #0d102b;
+  background: #f5d88c;
+  border: 1.5px solid #0d102b;
+  border-radius: 99px;
+  padding: 0 5px;
+  line-height: 1.25;
+}
+.scp-cell.key.k-sun {
+  border-color: #f5b841;
+  background: linear-gradient(160deg, #5e4012, #382508);
+  color: #ffe8ad;
+}
+.scp-cell.key.k-moon {
+  border-color: #7fd4ff;
+  background: linear-gradient(160deg, #1c446e, #0f2542);
+  color: #dcf2ff;
+}
+.scp-cell.key.k-dust {
+  border-color: #7c84b3;
+  background: #20254a;
+  color: #e6e9fa;
+}
+.scp-cell.key.k-hole {
+  border-color: #e0b354;
+  background: radial-gradient(#000 40%, #240f3b);
+  color: #f8eaff;
+}
+.scp-cell.open.k-sun {
+  background: #e09124;
+  border-color: #ffe8a3;
+  color: #1a0e00;
+}
+.scp-cell.open.k-moon {
+  background: #366ec2;
+  border-color: #c9ebff;
+  color: #ffffff;
+}
+.scp-cell.open.k-dust {
+  background: #242848;
+  border-color: #6d75a6;
+  color: #d5d9f0;
+}
+.scp-cell.open.k-hole {
+  background: #05050a;
+  border-color: #e0b354;
+  color: #f8eaff;
+}
+.scp-legend {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  font-size: 14px;
+  margin: 0;
+  flex-wrap: wrap;
+  color: #f5f2eb;
+}
+.scp-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.scp-legend .k-sun::before { background: #f5b841; }
+.scp-legend .k-moon::before { background: #7fd4ff; }
+.scp-legend .k-dust::before { background: #7c84b3; }
+.scp-legend .k-hole::before { background: #05050a; border: 1.5px solid #e0b354; }
+
+.scp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scp-word {
+  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-align: center;
+  font-size: 22px;
+  background: #090c21;
+  border: 2px solid #e0b354;
+  color: #f5f2eb;
+}
+.scp-sub {
+  margin: 0;
+  color: #ddd7c5;
+  font-size: 15px;
+  text-align: center;
+}
+.scp-nums {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.scp-num {
+  background: #171d4d;
+  border: 2px solid #96742b;
+  border-radius: 8px;
+  padding: 10px 0;
+  font-weight: 900;
+  font-size: 17px;
+  cursor: pointer;
+  color: #f5f2eb;
+}
+.scp-num.on {
+  border-color: #f5d88c;
+  background: #2b3580;
+  color: #f5d88c;
+}
+.scp-stop.mine {
+  border-color: #f5d88c;
+  color: #f5d88c;
+}
+.scp-tip {
+  text-align: center;
+  color: #ddd7c5;
+  margin: 0;
+  font-size: 15px;
+}

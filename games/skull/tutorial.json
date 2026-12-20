@@ -1,0 +1,50 @@
+[
+  {
+    "title": "Your hand of ceramic coasters",
+    "text": "Everyone gets 3 Roses and 1 Skull. Each round begins with every player secretly placing one coaster face-down on their mat.",
+    "flow": true,
+    "scene": [
+      { "card": "🌹", "color": "#f7efe2", "label": "3 Roses" },
+      { "card": "💀", "color": "#f7efe2", "label": "1 Skull", "fx": "pulse" },
+      { "phone": "Place 1 coaster face-down", "title": "Opening", "buttons": ["🌹 Rose", "💀 Skull"], "tap": 0, "label": "Secret pick" }
+    ]
+  },
+  {
+    "title": "Stack deeper or start bidding",
+    "text": "Going clockwise, place another coaster on your stack—or tap Start Bidding to bet how many Roses you can flip without hitting a Skull!",
+    "flow": true,
+    "scene": [
+      { "phone": "Your Turn", "title": "Place or Bid", "buttons": ["Place 🌹 Rose", "Start Bidding →"], "tap": 1, "label": "Challenge!" },
+      { "tv": "BID: 3 ROSES", "sub": "7 coasters on the table", "fx": "pop" }
+    ]
+  },
+  {
+    "title": "Raise the stakes or pass",
+    "text": "Other players take turns raising the bid higher or passing. Once everyone else passes—or the max bid is hit—the highest bidder must prove it.",
+    "flow": true,
+    "scene": [
+      { "phone": "Current Bid: 3", "buttons": ["Raise to 4", "Pass"], "tap": 0, "label": "Cy raises!" },
+      { "phone": "Current Bid: 4", "buttons": ["Raise to 5", "Pass"], "tap": 1, "label": "Dee passes" },
+      { "score": "BID: 4", "color": "#f4a261", "label": "Cy flips 4", "fx": "glow" }
+    ]
+  },
+  {
+    "title": "Flip your own stack first",
+    "text": "Your own stack flips automatically first! If you survive it, tap opponents' mats on your phone to flip their top coaster until you reach your bid.",
+    "flow": true,
+    "scene": [
+      { "card": "?", "back": "🌹 Rose", "color": "#f4a261", "label": "Own stack" },
+      { "phone": "Pick an opponent", "buttons": ["Ana (2 left)", "Dee (1 left)"], "tap": 0, "label": "Flip top disc" },
+      { "card": "?", "back": "🌹 Safe!", "color": "#7ae5b8", "label": "One step closer" }
+    ]
+  },
+  {
+    "title": "Two points—or last one standing",
+    "text": "Flip enough Roses to score 1 point; first to 2 points wins! Flip a Skull and you permanently lose a coaster—lose all 4 and you're out.",
+    "scene": [
+      { "score": "+1 ★", "color": "#f4a261", "label": "Win 2 rounds to win!", "fx": "pop" },
+      { "card": "?", "back": "💀 BOOM!", "color": "#e63946", "label": "Lose 1 coaster", "fx": "shake" },
+      { "icon": "🏆", "label": "2 Points or Last Standing", "fx": "glow" }
+    ]
+  }
+]

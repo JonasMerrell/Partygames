@@ -1,12 +1,10 @@
 // Orbit Estates on the phone: a status strip with your cash and deeds above
 // the standard views (which still draw every question).
-import { CSS } from './style.js';
-
 export default function (ctx) {
   const { h } = ctx;
-  if (!document.getElementById('orbit-estates-css')) {
-    document.head.append(Object.assign(document.createElement('style'), { id: 'orbit-estates-css', textContent: CSS }));
-  }
+  document.getElementById('orbit-estates-css')?.remove();
+  document.head.append(h('link#orbit-estates-css', { rel: 'stylesheet', href: ctx.asset('style.css') }));
+  ctx.el.classList.add('oe-phone');
   const bar = h('div.oe-bar.hidden');
   ctx.el.parentElement.insertBefore(bar, ctx.el);
 

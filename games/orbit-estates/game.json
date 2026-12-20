@@ -6,5 +6,6 @@
   "color": "#ffb84d",
   "minPlayers": 2,
   "maxPlayers": 8,
-  "music": "party"
+  "music": "party",
+  "dark": true
 }

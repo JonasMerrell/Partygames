@@ -14,7 +14,8 @@ const VOTE_TIME = 15;
 
 export default async function (ctx) {
   const { h } = ctx;
-  installCss();
+  const link = await installStyle(ctx);
+  ctx.el.classList.add('bb-stage');
   try {
     const score = new Map(ctx.players.map((p) => [p.id, 0]));
     const add = (id, n) => score.set(id, Math.max(0, (score.get(id) || 0) + n));
@@ -194,7 +195,8 @@ export default async function (ctx) {
     ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
     await ctx.say(`🏆 ${winners.join(' & ')}`, 'undisputed bracket champion', 6000);
   } finally {
-    if (typeof document !== 'undefined') document.getElementById('bracket-brawl-css')?.remove();
+    ctx.el.classList.remove('bb-stage');
+    link?.remove();
   }
 }
 
@@ -314,40 +316,19 @@ async function scoreboard(ctx, score, title, ms) {
   await ctx.sleep(ms);
 }
 
-const CSS = `
-  .bb-num { color: var(--accent); font-weight: 900; letter-spacing: .15em; }
-  .bb-topic { font-size: 2em; max-width: 1300px; }
-  .bb-dim { color: var(--dim); font-size: 1.2em; }
-  .bb-twist { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 4vh 3vw; border-radius: 28px;
-    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--bg2));
-    border: 3px solid var(--accent); box-shadow: 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent);
-    max-width: 1300px; animation: pop .45s ease-out; }
-  .bb-twist .bb-num { font-size: 1.6em; }
-  .bb-twist .bb-topic { margin: 0; font-size: 2.3em; }
-  .bb-bracket { display: flex; gap: 2vw; align-items: stretch; width: min(1500px, 100%); }
-  .bb-col { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
-  .bb-slot { background: color-mix(in srgb, var(--c) 18%, var(--card)); border-left: 6px solid var(--c); border-radius: 10px;
-    padding: 10px 14px; font-weight: 800; text-align: left; overflow-wrap: anywhere; }
-  .bb-slot.bb-out { opacity: .35; text-decoration: line-through; }
-  .bb-slot.bb-hl { box-shadow: 0 0 0 3px var(--accent); animation: pop .35s ease-out; }
-  .bb-vs { display: flex; gap: 3vw; align-items: stretch; width: min(1400px, 100%); }
-  .bb-vsword { align-self: center; font-size: 2.4em; font-weight: 900; color: var(--accent); font-style: italic; }
-  .bb-fighter { flex: 1; background: var(--card); border: 4px solid var(--line); border-radius: 24px; padding: 5vh 2vw;
-    font-size: 2em; font-weight: 900; display: flex; flex-direction: column; gap: 10px; justify-content: center;
-    animation: pop .35s ease-out; overflow-wrap: anywhere; }
-  .bb-fighter small { font-size: .5em; color: var(--dim); }
-  .bb-win { border-color: var(--accent); box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 50%, transparent); transform: scale(1.04); }
-  .bb-lose { opacity: .45; transform: rotate(-2deg) scale(.95); }
-  .bb-champ { font-size: 3.4em; font-weight: 900; color: var(--accent); max-width: 1300px; animation: pop .5s ease-out; }
-  .bb-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .bb-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .bb-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bb-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .bb-sbar div { height: 100%; border-radius: 99px; }
-`;
-
-function installCss() {
-  if (typeof document === 'undefined') return;
-  document.getElementById('bracket-brawl-css')?.remove();
-  document.head.append(Object.assign(document.createElement('style'), { id: 'bracket-brawl-css', textContent: CSS }));
+function installStyle(ctx) {
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  const id = 'bracket-brawl-style';
+  document.getElementById(id)?.remove();
+  return new Promise((resolve) => {
+    const link = Object.assign(document.createElement('link'), {
+      id,
+      rel: 'stylesheet',
+      href: ctx.asset('style.css'),
+    });
+    link.addEventListener('load', () => resolve(link), { once: true });
+    link.addEventListener('error', () => resolve(link), { once: true });
+    document.head.append(link);
+    setTimeout(() => resolve(link), 1500);
+  });
 }

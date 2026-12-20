@@ -1,0 +1,12 @@
+{
+  "name": "Skull",
+  "inspiredBy": "Skull",
+  "description": "Bluff, stack ceramic coasters, and dare the table to flip your hidden Skull. First to 2 successful challenges wins.",
+  "icon": "💀",
+  "color": "#e63946",
+  "minPlayers": 3,
+  "maxPlayers": 6,
+  "lateJoin": false,
+  "music": "party",
+  "dark": true
+}

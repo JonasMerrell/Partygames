@@ -1,0 +1,413 @@
+/* Face-Off — Neon Comedy Club theme */
+
+/* ---------- TV Stage ---------- */
+.game .stage.fo-stage {
+  --fo-bg: #130f18;
+  --fo-card: #1b1424;
+  --fo-pink: #ff2a85;
+  --fo-cyan: #22d3ee;
+  --fo-amber: #fbbf24;
+  --fo-ink: #faf7ff;
+  background-color: var(--fo-bg);
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% -6%, rgba(251, 191, 36, .24) 0%, transparent 65%),
+    radial-gradient(circle at 14% 12%, rgba(255, 42, 133, .16) 0%, transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(34, 211, 238, .16) 0%, transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 68px);
+  border: .14em solid #362747;
+  border-radius: .7em;
+  padding: 1.1em 1.7em;
+  gap: .85em;
+  color: var(--fo-ink);
+  box-shadow: inset 0 0 3.5em rgba(0, 0, 0, .72), inset 0 .22em 0 rgba(251, 191, 36, .4);
+}
+
+.fo-stage h1 {
+  font-size: 1.9em;
+  font-weight: 900;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #1a1224;
+  border: .11em solid var(--fo-pink);
+  border-radius: .45em;
+  padding: .24em .9em;
+  margin: 0;
+  text-shadow: 0 0 .32em rgba(255, 42, 133, .8);
+  box-shadow: 0 0 .9em rgba(255, 42, 133, .35), inset 0 0 .5em rgba(34, 211, 238, .22);
+}
+
+.fo-stage .say {
+  background: #191222;
+  border: .12em solid var(--fo-pink);
+  border-radius: .65em;
+  padding: 1.2em 2em;
+  max-width: 88%;
+  box-shadow: 0 0 1.4em rgba(255, 42, 133, .3), 0 .5em 1.4em rgba(0, 0, 0, .6);
+}
+
+.fo-stage .say h1 {
+  font-size: 2.6em;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  color: #ffffff;
+  text-shadow: 0 0 .22em var(--fo-pink), 0 0 .55em rgba(34, 211, 238, .65);
+}
+
+.fo-stage .say p {
+  color: #fde68a;
+  font-size: 1.25em;
+  font-weight: 700;
+  margin: .45em 0 0;
+}
+
+.fo-stage .prompt {
+  font-size: 1.55em;
+  font-weight: 800;
+  line-height: 1.25;
+  max-width: 92%;
+  margin: 0;
+  padding: .42em 1.1em;
+  background: #1c1527;
+  color: #fff8eb;
+  border: .1em solid var(--fo-cyan);
+  border-left: .35em solid var(--fo-amber);
+  border-right: .35em solid var(--fo-amber);
+  border-radius: .45em;
+  box-shadow: 0 0 .85em rgba(34, 211, 238, .22), 0 .35em 1em rgba(0, 0, 0, .55);
+}
+
+.fo-stage .chips {
+  gap: .65em;
+  max-width: 92%;
+}
+
+.fo-stage .chip {
+  background: #1c1527;
+  border: .12em solid var(--c, var(--fo-cyan));
+  color: #ffffff;
+  font-size: 1.05em;
+  padding: .35em .8em;
+  box-shadow: 0 0 .55em color-mix(in srgb, var(--c, #22d3ee) 32%, transparent);
+}
+
+.fo-stage .chip.away {
+  opacity: 1;
+  background: #15101c;
+  border-style: dashed;
+  color: #d7cfe8;
+  box-shadow: none;
+}
+
+.fo-stage .vs {
+  display: flex;
+  gap: 1.6em;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: 96%;
+}
+
+/* Mic-stand divider */
+.fo-stage .vsword {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .35em;
+  font-weight: 900;
+  font-size: 1.15em;
+  letter-spacing: .08em;
+  color: #16101e;
+  background: var(--fo-amber);
+  border: .1em solid #fff3c4;
+  border-radius: 99px;
+  padding: .4em .55em;
+  margin: auto 0;
+  position: relative;
+  box-shadow: 0 0 .8em rgba(251, 191, 36, .45);
+}
+
+.fo-stage .vsword::before,
+.fo-stage .vsword::after {
+  content: '';
+  width: .16em;
+  height: 2.2em;
+  background: #94a3b8;
+  border-radius: 99px;
+}
+
+.fo-stage .vsword::before {
+  background: var(--fo-cyan);
+  box-shadow: 0 0 .45em var(--fo-cyan);
+}
+
+.fo-stage .vsword::after {
+  background: var(--fo-pink);
+  box-shadow: 0 0 .45em var(--fo-pink);
+}
+
+.fo-stage .ans {
+  flex: 1;
+  min-width: 0;
+  background: var(--fo-card);
+  border: .12em solid var(--fo-cyan);
+  border-radius: .65em;
+  padding: .95em 1.15em;
+  font-size: 1.45em;
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: .4em;
+  justify-content: center;
+  animation: pop .35s ease-out;
+  overflow-wrap: anywhere;
+  box-shadow: 0 .45em 1.2em rgba(0, 0, 0, .55), inset 0 .3em 1.4em rgba(251, 191, 36, .08);
+}
+
+.fo-stage .ans.right {
+  border-color: var(--fo-pink);
+}
+
+.fo-stage .ans.win {
+  background: #241930;
+  border-color: var(--fo-amber);
+  box-shadow: 0 0 1.4em rgba(251, 191, 36, .45), 0 0 .65em rgba(255, 42, 133, .45);
+}
+
+.fo-stage .ans .by {
+  font-size: .72em;
+  font-weight: 900;
+}
+
+.fo-stage .ans .votes {
+  font-size: .68em;
+  color: #e2e8f0;
+}
+
+.fo-stage .ans .sweep {
+  font-size: .68em;
+  color: var(--fo-amber);
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.fo-stage .lash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11em, 1fr));
+  gap: .7em;
+  width: min(52em, 96%);
+}
+
+.fo-stage .lash-card {
+  background: var(--fo-card);
+  border: .1em solid var(--fo-cyan);
+  border-radius: .5em;
+  padding: .65em .8em;
+  font-size: 1.05em;
+  font-weight: 800;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-wrap: anywhere;
+  box-shadow: 0 .3em .8em rgba(0, 0, 0, .45);
+}
+
+.fo-stage .lash-card:nth-child(even) {
+  border-color: var(--fo-pink);
+}
+
+.fo-stage .podium {
+  display: flex;
+  gap: 1.1em;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  max-width: 96%;
+  flex-wrap: nowrap;
+}
+
+.fo-stage .podium .ans {
+  flex: 1;
+  min-width: 0;
+  max-width: 17em;
+  font-size: 1.2em;
+  padding: .8em .95em;
+}
+
+.fo-stage .medal {
+  font-size: 1.45em;
+}
+
+.fo-stage .scores {
+  width: min(44em, 94%);
+  display: flex;
+  flex-direction: column;
+  gap: .42em;
+}
+
+.fo-stage .srow {
+  display: grid;
+  grid-template-columns: 10em 1fr 4.5em;
+  gap: .65em;
+  align-items: center;
+  font-weight: 800;
+  text-align: left;
+  font-size: .92em;
+  background: var(--fo-card);
+  border: .08em solid #3a2a4f;
+  border-radius: .45em;
+  padding: .28em .7em;
+  color: #ffffff;
+}
+
+.fo-stage .sname {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.fo-stage .sbar {
+  height: 1.05em;
+  background: #0d0a12;
+  border: .06em solid #413158;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.fo-stage .sbar div {
+  height: 100%;
+  border-radius: 99px;
+  transition: width .8s;
+}
+
+.fo-stage .spts {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--fo-amber);
+}
+
+.fo-stage .ask-progress {
+  background: #140f1c;
+  border: .08em solid var(--fo-pink);
+  box-shadow: 0 0 .8em rgba(255, 42, 133, .28);
+}
+
+.fo-stage .ask-chip {
+  color: #e4ddf5;
+  background: #251c34;
+}
+
+.fo-stage .ask-chip.done {
+  color: #091d22;
+  background: var(--fo-cyan);
+}
+
+/* ---------- Phone View ---------- */
+.fo-phone {
+  background-color: #14101a;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, .16), transparent 58%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 28px);
+  border: 2px solid #ff2a85;
+  border-radius: 18px;
+  padding: 18px 16px;
+  color: #faf7ff;
+  box-shadow: 0 0 24px rgba(255, 42, 133, .22), inset 0 0 24px rgba(0, 0, 0, .55);
+}
+
+.fo-phone .view h2 {
+  color: #22d3ee;
+  font-size: 26px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  text-shadow: 0 0 10px rgba(34, 211, 238, .4);
+}
+
+.fo-phone .view-text {
+  color: #fff8eb;
+  font-size: 18px;
+  background: #1e172a;
+  border-left: 4px solid #fbbf24;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.fo-phone input,
+.fo-phone textarea {
+  background: #0d0a12;
+  border: 2px solid #44335e;
+  color: #ffffff;
+  border-radius: 12px;
+  font-size: 17px;
+}
+
+.fo-phone input::placeholder,
+.fo-phone textarea::placeholder {
+  color: #b7aed0;
+}
+
+.fo-phone input:focus,
+.fo-phone textarea:focus {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, .22);
+}
+
+.fo-phone button.big {
+  background: #c91464;
+  color: #ffffff;
+  border: 2px solid #ff66ad;
+  border-radius: 14px;
+  box-shadow: 0 5px 0 #7a093b, 0 0 14px rgba(255, 42, 133, .35);
+  font-size: 18px;
+}
+
+.fo-phone button.big:active {
+  box-shadow: 0 2px 0 #7a093b;
+}
+
+.fo-phone button.ghost,
+.fo-phone button.ghost.sm {
+  background: #1d1629;
+  border: 2px solid #22d3ee;
+  color: #cffafe;
+  font-size: 15px;
+}
+
+.fo-phone .choice {
+  background: #1d1629;
+  border: 2px solid #463560;
+  color: #ffffff;
+  border-radius: 14px;
+  font-size: 17px;
+}
+
+.fo-phone .choice.on,
+.fo-phone .choice:active {
+  background: #33183b;
+  border-color: #ff2a85;
+  box-shadow: 0 0 14px rgba(255, 42, 133, .35);
+}
+
+.fo-phone .choice:disabled {
+  opacity: 1;
+  background: #17121f;
+  border-color: #2d233d;
+  color: #a9a1be;
+}
+
+.fo-phone .wait {
+  color: #fde68a;
+  font-size: 18px;
+}
+
+.fo-phone .spinner {
+  border-color: #36284d;
+  border-top-color: #22d3ee;
+}

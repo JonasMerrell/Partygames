@@ -8,7 +8,14 @@ const WIDTHS = [5, 14, 34];
 
 export default function (ctx) {
   const { h } = ctx;
-  addStyles();
+  if (!document.getElementById('sr-font')) {
+    document.head.append(h('link#sr-font', { rel: 'stylesheet',
+      href: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap' }));
+  }
+  if (!document.getElementById('sr-style')) {
+    document.head.append(h('link#sr-style', { rel: 'stylesheet', href: ctx.asset('style.css') }));
+  }
+  ctx.el.classList.add('sr-phone');
   let cur = null; // { phase, flush() } for the page being worked on
   let lastReact = 0;
 
@@ -241,64 +248,4 @@ function flood(g, x, y, hex) {
   }
   for (const k of grow) { const i = k * 4; d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; }
   g.putImageData(img, 0, 0);
-}
-
-function addStyles() {
-  if (!document.getElementById('sr-font')) {
-    document.head.append(Object.assign(document.createElement('link'), { id: 'sr-font', rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&display=swap' }));
-  }
-  if (document.getElementById('srp-css')) return;
-  const css = Object.assign(document.createElement('style'), { id: 'srp-css' });
-  css.textContent = `
-  .srp { --ink: #24305e; --hand: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
-    --marker: 'Permanent Marker', 'Patrick Hand', 'Comic Sans MS', cursive;
-    display: flex; flex-direction: column; gap: 12px; font-family: var(--hand); color: var(--ink);
-    background: repeating-linear-gradient(0deg, #d9e3f3 0 1px, transparent 1px 26px), #fbf8ef;
-    border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px #0006; }
-  .srp-title { font-family: var(--marker); font-weight: 400; font-size: 1.7em; margin: 0; }
-  .srp-text { font-size: 1.2em; margin: 0; }
-  .srp-text.dim { opacity: .7; }
-  .srp-note { margin: 0; color: #a2452b; }
-  .srp-img { width: 100%; border-radius: 6px; background: #fff; box-shadow: 0 4px 12px #0003; }
-  .srp-paper { background: #fff27a; padding: 10px; transform: rotate(-.6deg); box-shadow: 0 4px 12px #0002; }
-  .srp-field { width: 100%; background: transparent; border: 0; color: var(--ink); font-family: var(--hand);
-    font-size: 1.45em; min-height: 3.6em; resize: none; padding: 4px; outline: none; }
-  .srp-row { display: flex; gap: 10px; }
-  .srp-row > * { flex: 1; }
-  .srp-btn { font-family: var(--marker); font-size: 1.2em; background: #c43d26; color: #fff; border: 0; border-radius: 14px;
-    padding: 14px 16px; box-shadow: 0 5px 0 #9c3221; cursor: pointer; }
-  .srp-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #9c3221; }
-  .srp-btn.alt { background: #2f5bd8; box-shadow: 0 5px 0 #1c3a8f; }
-  .srp-btn.big { font-size: 1.6em; padding: 22px; }
-  .srp-timer { position: relative; height: 26px; border-radius: 99px; background: #e4e0d3; overflow: hidden; }
-  .srp-timer div { position: absolute; inset: 0 auto 0 0; background: #5ccf5c; transition: width .2s linear; }
-  .srp-timer.low div { background: #e8413c; }
-  .srp-timer span { position: absolute; inset: 0; text-align: center; font-weight: 700; line-height: 26px; }
-  .srp-timer.low span { animation: srp-pulse .5s infinite alternate; }
-  @keyframes srp-pulse { to { transform: scale(1.25); } }
-  .srp-prompt { background: #ffc2d6; padding: 8px 12px; transform: rotate(-.8deg); box-shadow: 0 3px 8px #0002;
-    display: flex; flex-direction: column; }
-  .srp-prompt b { font-size: 1.35em; line-height: 1.15; }
-  .srp-pad { width: 100%; aspect-ratio: 1; background: #fff; border-radius: 4px; touch-action: none;
-    box-shadow: 0 4px 14px #0003; cursor: crosshair; }
-  .srp-swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .srp-sw { aspect-ratio: 1; border-radius: 50%; border: 2px solid #0003; cursor: pointer; padding: 0; }
-  .srp-sw.on { outline: 3px solid var(--ink); outline-offset: 2px; }
-  .srp-tools { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
-  .srp-sizes { display: flex; gap: 4px; }
-  .srp-tool, .srp-size { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #c9c3b0; background: #fff;
-    font-size: 1.25em; display: grid; place-items: center; cursor: pointer; padding: 0; }
-  .srp-size span { display: block; border-radius: 50%; background: var(--ink); }
-  .srp-tool.on, .srp-size.on { border-color: var(--ink); background: #ffe9a8; }
-  .srp-tool.arm { border-color: #e8413c; background: #ffd0cc; }
-  .srp-wait { text-align: center; padding: 8vh 0; font-size: 1.4em; }
-  .srp-pencil { font-size: 3em; animation: srp-scribble 1s ease-in-out infinite; display: inline-block; }
-  @keyframes srp-scribble { 0%,100% { transform: translate(-10px, 0) rotate(-10deg); } 50% { transform: translate(10px, -6px) rotate(10deg); } }
-  .srp-reacts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-  .srp-react { font-size: 2.2em; aspect-ratio: 1; border-radius: 16px; border: 2px solid #c9c3b0; background: #fff; cursor: pointer; padding: 0; }
-  .srp-react.pop { animation: srp-pop .3s; }
-  @keyframes srp-pop { 50% { transform: scale(1.3); } }
-  `;
-  document.head.append(css);
 }

@@ -6,5 +6,6 @@
   "color": "#e4c77d",
   "minPlayers": 2,
   "maxPlayers": 8,
-  "music": "tense"
+  "music": "tense",
+  "dark": true
 }

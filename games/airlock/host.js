@@ -21,7 +21,10 @@ const GAMBLE_TIME = 20;
 
 export default async function (ctx) {
   const { h } = ctx;
-  injectCss();
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  document.head.append(css);
+  ctx.el.classList.add('al-stage');
+  await new Promise((r) => { css.onload = r; css.onerror = r; setTimeout(r, 1000); });
   try {
     const card = (role) => ctx.asset(`cards/${role}.png`);
 
@@ -549,60 +552,9 @@ export default async function (ctx) {
     }
 
   } finally {
-    document.getElementById('airlock-css')?.remove();
+    ctx.el.classList.remove('al-stage');
+    css.remove();
   }
 }
 
 const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
-function injectCss() {
-  document.getElementById('airlock-css')?.remove();
-  const css = Object.assign(document.createElement('style'), { id: 'airlock-css' });
-  css.textContent = `
-  .al-intro { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; max-width: 1200px; }
-  .al-intro h1 { font-size: 3.4em; letter-spacing: .03em; margin: 0; }
-  .al-intro .lead { font-size: 1.3em; max-width: 900px; margin: 0; }
-  .al-introcards { display: flex; gap: 2vw; }
-  .al-introcards img { height: 22vh; filter: drop-shadow(0 10px 24px #0008); }
-  .al-introcards img:first-child { transform: rotate(-8deg); }
-  .al-introcards img:last-child { transform: rotate(8deg); }
-  .al-rules { text-align: left; font-size: 1.05em; max-width: 1000px; margin: .4em 0; display: grid; gap: .3em; }
-  .al-opts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: .2em 0; }
-  .al-toggle-on { border-color: #3b82f6 !important; color: var(--fg) !important; background: color-mix(in srgb, #3b82f6 22%, var(--card)) !important; }
-  .al-toggle-grey { border-color: #9ca3af !important; color: var(--fg) !important; background: color-mix(in srgb, #9ca3af 16%, var(--card)) !important; }
-  .al-say { display: flex; flex-direction: column; align-items: center; gap: 2vh; }
-  .al-say h1 { font-size: 3.2em; }
-  .al-back { height: 34vh; animation: al-flip 1.6s ease-in-out infinite alternate; }
-  @keyframes al-flip { from { transform: perspective(800px) rotateY(-18deg); } to { transform: perspective(800px) rotateY(18deg); } }
-  .al-ship { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2vw; width: 100%; max-width: 1500px; align-items: stretch; }
-  .al-mod { background: var(--card); border: 3px solid var(--line); border-radius: 28px; padding: 2.5vh 1.5vw;
-    display: flex; flex-direction: column; gap: 1.5vh; min-height: 34vh; }
-  .al-mod h2 { font-size: 1.7em; margin: 0; }
-  .al-mod small { color: var(--dim); font-size: .55em; font-weight: 700; }
-  .al-people { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-content: flex-start; flex: 1; }
-  .al-chip { font-size: 1.05em; padding: 8px 18px; }
-  .al-crown { color: #ffd34d; font-size: 1.2em; }
-  .al-stat { color: var(--dim); margin: 0; font-size: .85em; }
-  .al-lock { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #ffd34d; font-weight: 900; letter-spacing: .2em; font-size: .8em; }
-  .al-lock img { height: 18vh; transition: transform .8s; }
-  .al-lock.open img { animation: al-spin 2s ease-in-out infinite; }
-  @keyframes al-spin { to { transform: rotate(360deg); } }
-  .al-go { animation: pop .4s ease-out both; }
-  .al-flash { background: #ffd34d; color: #120f1d; font-weight: 900; padding: .5em 1.2em; border-radius: 99px; animation: pop .3s ease-out; }
-  .al-last { color: #ffd34d; font-weight: 900; margin: 0; }
-  .al-reveal { display: flex; gap: 6vw; justify-content: center; }
-  .al-big { display: flex; flex-direction: column; align-items: center; animation: pop .5s ease-out; }
-  .al-big img { height: 42vh; filter: drop-shadow(0 10px 30px #000a); }
-  .al-big h2 { font-size: 2em; margin: .3em 0 0; }
-  .al-where { font-size: 1.3em; font-weight: 900; margin: 0; }
-  .al-result { font-size: 3em; }
-  .al-note { font-size: 1.25em; font-weight: 800; color: #ffd34d; margin: 0; }
-  .al-status { font-size: 1.05em; color: var(--dim); margin: 0; max-width: 1100px; }
-  .al-final { grid-template-columns: 1fr 1fr; }
-  .al-cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
-  .al-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 900; font-size: .8em; opacity: .55; }
-  .al-mini.won { opacity: 1; }
-  .al-mini img { height: 15vh; }
-  `;
-  document.head.append(css);
-}

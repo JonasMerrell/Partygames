@@ -2,7 +2,6 @@
 // turning its questions into phone views.
 import { Game, money, deedText } from './engine.js';
 import { BOARD, GROUPS } from './board.js';
-import { CSS } from './style.js';
 
 const LENGTHS = [
   { label: '⏱️ 30 minutes', value: 30 },
@@ -18,7 +17,25 @@ const TURN_TIMERS = [
 
 export default async function (ctx) {
   const { h } = ctx;
-  installCss();
+  const css = h('link', { id: 'orbit-estates-css', rel: 'stylesheet', href: ctx.asset('style.css') });
+  document.getElementById('orbit-estates-css')?.remove();
+  await new Promise((resolve) => {
+    css.addEventListener('load', resolve, { once: true });
+    css.addEventListener('error', resolve, { once: true });
+    setTimeout(resolve, 1500);
+    document.head.append(css);
+  });
+  ctx.el.classList.add('oe-stage');
+  try {
+    return await runOrbit(ctx);
+  } finally {
+    ctx.el.classList.remove('oe-stage');
+    css.remove();
+  }
+}
+
+async function runOrbit(ctx) {
+  const { h } = ctx;
   const players = ctx.connected;
   if (players.length < 2) return ctx.say('Not enough pilots', 'Orbit Estates needs at least 2 players.', 4000);
 
@@ -182,7 +199,7 @@ export default async function (ctx) {
         h('div.oe-logo.sm', ringArt(h), h('h1', 'Orbit Estates')),
         h('div.oe-dice' + (ui.rolling ? '.rolling' : ''), die(h, r1), die(h, r2)),
         h('div.oe-status', ui.status || (cur ? `${cur.token} ${cur.name}'s turn` : '')),
-        h('div.oe-feed', game.feed.slice(0, 5).map((f, k) => h('div', { style: { '--c': f.color || 'var(--dim)', opacity: 1 - k * 0.16 } }, f.text))),
+        h('div.oe-feed', game.feed.slice(0, 5).map((f) => h('div', { style: { '--c': f.color || '#f5f0e1' } }, f.text))),
       ]);
     const side = h('div.oe-side',
       h('div.oe-clock' + (game.lastRound ? '.last' : ''), game.lastRound ? '⏰ Last round' : left == null ? `Round ${game.round}` : `⏱️ ${fmt(left)} left · round ${game.round}`),
@@ -272,9 +289,4 @@ function die(h, n) {
 
 function ringArt(h) {
   return h('div.oe-ring', h('div.oe-ring-planet'), h('div.oe-ring-band'));
-}
-
-function installCss() {
-  document.getElementById('orbit-estates-css')?.remove();
-  document.head.append(Object.assign(document.createElement('style'), { id: 'orbit-estates-css', textContent: CSS }));
 }

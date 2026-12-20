@@ -6,5 +6,6 @@
   "minPlayers": 5,
   "maxPlayers": 10,
   "music": "think",
-  "inspiredBy": "Secret Hitler"
+  "inspiredBy": "Secret Hitler",
+  "dark": true
 }

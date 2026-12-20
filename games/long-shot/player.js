@@ -2,11 +2,14 @@
 // Every other view falls through to the standard Party Hall screen.
 export default function (ctx) {
   const { h } = ctx;
-  injectCss();
-  document.body.style.setProperty('--accent', '#ffc94d');
+  if (!document.getElementById('long-shot-style')) {
+    document.head.append(h('link#long-shot-style', { rel: 'stylesheet', href: ctx.asset('style.css') }));
+  }
+  ctx.el.classList.add('ls-phone');
+  document.body.style.setProperty('--accent', '#f59e0b');
   ctx.on('view', (view) => {
     // The shell resets the accent after each view; put the game's gold back.
-    queueMicrotask(() => { if (!view?.color) document.body.style.setProperty('--accent', '#ffc94d'); });
+    queueMicrotask(() => { if (!view?.color) document.body.style.setProperty('--accent', '#f59e0b'); });
     if (view?.keypad && view.ask) keypad(view);
     else if (view?.bet && view.ask) betSlip(view);
     else ctx.renderView(view);
@@ -106,43 +109,5 @@ export default function (ctx) {
 
   function put(el, ...kids) {
     el.replaceChildren(...kids.filter((k) => k != null && k !== false && k !== ''));
-  }
-
-  function injectCss() {
-    document.getElementById('long-shot-phone-css')?.remove();
-    const css = Object.assign(document.createElement('style'), { id: 'long-shot-phone-css' });
-    css.textContent = `
-    .lsp-display { display: flex; align-items: baseline; justify-content: center; gap: .3em; background: var(--bg2);
-      border: 2px solid var(--line); border-radius: 16px; padding: 10px 14px; min-height: 2.6em; }
-    .lsp-num { font-size: 2.4em; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .lsp-num.empty { opacity: .3; }
-    .lsp-unit { color: var(--dim); font-weight: 800; }
-    .lsp-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .lsp-key { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 0; font-size: 1.6em; font-weight: 900; cursor: pointer; touch-action: manipulation; }
-    .lsp-key:active { background: var(--accent); color: #120f1d; }
-    .lsp-key.fn { color: var(--dim); }
-    .lsp-key.wide { grid-column: 1 / -1; padding: 10px 0; font-size: 1.1em; }
-    .lsp-key:disabled { opacity: .25; cursor: default; }
-    .lsp-help { margin: 0; }
-    .lsp-hint { margin: 0; color: var(--dim); font-size: .95em; }
-    .lsp-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .lsp-tabs button, .lsp-amts button { background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 10px 6px; font-weight: 800; cursor: pointer; }
-    .lsp-tabs button.on, .lsp-amts button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 25%, var(--card)); }
-    .lsp-amts { display: flex; flex-wrap: wrap; gap: 8px; }
-    .lsp-amts button { flex: 1 0 22%; }
-    .lsp-slots { display: flex; flex-direction: column; gap: 8px; }
-    .lsp-slot { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 10px; align-items: center; text-align: left;
-      background: #12301f; border: 2px solid #ffffff22; border-radius: 14px; padding: 12px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
-    .lsp-slot.under { background: #2e1820; }
-    .lsp-slot.on { border-color: var(--accent); }
-    .lsp-odds { background: var(--accent); color: #120f1d; border-radius: 99px; text-align: center; font-weight: 900; padding: 2px 0; }
-    .lsp-slot.under .lsp-odds { background: #ff6b5d; }
-    .lsp-val { font-size: 1.15em; overflow-wrap: anywhere; }
-    .lsp-val small { color: var(--dim); font-weight: 700; }
-    .lsp-marks { display: flex; gap: 4px; }
-    .lsp-chip { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px dashed #fff9; }
-    .lsp-stake { background: #fff; color: #120f1d; border-radius: 99px; padding: 0 8px; font-weight: 900; }
-    `;
-    document.head.append(css);
   }
 }

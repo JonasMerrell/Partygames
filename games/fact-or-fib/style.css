@@ -1,0 +1,326 @@
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Share+Tech+Mono&display=swap');
+
+/* ---------- TV Stage: Electric Arcade Buzzer ---------- */
+.game > .stage.ff-stage {
+  --ff-cobalt: #0c1438;
+  --ff-panel: #111c4d;
+  --ff-emerald: #10b981;
+  --ff-emerald-fill: #047857;
+  --ff-ruby: #f43f5e;
+  --ff-ruby-fill: #be123c;
+  --ff-led: #fde047;
+  --ff-cyan: #38bdf8;
+  --ff-ink: #f8fafc;
+  --ff-muted: #cbd5e1;
+  --ff-display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --ff-mono: "Share Tech Mono", ui-monospace, "Courier New", monospace;
+
+  background-color: var(--ff-cobalt);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 50% 15%, rgba(56, 189, 248, .14) 0%, transparent 70%),
+    radial-gradient(circle at 18% 85%, rgba(16, 185, 129, .14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(244, 63, 94, .14) 0%, transparent 45%),
+    repeating-linear-gradient(-35deg, rgba(56, 189, 248, .055) 0 12px, transparent 12px 28px);
+  border: 3px solid #2b3f8a;
+  border-top: 6px solid var(--ff-cyan);
+  border-bottom: 6px solid var(--ff-led);
+  border-radius: 1em;
+  padding: 1.2em 1.8em 2.4em;
+  gap: 1.8vh;
+  color: var(--ff-ink);
+  font-family: var(--ff-display);
+  box-shadow: inset 0 0 80px rgba(4, 7, 24, .7);
+}
+
+.ff-stage .say h1 {
+  font-family: var(--ff-display);
+  font-size: 3.3em;
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--ff-led);
+  text-shadow: 0 .09em 0 #1e1b4b, 0 0 .45em rgba(253, 224, 71, .4);
+}
+.ff-stage .say p {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--ff-cyan);
+}
+
+.ff-stage h1 {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  color: var(--ff-ink);
+  margin: 0;
+}
+
+/* LED Dot-Matrix Counter */
+.ff-stage .ff-num {
+  display: inline-block;
+  font-family: var(--ff-mono);
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: .18em;
+  color: var(--ff-led);
+  background: #060b21;
+  border: 2px solid var(--ff-cyan);
+  border-radius: .35em;
+  padding: .25em 1.1em;
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, .25), 0 0 14px rgba(56, 189, 248, .25);
+}
+
+.ff-stage .ff-s {
+  font-size: 2.3em;
+  line-height: 1.18;
+  max-width: 1280px;
+  color: var(--ff-ink);
+  background: var(--ff-panel);
+  border: 2px solid #2e4394;
+  border-radius: .6em;
+  padding: .6em 1em;
+  margin: 0;
+  box-shadow: 0 .35em .8em rgba(4, 7, 24, .55);
+  animation: pop .3s ease-out;
+}
+
+/* Emerald FACT vs Ruby FIB Neon Split */
+.ff-stage .ff-opts {
+  display: flex;
+  gap: 2.6vw;
+  justify-content: center;
+}
+.ff-stage .ff-opt,
+.ff-stage .ff-verdict {
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  border-radius: .55em;
+}
+.ff-stage .ff-opt {
+  font-size: 1.85em;
+  padding: .55em 1.8em;
+  min-width: 6.5em;
+}
+.ff-stage .ff-t {
+  background: var(--ff-emerald-fill);
+  color: #ffffff;
+  border: 4px solid var(--ff-emerald);
+  box-shadow: 0 .25em 0 #022c22, 0 0 32px rgba(16, 185, 129, .45);
+}
+.ff-stage .ff-f {
+  background: var(--ff-ruby-fill);
+  color: #ffffff;
+  border: 4px solid var(--ff-ruby);
+  box-shadow: 0 .25em 0 #4c0519, 0 0 32px rgba(244, 63, 94, .45);
+}
+.ff-stage .ff-verdict {
+  font-size: 2.7em;
+  padding: .28em 1.25em;
+  animation: pop .4s ease-out;
+}
+
+.ff-stage .ff-why {
+  color: #e2e8f0;
+  background: #0e1742;
+  border-left: 5px solid var(--ff-cyan);
+  border-radius: .35em;
+  padding: .45em .9em;
+  font-size: 1.15em;
+  font-weight: 600;
+  max-width: 1120px;
+  margin: 0;
+}
+
+/* LED Dot-Matrix Speed & Streak Readouts */
+.ff-stage .ff-fast {
+  display: flex;
+  gap: .65em;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-family: var(--ff-mono);
+  font-weight: 700;
+  font-size: 1.05em;
+}
+.ff-stage .ff-fast span {
+  background: #060b21;
+  border: 2px solid #2b3f8a;
+  border-radius: .4em;
+  padding: .28em .75em;
+  box-shadow: inset 0 0 10px rgba(56, 189, 248, .18);
+}
+
+/* Scoreboard */
+.ff-stage .ff-scores {
+  width: min(1040px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: .45em;
+}
+.ff-stage .ff-srow {
+  display: grid;
+  grid-template-columns: 9em 1fr 4.5em;
+  gap: .8em;
+  align-items: center;
+  background: var(--ff-panel);
+  border: 2px solid #2b3f8a;
+  border-radius: .45em;
+  padding: .35em .8em;
+  font-size: 1.05em;
+  font-weight: 700;
+  text-align: left;
+}
+.ff-stage .ff-sname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ff-ink);
+}
+.ff-stage .ff-sbar {
+  height: 1.25em;
+  background: #060b21;
+  border: 1px solid #2b3f8a;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.ff-stage .ff-sbar div {
+  height: 100%;
+  border-radius: 999px;
+}
+.ff-stage .ff-srow > span:last-child {
+  text-align: right;
+  font-family: var(--ff-mono);
+  color: var(--ff-led);
+}
+
+.ff-stage .ask-progress {
+  background: #060b21;
+  border: 2px solid var(--ff-cyan);
+}
+.ff-stage .ask-chip {
+  font-family: var(--ff-mono);
+  color: #cbd5e1;
+  background: #142159;
+  font-size: .78em;
+}
+.ff-stage .ask-chip.done {
+  color: #041e15;
+  background: var(--ff-emerald);
+}
+
+/* ---------- Phone View: Electric Arcade Buzzer ---------- */
+body.phone:has(.ff-phone) {
+  background: radial-gradient(circle at 50% 0%, #162463 0%, #0c1438 75%);
+  color: #f8fafc;
+}
+body.phone:has(.ff-phone) .top {
+  border-bottom: 2px solid #2b3f8a;
+}
+body.phone:has(.ff-phone) .top .code,
+body.phone:has(.ff-phone) .top .link {
+  color: #cbd5e1;
+}
+
+.ff-phone {
+  --ff-cobalt: #0c1438;
+  --ff-panel: #111c4d;
+  --ff-emerald: #10b981;
+  --ff-emerald-fill: #047857;
+  --ff-ruby: #f43f5e;
+  --ff-ruby-fill: #be123c;
+  --ff-led: #fde047;
+  --ff-cyan: #38bdf8;
+  --ff-display: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --ff-mono: "Share Tech Mono", ui-monospace, "Courier New", monospace;
+
+  background-color: var(--ff-cobalt);
+  background-image: repeating-linear-gradient(-35deg, rgba(56, 189, 248, .06) 0 10px, transparent 10px 24px);
+  border: 2px solid #2b3f8a;
+  border-top: 5px solid var(--ff-cyan);
+  border-bottom: 5px solid var(--ff-led);
+  border-radius: 18px;
+  padding: 18px 16px;
+  color: #f8fafc;
+  font-family: var(--ff-display);
+  font-size: 17px;
+  box-shadow: 0 12px 30px rgba(4, 7, 24, .6);
+}
+.ff-phone .view h2 {
+  font-family: var(--ff-mono);
+  font-size: 24px;
+  letter-spacing: .08em;
+  color: var(--ff-led);
+  background: #060b21;
+  border: 2px solid #2b3f8a;
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  margin: 0;
+}
+.ff-phone .view-text {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8fafc;
+  background: var(--ff-panel);
+  border: 2px solid #2e4394;
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 1.35;
+}
+.ff-phone .choices {
+  gap: 14px;
+}
+.ff-phone .choice {
+  font-family: var(--ff-display);
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-align: center;
+  padding: 20px 18px;
+  border-radius: 16px;
+  color: #ffffff;
+  background: #172563;
+  border: 3px solid var(--ff-cyan);
+}
+.ff-phone .choice:first-child {
+  background: var(--ff-emerald-fill);
+  border-color: var(--ff-emerald);
+  box-shadow: 0 6px 0 #022c22, 0 0 18px rgba(16, 185, 129, .35);
+}
+.ff-phone .choice:last-child {
+  background: var(--ff-ruby-fill);
+  border-color: var(--ff-ruby);
+  box-shadow: 0 6px 0 #4c0519, 0 0 18px rgba(244, 63, 94, .35);
+}
+.ff-phone .choice:active {
+  transform: translateY(3px);
+}
+.ff-phone button.big {
+  background: var(--ff-led);
+  color: #141002;
+  font-family: var(--ff-display);
+  font-weight: 700;
+  font-size: 19px;
+  text-transform: uppercase;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #854d0e;
+}
+.ff-phone button.ghost {
+  background: #060b21;
+  border: 2px solid var(--ff-cyan);
+  color: #f8fafc;
+  font-size: 15px;
+}
+.ff-phone .wait {
+  font-family: var(--ff-mono);
+  color: #e2e8f0;
+  font-size: 18px;
+  padding: 6vh 0;
+}
+.ff-phone .spinner {
+  border-color: #1e2d6b;
+  border-top-color: var(--ff-led);
+}

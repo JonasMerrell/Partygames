@@ -15,10 +15,16 @@ const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 
 export default async function (ctx) {
   const { h } = ctx;
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  const loaded = new Promise((resolve) => { css.onload = resolve; css.onerror = resolve; });
+  document.head.append(css);
+  ctx.el.classList.add('gl-stage');
+  try {
+  await loaded;
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
   const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
   const players = ctx.connected;
-  if (players.length < 3) return ctx.say('Not enough players', 'Gallery of Lies needs at least 3 people.', 5000);
+  if (players.length < 3) return await ctx.say('Not enough players', 'Gallery of Lies needs at least 3 people.', 5000);
 
   await ctx.say('Gallery of Lies', 'Tonight\'s exhibition is painted by you.', 3500);
 
@@ -178,6 +184,10 @@ export default async function (ctx) {
   const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
   ctx.show('all', { title: 'The gallery is closing', wait: `${winners.join(' & ')} won.` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'artist and forger of the year', 7000);
+  } finally {
+    css.remove();
+    ctx.el.classList.remove('gl-stage');
+  }
 }
 
 async function scoreboard(ctx, score, title, ms) {
@@ -190,26 +200,3 @@ async function scoreboard(ctx, score, title, ms) {
       h('span', s)))));
   await ctx.sleep(ms);
 }
-
-document.getElementById('gallery-of-lies-css')?.remove();
-document.head.append(Object.assign(document.createElement('style'), { id: 'gallery-of-lies-css', textContent: `
-  .gl-row { display: flex; gap: 4vw; align-items: center; justify-content: center; width: 100%; text-align: left; }
-  .gl-frame { background: linear-gradient(135deg, #c9a24a, #7a5a1c); padding: 18px; border-radius: 6px;
-    box-shadow: 0 20px 60px #0008, inset 0 0 0 4px #e9cf8a; flex: none; }
-  .gl-frame img { display: block; width: min(42vw, 62vh); aspect-ratio: 1; background: #fff; }
-  .gl-dim { color: var(--dim); }
-  .gl-placards { display: flex; flex-direction: column; gap: 12px; }
-  .gl-placard { background: #f3ead3; color: #2b2112; border-radius: 6px; padding: 12px 18px; font-weight: 800;
-    font-family: Georgia, 'Times New Roman', serif; box-shadow: 0 4px 0 #b8a77d; animation: pop .3s ease-out; }
-  .gl-big { font-size: 1.8em; }
-  .gl-reveal { display: flex; flex-direction: column; gap: 16px; font-size: 1.2em; }
-  .gl-verdict { font-weight: 900; font-size: 1.2em; padding: 10px 16px; border-radius: 14px; }
-  .gl-true { background: #5df08a; color: #10301a; }
-  .gl-fake { background: #ff5d73; color: #3a0d15; }
-  .gl-likes { font-weight: 800; color: #ff8fb1; font-size: 1.05em; }
-  .gl-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .gl-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .gl-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .gl-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .gl-sbar div { height: 100%; border-radius: 99px; }
-` }));

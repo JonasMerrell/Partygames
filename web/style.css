@@ -334,6 +334,515 @@ body.tv.home main#app { background: linear-gradient(180deg, #fbfaf7, #f3efe7); p
 .lobby.lobby-codswallop .chip { background: #fdf8ee; border: 2px dashed #5a4630; color: #1f1710; border-radius: 6px; box-shadow: 3px 3px 0 rgba(31,23,16,.2); }
 .lobby.lobby-codswallop button.big { background: #9e1f24; color: #fdf8ee; border: 2px solid #1f1710; border-radius: 6px; box-shadow: 4px 4px 0 #1f1710; }
 .lobby.lobby-codswallop button.ghost { border: 2px dashed #5a4630; color: #1f1710; border-radius: 6px; background: rgba(255,250,240,.6); }
+
+/* 14. Face-Off — Neon Comedy Club */
+.lobby.lobby-face-off {
+  background-color: #130f18;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 50% -6%, rgba(251, 191, 36, .24) 0%, transparent 65%),
+    radial-gradient(circle at 14% 12%, rgba(255, 42, 133, .16) 0%, transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(34, 211, 238, .16) 0%, transparent 42%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .035) 0 2px, transparent 2px 34px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 68px);
+  color: #faf7ff;
+  border: 4px solid #ff2a85;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, .7), 0 0 24px rgba(255, 42, 133, .28);
+}
+.lobby.lobby-face-off .sub, .lobby.lobby-face-off .inspired { color: #fde68a; }
+.lobby.lobby-face-off .roomcode { color: #22d3ee; text-shadow: 0 0 18px rgba(34, 211, 238, .65), 0 0 32px rgba(255, 42, 133, .45); }
+.lobby.lobby-face-off .chip { background: #1b1424; border: 2px solid var(--c, #22d3ee); color: #ffffff; box-shadow: 0 0 12px color-mix(in srgb, var(--c, #22d3ee) 32%, transparent); }
+.lobby.lobby-face-off .chip.away { opacity: 1; background: #15101c; border-style: dashed; color: #d7cfe8; }
+.lobby.lobby-face-off .chip .x { color: #e2d9f3; opacity: .85; }
+.lobby.lobby-face-off button.big { background: #c91464; color: #ffffff; border: 2px solid #ff66ad; box-shadow: 0 5px 0 #7a093b, 0 0 18px rgba(255, 42, 133, .4); }
+.lobby.lobby-face-off button.ghost { background: #191222; border-color: #22d3ee; color: #cffafe; }
+
+/* 15. Tall Tales — 1970s Game Show Studio */
+.lobby.lobby-tall-tales {
+  background-color: #241811;
+  background-image:
+    radial-gradient(ellipse 72% 48% at 50% 10%, rgba(249, 115, 22, .2) 0%, transparent 65%),
+    repeating-linear-gradient(90deg, rgba(255, 210, 155, .03) 0 3px, rgba(0, 0, 0, .09) 3px 12px);
+  color: #fffbeb;
+  font-family: "Trebuchet MS", "Gill Sans", "Arial Black", sans-serif;
+  border: 6px solid #5c3419;
+  outline: 4px dotted #fde047;
+  outline-offset: -10px;
+  box-shadow: inset 0 0 0 3px #f97316, inset 0 0 50px rgba(0, 0, 0, .65);
+}
+.lobby.lobby-tall-tales .sub, .lobby.lobby-tall-tales .inspired { color: #fde68a; }
+.lobby.lobby-tall-tales .roomcode { color: #fde047; font-family: "Cooper Black", "Arial Black", Georgia, serif; text-shadow: 3px 3px 0 #9a3412, 6px 6px 0 #120904; }
+.lobby.lobby-tall-tales .chip { background: #fff5db; border: 3px solid #eab308; border-radius: 10px; color: #24160b; box-shadow: 0 4px 0 #92400e; }
+.lobby.lobby-tall-tales .chip.away { opacity: 1; background: #342116; border-style: dashed; color: #f5dfb8; box-shadow: none; }
+.lobby.lobby-tall-tales .chip .x { color: #5c3419; opacity: .85; }
+.lobby.lobby-tall-tales button.big { background: #f97316; color: #1a0c04; border: 2px solid #fde047; border-radius: 12px; box-shadow: 0 5px 0 #9a3412; }
+.lobby.lobby-tall-tales button.ghost { background: #342116; border-color: #eab308; color: #fef3c7; }
+
+/* 16. Gallery of Lies — Sunlit Art Museum */
+.lobby.lobby-gallery-of-lies {
+  background-color: #f4efe6;
+  background-image:
+    radial-gradient(ellipse 75% 55% at 32% 12%, rgba(255, 252, 240, .88) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 86% 88%, rgba(206, 187, 154, .32) 0%, transparent 60%);
+  color: #1e1812;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  border: 4px solid #b89146;
+  border-bottom: 10px solid #8c1d24;
+  box-shadow: inset 0 0 0 2px #8c1d24, inset 0 0 40px rgba(90, 68, 38, .15);
+}
+.lobby.lobby-gallery-of-lies h2 { color: #1e1812; }
+.lobby.lobby-gallery-of-lies .sub, .lobby.lobby-gallery-of-lies .inspired { color: #423326; font-style: italic; }
+.lobby.lobby-gallery-of-lies .roomcode { color: #8c1d24; text-shadow: 2px 2px 0 #fffdf8; border-bottom: 3px solid #b89146; padding-bottom: .04em; }
+.lobby.lobby-gallery-of-lies .qr img { border: 5px solid #b89146; border-radius: 8px; }
+.lobby.lobby-gallery-of-lies .chip { background: #e2c778; border: 2px solid #8f6d24; border-radius: 8px; color: #1c1408; box-shadow: 0 3px 0 #7a5a18; }
+.lobby.lobby-gallery-of-lies .chip.away { opacity: 1; background: #e9e1d2; border-style: dashed; color: #2e241b; box-shadow: none; }
+.lobby.lobby-gallery-of-lies .chip .x { color: #2b2116; opacity: .85; }
+.lobby.lobby-gallery-of-lies button.big { background: #8c1d24; color: #fffaf0; border: 2px solid #c9a24a; border-radius: 10px; box-shadow: 0 5px 0 #581015; }
+.lobby.lobby-gallery-of-lies button.ghost { background: #fffdf8; border: 2px solid #8f6d24; color: #1e1812; border-radius: 10px; }
+
+/* 17. Sketchy Rumours — Spiral Sketchbook */
+.lobby.lobby-sketchy-rumours {
+  background-color: #faf6eb;
+  background-image: radial-gradient(circle, #c9bfa4 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  color: #1b2447;
+  font-family: "Patrick Hand", "Comic Sans MS", "Chalkboard SE", cursive;
+  border: 3px solid #c9bea0;
+  border-left: 22px solid #e7dec6;
+  box-shadow: inset 3px 0 0 #e8553e, inset 0 0 50px rgba(182, 168, 134, .32);
+}
+.lobby.lobby-sketchy-rumours h2 { color: #1b2447; }
+.lobby.lobby-sketchy-rumours .sub, .lobby.lobby-sketchy-rumours .inspired { color: #303c6b; }
+.lobby.lobby-sketchy-rumours .roomcode { color: #b92b18; text-shadow: 3px 3px 0 #fff394; transform: rotate(-1.5deg); }
+.lobby.lobby-sketchy-rumours .qr img { border: 4px solid #ffffff; box-shadow: 0 6px 16px rgba(27, 36, 71, .22); }
+.lobby.lobby-sketchy-rumours .chip { background: #fff394; border: 2px solid #1b2447; border-radius: 8px; color: #1b2447; box-shadow: 3px 3px 0 rgba(27, 36, 71, .22); }
+.lobby.lobby-sketchy-rumours .chip.away { opacity: 1; background: #ebe4d1; border-style: dashed; color: #2b355c; box-shadow: none; }
+.lobby.lobby-sketchy-rumours .chip .x { color: #1b2447; opacity: .85; }
+.lobby.lobby-sketchy-rumours button.big { background: #c43d26; color: #ffffff; border: 2px solid #1b2447; border-radius: 12px; box-shadow: 0 5px 0 #8a2616; }
+.lobby.lobby-sketchy-rumours button.ghost { background: #fffdf6; border: 2px solid #1b2447; color: #1b2447; border-radius: 12px; }
+
+/* 18. Bracket Brawl — Fight-Night Arena */
+.lobby.lobby-bracket-brawl {
+  background: radial-gradient(ellipse 75% 50% at 50% 10%, rgba(251, 191, 36, .16) 0%, transparent 70%),
+              repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 48px),
+              #0b1020;
+  color: #f8fafc;
+  font-family: "Barlow Condensed", "Arial Narrow", "Trebuchet MS", sans-serif;
+  border: 4px solid #2c3b6b;
+  border-top: 8px solid #fbbf24;
+  border-bottom: 8px solid #e11d48;
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, .65);
+}
+.lobby.lobby-bracket-brawl .sub, .lobby.lobby-bracket-brawl .inspired { color: #cbd5e1; }
+.lobby.lobby-bracket-brawl h2 { font-family: "Alfa Slab One", "Rockwell", Impact, serif; font-weight: 400; color: #fbbf24; letter-spacing: .03em; }
+.lobby.lobby-bracket-brawl .roomcode {
+  font-family: "Alfa Slab One", "Rockwell", Impact, serif; font-weight: 400;
+  color: #fbbf24; background: #9f1239; border: 3px solid #fbbf24; border-radius: 10px;
+  padding: .08em .3em; text-shadow: 0 4px 0 #450a0a;
+}
+.lobby.lobby-bracket-brawl .chip { background: color-mix(in srgb, var(--c) 20%, #131b35); color: #f8fafc; border-radius: 8px; }
+.lobby.lobby-bracket-brawl button.big { background: #fbbf24; color: #140f04; border: 2px solid #ffffff; box-shadow: 0 5px 0 #78350f; text-transform: uppercase; }
+.lobby.lobby-bracket-brawl button.ghost { border-color: #fbbf24; color: #f8fafc; background: rgba(19, 27, 53, .8); }
+
+/* 19. Crowd Read — Mid-Century Spy Lounge */
+.lobby.lobby-crowd-read {
+  background-color: #12262b;
+  background-image: radial-gradient(circle at 50% 20%, rgba(159, 180, 103, .16) 0%, transparent 60%),
+                    radial-gradient(circle, rgba(244, 239, 228, .08) 1.5px, transparent 1.5px);
+  background-size: auto, 20px 20px;
+  color: #f4efe4;
+  font-family: "Space Grotesk", "Futura", "Trebuchet MS", sans-serif;
+  border: 4px solid #355054;
+  border-top: 10px solid #9fb467;
+  border-bottom: 6px solid #f25f5c;
+}
+.lobby.lobby-crowd-read .sub, .lobby.lobby-crowd-read .inspired { color: #d5cfc0; }
+.lobby.lobby-crowd-read h2 { font-family: "Josefin Sans", "Futura", sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #9fb467; }
+.lobby.lobby-crowd-read .roomcode {
+  font-family: "Josefin Sans", "Futura", sans-serif;
+  color: #f4efe4; background: #0c1a1e; border: 4px solid #f25f5c; outline: 2px solid #9fb467;
+  outline-offset: 3px; border-radius: 999px; padding: .08em .38em;
+}
+.lobby.lobby-crowd-read .chip { background: #173036; color: #f4efe4; border-radius: 8px 8px 4px 4px; }
+.lobby.lobby-crowd-read button.big { background: #f25f5c; color: #140909; border: 2px solid #f4efe4; box-shadow: 0 5px 0 #7f1d1d; text-transform: uppercase; }
+.lobby.lobby-crowd-read button.ghost { border-color: #9fb467; color: #f4efe4; background: #0d1d21; }
+
+/* 20. Fact or Fib — Electric Arcade Buzzer */
+.lobby.lobby-fact-or-fib {
+  background-color: #0c1438;
+  background-image: radial-gradient(circle at 20% 80%, rgba(16, 185, 129, .16) 0%, transparent 45%),
+                    radial-gradient(circle at 80% 80%, rgba(244, 63, 94, .16) 0%, transparent 45%),
+                    repeating-linear-gradient(-35deg, rgba(56, 189, 248, .055) 0 12px, transparent 12px 28px);
+  color: #f8fafc;
+  font-family: "Chakra Petch", "Trebuchet MS", sans-serif;
+  border: 4px solid #2b3f8a;
+  border-top: 8px solid #38bdf8;
+  border-bottom: 8px solid #fde047;
+}
+.lobby.lobby-fact-or-fib .sub, .lobby.lobby-fact-or-fib .inspired { color: #cbd5e1; }
+.lobby.lobby-fact-or-fib h2 { color: #fde047; font-style: italic; text-transform: uppercase; letter-spacing: .04em; }
+.lobby.lobby-fact-or-fib .roomcode {
+  font-family: "Share Tech Mono", ui-monospace, monospace;
+  color: #fde047; background: #060b21; border: 3px solid #38bdf8; border-radius: 10px;
+  padding: .08em .3em; box-shadow: 0 0 22px rgba(56, 189, 248, .35);
+}
+.lobby.lobby-fact-or-fib .chip { background: #111c4d; color: #f8fafc; border-radius: 10px; }
+.lobby.lobby-fact-or-fib button.big { background: #047857; color: #ffffff; border: 3px solid #10b981; box-shadow: 0 5px 0 #022c22; text-transform: uppercase; }
+.lobby.lobby-fact-or-fib button.ghost { border-color: #f43f5e; color: #ffffff; background: #be123c; }
+
+/* 21. Blanktastic — Tabletop Card Parlour */
+.lobby.lobby-blanktastic {
+  background: radial-gradient(ellipse 75% 60% at 50% 42%, rgba(34, 102, 74, .48) 0%, transparent 72%), #11382a;
+  color: #fbf8f1;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  border: 6px solid #2c1d11;
+  outline: 3px solid #c9972c;
+  outline-offset: -10px;
+  box-shadow: inset 0 0 70px rgba(4, 18, 13, .75);
+}
+.lobby.lobby-blanktastic .sub, .lobby.lobby-blanktastic .inspired { color: #d6e4dc; }
+.lobby.lobby-blanktastic h2 { font-family: "Fraunces", Georgia, serif; color: #f5c451; }
+.lobby.lobby-blanktastic .roomcode {
+  font-family: "Fraunces", Georgia, serif;
+  color: #15161a; background: #fbf8f1; border: 4px solid #c9972c; border-radius: 14px;
+  padding: .08em .34em; box-shadow: 0 6px 0 #071912;
+}
+.lobby.lobby-blanktastic .chip { background: #fbf8f1; color: #15161a; border: 3px solid #c9972c; border-left: 10px solid var(--c); border-radius: 12px; }
+.lobby.lobby-blanktastic .chip .x { color: #15161a; opacity: .75; }
+.lobby.lobby-blanktastic button.big { background: #f5c451; color: #15161a; border: 2px solid #ffffff; box-shadow: 0 5px 0 #694b0c; font-family: "Fraunces", Georgia, serif; }
+.lobby.lobby-blanktastic button.ghost { border-color: #c9972c; color: #fbf8f1; background: #0b261c; }
+
+/* 22. Hard Sell — Late-Night Infomercial */
+.lobby.lobby-hard-sell {
+  background: linear-gradient(155deg, #15216e 0%, #1a1045 55%, #300f52 100%);
+  color: #f8fafc;
+  font-family: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  border: 4px solid #3c2685;
+  border-top: 8px solid #22d3ee;
+  border-bottom: 8px solid #ec4899;
+}
+.lobby.lobby-hard-sell .sub, .lobby.lobby-hard-sell .inspired { color: #e2e8f0; }
+.lobby.lobby-hard-sell h2 { font-family: "Archivo Black", Impact, sans-serif; font-style: italic; text-transform: uppercase; color: #fde047; }
+.lobby.lobby-hard-sell .roomcode {
+  font-family: "Archivo Black", Impact, sans-serif; font-style: italic;
+  color: #18102e; background: #fde047; border: 4px solid #18102e; border-radius: 10px;
+  padding: .06em .32em; box-shadow: 6px 6px 0 #be185d;
+}
+.lobby.lobby-hard-sell .chip { background: #120a33; color: #f8fafc; border-bottom: 4px solid #22d3ee; border-radius: 10px; }
+.lobby.lobby-hard-sell button.big { background: #fde047; color: #18102e; border: 3px solid #18102e; box-shadow: 0 5px 0 #be185d; font-family: "Archivo Black", Impact, sans-serif; font-style: italic; text-transform: uppercase; }
+.lobby.lobby-hard-sell button.ghost { border-color: #22d3ee; color: #f8fafc; background: #120a33; }
+
+/* 23. Hire Wire — 1980s Corporate Memo */
+.lobby.lobby-hire-wire {
+  background:
+    repeating-linear-gradient(0deg, transparent 0, transparent 1.75em, rgba(15, 76, 92, .08) 1.75em, rgba(15, 76, 92, .08) calc(1.75em + 1px)),
+    radial-gradient(ellipse at 50% 15%, #f9efd9 0%, #f3e5c8 68%, #e4cfa4 100%);
+  color: #1b1f2e; font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  border: 4px solid #8c734b; border-top: 10px solid #0f4c5c;
+  box-shadow: inset 0 0 0 2px rgba(251, 244, 228, .7), 0 12px 28px rgba(0, 0, 0, .35);
+}
+.lobby.lobby-hire-wire .sub, .lobby.lobby-hire-wire .inspired { color: #3b434d; font-family: "Courier New", Courier, ui-monospace, monospace; }
+.lobby.lobby-hire-wire .roomcode { color: #0f4c5c; font-family: "Courier New", Courier, ui-monospace, monospace; text-shadow: 3px 3px 0 #fbf4e4; }
+.lobby.lobby-hire-wire .qr img, .lobby.lobby-hire-wire .chip {
+  background: #fbf4e4; border: 2px solid #8c734b; color: #1b1f2e; border-radius: 6px; box-shadow: 3px 3px 0 rgba(140, 115, 75, .45);
+}
+.lobby.lobby-hire-wire button.big { background: #0f4c5c; color: #fffaf0; border: 2px solid #09323d; border-radius: 8px; box-shadow: 0 5px 0 #082b34; }
+.lobby.lobby-hire-wire button.ghost { border: 2px solid #0f4c5c; color: #0f4c5c; border-radius: 8px; background: rgba(251, 244, 228, .85); }
+
+/* 24. Letter Forge — Blacksmith's Forge */
+.lobby.lobby-letter-forge {
+  background:
+    radial-gradient(ellipse at 50% 105%, rgba(217, 119, 6, .32) 0%, rgba(180, 62, 14, .16) 42%, transparent 72%),
+    linear-gradient(180deg, #1d1714 0%, #181412 58%, #120e0c 100%);
+  color: #fef3c7; font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  border: 4px solid #4a3528; box-shadow: inset 0 0 0 2px rgba(245, 158, 11, .22), inset 0 -30px 70px rgba(217, 119, 6, .2);
+}
+.lobby.lobby-letter-forge .sub, .lobby.lobby-letter-forge .inspired { color: #d6c3a5; font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; }
+.lobby.lobby-letter-forge .roomcode { color: #fbbf24; text-shadow: 0 4px 0 #78350f, 0 0 24px rgba(245, 158, 11, .4); }
+.lobby.lobby-letter-forge .chip {
+  background: color-mix(in srgb, var(--c) 18%, #261f1b); border: 2px solid var(--c); color: #fef3c7; border-radius: 8px;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; box-shadow: 0 3px 0 rgba(0, 0, 0, .45);
+}
+.lobby.lobby-letter-forge button.big {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #1c1008; border: 2px solid #fde68a; border-radius: 10px; box-shadow: 0 5px 0 #78350f;
+}
+.lobby.lobby-letter-forge button.ghost { border: 2px solid #d97706; color: #fef3c7; border-radius: 10px; background: rgba(24, 20, 18, .75); }
+
+/* 25. Line 'Em Up — Natural History Archive */
+.lobby.lobby-line-em-up {
+  background: radial-gradient(ellipse at 50% 25%, #1d3b2f 0%, #12261e 65%, #0a1712 100%);
+  color: #f6f0e0; font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  border: 4px solid #c8a252; box-shadow: inset 0 0 0 3px #12261e, inset 0 0 0 5px rgba(200, 162, 82, .55), inset 0 0 60px rgba(0, 0, 0, .55);
+}
+.lobby.lobby-line-em-up .sub, .lobby.lobby-line-em-up .inspired { color: #e8dec6; font-style: italic; }
+.lobby.lobby-line-em-up .roomcode {
+  color: #e6c87c; border-top: 3px double #c8a252; border-bottom: 3px double #c8a252; padding: .06em .24em; text-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+}
+.lobby.lobby-line-em-up .chip {
+  background: #f6f0e0; border: 3px solid var(--c, #c8a252); color: #16241d; border-radius: 6px;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+}
+.lobby.lobby-line-em-up button.big {
+  background: linear-gradient(180deg, #dfbc6a 0%, #c8a252 100%); color: #12261e; border: 2px solid #f6e3aa; border-radius: 8px; box-shadow: 0 5px 0 #7a5f25;
+}
+.lobby.lobby-line-em-up button.ghost { border: 2px solid #c8a252; color: #f6f0e0; border-radius: 8px; background: rgba(18, 38, 30, .75); }
+
+/* 26. Long Shot — Vintage Racetrack Tote */
+.lobby.lobby-long-shot {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 48px, transparent 48px 96px),
+    radial-gradient(ellipse at 50% 25%, #194732 0%, #0f2c1f 62%, #091c13 100%);
+  color: #fef9eb; font-family: "Oswald", "Arial Narrow", "Roboto Condensed", "Trebuchet MS", sans-serif;
+  border: 5px solid #5c3a1e; box-shadow: inset 0 0 0 2px #b0824a, inset 0 0 60px rgba(0, 0, 0, .55);
+}
+.lobby.lobby-long-shot .sub, .lobby.lobby-long-shot .inspired { color: #c7d6cc; font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; }
+.lobby.lobby-long-shot .roomcode {
+  color: #f59e0b; background: #0d1712; padding: .08em .28em; border: 3px solid #8c6239; border-radius: 8px; text-shadow: 0 0 18px rgba(245, 158, 11, .45);
+}
+.lobby.lobby-long-shot .chip { background: color-mix(in srgb, var(--c) 22%, #0d1712); border: 2px solid var(--c); color: #fef9eb; border-radius: 8px; }
+.lobby.lobby-long-shot button.big {
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%); color: #111412; border: 2px solid #fde68a; border-radius: 8px;
+  text-transform: uppercase; letter-spacing: .06em; box-shadow: 0 5px 0 #92400e;
+}
+.lobby.lobby-long-shot button.ghost { border: 2px solid #8c6239; color: #fef9eb; border-radius: 8px; background: rgba(13, 23, 18, .75); }
+
+/* 27. Mind Meld — Storybook Meadow */
+.lobby.lobby-mind-meld {
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 54%, #fef9c3 82%, #dcfce7 100%);
+  color: #0f2544;
+  font-family: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", "Quicksand", system-ui, sans-serif;
+  border: 6px solid #ffffff;
+  box-shadow: inset 0 0 0 3px #bae6fd, inset 0 -10px 0 #86efac, 0 12px 28px rgba(15, 37, 68, .25);
+}
+.lobby.lobby-mind-meld .sub, .lobby.lobby-mind-meld .inspired { color: #1e3a5f; }
+.lobby.lobby-mind-meld .roomcode { color: #c2410c; text-shadow: 3px 3px 0 #ffffff, 0 5px 0 rgba(15, 37, 68, .12); }
+.lobby.lobby-mind-meld .qr img, .lobby.lobby-mind-meld .chip { background: #ffffff; border: 3px solid #7dd3fc; color: #0f2544; box-shadow: 0 5px 0 #bae6fd; }
+.lobby.lobby-mind-meld button.big { background: #f97316; color: #0f172a; border: 3px solid #ffffff; box-shadow: 0 6px 0 #c2410c; }
+.lobby.lobby-mind-meld button.ghost { background: #f0fdf4; border-color: #16a34a; color: #15803d; }
+
+/* 28. Odd One In — Sci-Fi Bio-Lab Scanner */
+.lobby.lobby-odd-one-in {
+  background: linear-gradient(0deg, rgba(2, 132, 199, .08) 1px, transparent 1px) 0 0 / 28px 28px,
+              linear-gradient(90deg, rgba(2, 132, 199, .08) 1px, transparent 1px) 0 0 / 28px 28px,
+              #e8f1f5;
+  color: #0f172a;
+  font-family: "Bahnschrift", "DIN Alternate", "Inter", system-ui, sans-serif;
+  border: 4px solid #94a3b8;
+  border-top: 10px solid #d97706;
+  box-shadow: inset 0 0 0 2px #ffffff, 0 12px 28px rgba(15, 23, 42, .25);
+}
+.lobby.lobby-odd-one-in .sub, .lobby.lobby-odd-one-in .inspired { color: #334155; }
+.lobby.lobby-odd-one-in .roomcode { color: #0369a1; background: #ffffff; padding: .08em .28em; border: 3px solid #0284c7; border-left: 10px solid #d97706; border-radius: 10px; }
+.lobby.lobby-odd-one-in .qr img, .lobby.lobby-odd-one-in .chip { background: #ffffff; border: 2px solid #94a3b8; color: #0f172a; border-radius: 10px; }
+.lobby.lobby-odd-one-in button.big { background: #0369a1; color: #ffffff; border-radius: 10px; box-shadow: 0 5px 0 #0c4a6e; }
+.lobby.lobby-odd-one-in button.ghost { background: #fffbeb; border-color: #d97706; color: #92400e; border-radius: 10px; }
+
+/* 29. Out of Context — Red-Carpet Tabloid */
+.lobby.lobby-out-of-context {
+  background: radial-gradient(circle at 18% 18%, rgba(255, 255, 255, .14) 0%, transparent 28%),
+              radial-gradient(circle at 86% 22%, rgba(236, 72, 153, .26) 0%, transparent 36%),
+              #111116;
+  color: #ffffff;
+  font-family: "Trebuchet MS", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+  border: 4px solid #ec4899;
+  box-shadow: inset 0 0 0 3px #111116, inset 0 0 0 5px #fde047;
+}
+.lobby.lobby-out-of-context .sub, .lobby.lobby-out-of-context .inspired { color: #f9a8d4; }
+.lobby.lobby-out-of-context .roomcode { color: #111116; background: #fde047; padding: .06em .28em; border-radius: 6px; box-shadow: 6px 6px 0 #ec4899; }
+.lobby.lobby-out-of-context .chip { background: #1b1b24; border: 2px solid #ec4899; color: #ffffff; border-radius: 8px; }
+.lobby.lobby-out-of-context button.big { background: #fde047; color: #111116; border: 2px solid #ffffff; border-radius: 8px; box-shadow: 0 6px 0 #ca8a04; }
+.lobby.lobby-out-of-context button.ghost { border-color: #ec4899; color: #f9a8d4; border-radius: 8px; }
+
+/* 30. Split Decision — 50/50 Balance Scales */
+.lobby.lobby-split-decision {
+  background: linear-gradient(90deg, #1e1b4b 0%, #2b2669 49.7%, #ffffff 49.8%, #ffffff 50.2%, #69230b 50.3%, #431407 100%);
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  border: 4px solid #ffffff;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+}
+.lobby.lobby-split-decision .sub, .lobby.lobby-split-decision .inspired { color: #f8fafc; background: rgba(15, 13, 36, .85); padding: .15em .65em; border-radius: 999px; }
+.lobby.lobby-split-decision .roomcode { color: #ffffff; background: #17153b; padding: .08em .28em; border: 3px solid #ffffff; border-radius: 12px; box-shadow: -6px 0 0 #6366f1, 6px 0 0 #fb923c; }
+.lobby.lobby-split-decision .chip { background: #17153b; border: 2px solid #ffffff; color: #ffffff; }
+.lobby.lobby-split-decision button.big { background: #fb923c; color: #1c0a00; border: 2px solid #ffffff; box-shadow: 0 6px 0 #9a3412; }
+.lobby.lobby-split-decision button.ghost { background: rgba(15, 13, 36, .85); border-color: #ffffff; color: #f8fafc; }
+
+/* 31. Airlock — Brutalist Blast Bunker */
+.lobby.lobby-airlock {
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 40px),
+              linear-gradient(180deg, #242830 0%, #1c1f24 65%, #14171c 100%);
+  color: #f3f4f6;
+  font-family: "Bahnschrift", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  border: 4px solid #4b5563;
+  border-left: 10px solid #2563eb;
+  border-right: 10px solid #dc2626;
+  box-shadow: inset 0 0 0 3px #111317, 0 12px 28px rgba(0, 0, 0, .55);
+}
+.lobby.lobby-airlock .sub, .lobby.lobby-airlock .inspired { color: #cbd5e1; }
+.lobby.lobby-airlock .roomcode { color: #fbbf24; background: #090b0e; padding: .08em .28em; border: 3px solid #4b5563; border-radius: 6px; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.lobby.lobby-airlock .chip { background: #14171c; border: 2px solid var(--c); color: #f8fafc; border-radius: 6px; }
+.lobby.lobby-airlock button.big { background: #2563eb; color: #ffffff; border: 2px solid #93c5fd; border-radius: 6px; box-shadow: 0 5px 0 #1e3a8a; text-transform: uppercase; letter-spacing: .05em; }
+.lobby.lobby-airlock button.ghost { background: #282d35; border-color: #64748b; color: #f3f4f6; border-radius: 6px; }
+
+/* 32. Mutiny on the Starling — Art Deco Starship Bridge */
+.lobby.lobby-mutiny {
+  background:
+    repeating-linear-gradient(135deg, rgba(212,175,55,.045) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(45deg, rgba(212,175,55,.045) 0 1px, transparent 1px 28px),
+    radial-gradient(circle at 50% 25%, #16244f 0%, #0b132b 75%);
+  color: #f8f4e6; font-family: "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", sans-serif;
+  border: 3px solid #d4af37; box-shadow: inset 0 0 0 4px #0b132b, inset 0 0 0 5px rgba(212,175,55,.55);
+}
+.lobby.lobby-mutiny .sub, .lobby.lobby-mutiny .inspired { color: #e2d4a8; }
+.lobby.lobby-mutiny .roomcode { color: #f3d97d; text-shadow: 0 3px 0 #060b1a; letter-spacing: .16em; }
+.lobby.lobby-mutiny .chip { background: #111c3d; border: 2px solid #d4af37; color: #f8f4e6; border-radius: 8px; box-shadow: inset 0 0 0 2px #0b132b; }
+.lobby.lobby-mutiny button.big { background: #d4af37; color: #0b132b; border: 2px solid #f3d97d; border-radius: 8px; box-shadow: 0 5px 0 #7a5e14; text-transform: uppercase; letter-spacing: .06em; }
+.lobby.lobby-mutiny button.ghost { border: 2px solid #d4af37; color: #f3d97d; background: rgba(11,19,43,.75); border-radius: 8px; }
+
+/* 33. Orbit Estates — 1960s Space-Age Blueprint */
+.lobby.lobby-orbit-estates {
+  background-color: #0e3a46;
+  background-image:
+    linear-gradient(rgba(245,240,225,.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,240,225,.14) 1px, transparent 1px),
+    linear-gradient(rgba(245,240,225,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,240,225,.05) 1px, transparent 1px),
+    radial-gradient(circle at 50% 40%, #134d5c 0%, #0e3a46 60%, #08232b 100%);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px, 100% 100%;
+  color: #f5f0e1; font-family: "Futura", "Century Gothic", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  border: 3px solid #f5f0e1; box-shadow: inset 0 0 0 5px #0e3a46, inset 0 0 0 6px rgba(245,240,225,.55);
+}
+.lobby.lobby-orbit-estates .sub, .lobby.lobby-orbit-estates .inspired { color: #d9e6e4; }
+.lobby.lobby-orbit-estates .roomcode { color: #f2c96b; background: #092831; padding: .06em .28em; border: 2px solid #f5f0e1; border-radius: 6px; }
+.lobby.lobby-orbit-estates .chip { background: #092831; border: 2px solid var(--c, #f5f0e1); color: #f5f0e1; border-radius: 6px; }
+.lobby.lobby-orbit-estates button.big { background: #f5f0e1; color: #092831; border: 2px solid #092831; border-radius: 6px; box-shadow: 0 5px 0 #071b22; text-transform: uppercase; letter-spacing: .05em; }
+.lobby.lobby-orbit-estates button.ghost { border: 2px solid #f5f0e1; color: #f5f0e1; background: rgba(9,40,49,.7); border-radius: 6px; }
+
+/* 34. Star Charts — Gold-Leaf Star Atlas */
+.lobby.lobby-star-charts {
+  background-color: #0d102b;
+  background-image:
+    radial-gradient(1.5px 1.5px at 16% 22%, rgba(245,216,140,.85) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 82% 28%, rgba(245,242,235,.8) 50%, transparent 51%),
+    radial-gradient(2px 2px at 45% 78%, rgba(224,179,84,.85) 50%, transparent 51%),
+    linear-gradient(30deg, transparent 49.4%, rgba(224,179,84,.08) 49.8%, rgba(224,179,84,.08) 50.2%, transparent 50.6%),
+    radial-gradient(circle at 50% 35%, #192052 0%, #0d102b 75%);
+  background-size: 360px 320px, 420px 360px, 480px 400px, 240px 240px, 100% 100%;
+  color: #f5f2eb; font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  border: 3px solid #e0b354; box-shadow: inset 0 0 0 4px #0d102b, inset 0 0 0 5px rgba(224,179,84,.45);
+}
+.lobby.lobby-star-charts .sub, .lobby.lobby-star-charts .inspired { color: #ddd7c5; }
+.lobby.lobby-star-charts .roomcode { color: #f5d88c; text-shadow: 0 0 22px rgba(224,179,84,.45); border: 2px solid #e0b354; background: #090b1f; padding: .05em .26em; border-radius: 10px; }
+.lobby.lobby-star-charts .chip { background: #141942; border: 2px solid #e0b354; color: #f5f2eb; }
+.lobby.lobby-star-charts button.big { background: #e0b354; color: #0d102b; border: 2px solid #f5d88c; box-shadow: 0 5px 0 #7a5c1d; }
+.lobby.lobby-star-charts button.ghost { border: 2px solid #e0b354; color: #f5d88c; background: rgba(13,16,43,.8); }
+
+/* 35. Two Faces — Venetian Masquerade */
+.lobby.lobby-two-faces {
+  background:
+    repeating-linear-gradient(45deg, rgba(229,193,88,.045) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(229,193,88,.045) 0 1px, transparent 1px 22px),
+    radial-gradient(ellipse at 50% 25%, #471538 0%, #1f0c1d 60%, #10050f 100%);
+  color: #fdf6e9; font-family: "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  border: 3px solid #e5c158; box-shadow: inset 0 0 0 4px #1f0c1d, inset 0 0 0 6px rgba(229,193,88,.55);
+}
+.lobby.lobby-two-faces .sub, .lobby.lobby-two-faces .inspired { color: #e6d2c0; font-style: italic; }
+.lobby.lobby-two-faces .roomcode { color: #f7df8d; text-shadow: 0 3px 16px rgba(229,193,88,.4); border-top: 2px solid #e5c158; border-bottom: 2px solid #e5c158; padding: .04em .24em; }
+.lobby.lobby-two-faces .chip { background: #270e23; border: 2px solid #e5c158; color: #fdf6e9; box-shadow: inset 0 0 0 2px #1f0c1d; }
+.lobby.lobby-two-faces button.big { background: #e5c158; color: #1f0c1d; border: 2px solid #f7df8d; box-shadow: 0 5px 0 #7a5c18; }
+.lobby.lobby-two-faces button.ghost { border: 2px solid #e5c158; color: #f7df8d; background: rgba(31,12,29,.8); }
+
+/* 36. Tread Carefully — Pixel Tank Arena */
+.lobby.lobby-tread-carefully {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, transparent 2px 32px),
+              repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 2px, transparent 2px 32px),
+              radial-gradient(circle at 50% 25%, #243b28 0%, #142217 80%);
+  color: #f4f7ec; font-family: "Courier New", ui-monospace, monospace;
+  border: 4px solid #74b95c; box-shadow: inset 0 0 0 3px #142217, inset 0 0 40px rgba(0,0,0,.55);
+}
+.lobby.lobby-tread-carefully .sub, .lobby.lobby-tread-carefully .inspired { color: #c8dfc1; }
+.lobby.lobby-tread-carefully .roomcode { color: #fde047; background: #0d170f; padding: .06em .28em; border: 3px solid #74b95c; border-radius: 6px; }
+.lobby.lobby-tread-carefully .chip { background: #192b1d; border: 2px solid var(--c); color: #f4f7ec; border-radius: 4px; }
+.lobby.lobby-tread-carefully button.big { background: #74b95c; color: #0e1a10; border: 2px solid #d9f99d; border-radius: 6px; box-shadow: 0 5px 0 #3f6a30; }
+.lobby.lobby-tread-carefully button.ghost { border: 2px solid #74b95c; color: #f4f7ec; background: #142217; border-radius: 6px; }
+
+/* 37. Spaceteam — Retro-Industrial Starship Bridge */
+.lobby.lobby-spaceteam {
+  background: radial-gradient(circle at 50% 25%, #182636 0%, #0c1218 75%);
+  color: #eef4fa;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  border: 4px solid #33475b;
+  border-top: 8px solid #f59e0b;
+  box-shadow: inset 0 0 0 2px #1a2634, inset 0 0 48px rgba(0, 0, 0, .65);
+}
+.lobby.lobby-spaceteam .sub, .lobby.lobby-spaceteam .inspired { color: #b6c7d9; }
+.lobby.lobby-spaceteam .roomcode {
+  color: #fbbf24; background: #131c26; padding: .08em .28em; border: 2px solid #f59e0b; border-radius: .18em;
+  text-shadow: 0 0 18px rgba(245, 158, 11, .35);
+}
+.lobby.lobby-spaceteam .chip { background: #1a2634; border: 2px solid var(--c); color: #eef4fa; border-radius: 10px; }
+.lobby.lobby-spaceteam button.big { background: #f59e0b; color: #0c1218; border: 2px solid #fde047; box-shadow: 0 5px 0 #92400e; }
+.lobby.lobby-spaceteam button.ghost { background: #131c26; border: 2px solid #4b637c; color: #eef4fa; }
+
+/* 38. Skull — Painted Ceramic & Lantern Courtyard */
+.lobby.lobby-skull {
+  background: radial-gradient(circle at 50% 25%, #2f1b24 0%, #1b1218 75%);
+  color: #f7efe2;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  border: 4px solid #f4a261;
+  box-shadow: inset 0 0 0 3px #b51d2b, inset 0 0 50px rgba(244, 162, 97, .18);
+}
+.lobby.lobby-skull .sub, .lobby.lobby-skull .inspired { color: #dec9b4; }
+.lobby.lobby-skull .roomcode {
+  color: #f4a261; background: #261820; padding: .08em .3em; border: 3px solid #f4a261; border-radius: 12px;
+  text-shadow: 0 3px 0 #1b1218;
+}
+.lobby.lobby-skull .chip { background: #261820; color: #f7efe2; border: 3px solid var(--c); box-shadow: 0 4px 0 #120b0f; }
+.lobby.lobby-skull button.big { background: #f4a261; color: #1b1218; border: 2px solid #ffd8b0; box-shadow: 0 5px 0 #9f5b24; }
+.lobby.lobby-skull button.ghost { background: #261820; color: #f7efe2; border: 2px solid #6b4656; }
+
+/* 39. Liar's Dice — Candlelit Maritime Tavern */
+.lobby.lobby-liars-dice {
+  background: radial-gradient(circle at 50% 30%, #2c2017 0%, #16120e 85%);
+  color: #f5ebd6;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  border: 4px solid #d4a373;
+  box-shadow: inset 0 0 50px rgba(245, 158, 11, .16), 0 12px 30px rgba(0, 0, 0, .55);
+}
+.lobby.lobby-liars-dice .sub, .lobby.lobby-liars-dice .inspired { color: #d6c4ab; }
+.lobby.lobby-liars-dice .roomcode {
+  color: #fde68a; background: #16120e; padding: .06em .28em; border: 2px solid #d4a373; border-radius: 10px;
+  text-shadow: 0 3px 0 #78350f;
+}
+.lobby.lobby-liars-dice .chip { background: #231a12; border: 2px solid var(--c); color: #f5ebd6; box-shadow: 0 4px 0 rgba(0, 0, 0, .45); }
+.lobby.lobby-liars-dice button.big { background: #f59e0b; color: #16120e; border: 2px solid #fde68a; box-shadow: 0 5px 0 #92400e; }
+.lobby.lobby-liars-dice button.ghost { border: 2px solid #d4a373; color: #f5ebd6; background: rgba(35, 26, 18, .75); }
+
+/* 40. Blood on the Clocktower — Ravenswood Bluff Gothic Clocktower */
+.lobby.lobby-blood-on-the-clocktower {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(201, 59, 75, .2), transparent 55%),
+    radial-gradient(circle at 75% 75%, rgba(217, 176, 97, .12), transparent 55%),
+    radial-gradient(circle at 50% 35%, #211228 0%, #110a14 82%);
+  color: #f7efe3;
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  border: 4px solid #d9b061;
+  box-shadow: inset 0 0 0 3px #6b1d29, inset 0 0 54px rgba(201, 59, 75, .2);
+}
+.lobby.lobby-blood-on-the-clocktower .sub,
+.lobby.lobby-blood-on-the-clocktower .inspired { color: #dfd0be; }
+.lobby.lobby-blood-on-the-clocktower .roomcode {
+  color: #f5d88e; background: #190f1f; padding: .08em .3em; border: 3px solid #d9b061; border-radius: 10px;
+  text-shadow: 0 3px 0 #3b0d17;
+}
+.lobby.lobby-blood-on-the-clocktower .chip {
+  background: #24172b; color: #f7efe3; border: 2.5px solid var(--c); box-shadow: 0 4px 0 rgba(0, 0, 0, .5);
+}
+.lobby.lobby-blood-on-the-clocktower button.big {
+  background: #c93b4b; color: #ffffff; border: 2px solid #f5d88e; box-shadow: 0 5px 0 #6e1a25;
+}
+.lobby.lobby-blood-on-the-clocktower button.ghost {
+  background: #24172b; color: #f5d88e; border: 2px solid #d9b061;
+}
 .lobby-head { display: flex; gap: 6vw; flex-wrap: wrap; justify-content: center; align-items: flex-end; }
 .url { font-size: 2em; font-weight: 900; }
 .qr { display: flex; flex-direction: column; align-items: center; gap: 6px; }

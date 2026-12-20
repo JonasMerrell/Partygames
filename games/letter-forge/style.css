@@ -1,0 +1,374 @@
+/* Letter Forge — Blacksmith's Forge */
+
+/* ---------- TV Stage (.lf-stage) ---------- */
+.game > .stage.lf-stage {
+  --bg: #181412;
+  --bg2: #241d19;
+  --card: #271f1b;
+  --line: #574133;
+  --fg: #fef3c7;
+  --dim: #d6c3a5;
+  --accent: #f59e0b;
+  --err: #fca5a5;
+  --lf-serif: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --lf-sans: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+
+  background:
+    radial-gradient(ellipse at 50% 105%, rgba(217, 119, 6, 0.32) 0%, rgba(180, 62, 14, 0.16) 42%, transparent 72%),
+    radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+    linear-gradient(180deg, #1d1714 0%, #181412 58%, #120e0c 100%);
+  color: var(--fg);
+  font-family: var(--lf-sans);
+  border: 4px solid #4a3528;
+  border-radius: 14px;
+  padding: 1.4vh 1.8vw;
+  box-shadow:
+    inset 0 0 0 2px rgba(245, 158, 11, 0.22),
+    inset 0 -30px 70px rgba(217, 119, 6, 0.2),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+
+/* Rising forge sparks contained strictly inside stage */
+.lf-stage::before,
+.lf-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.lf-stage::before {
+  background:
+    radial-gradient(3px 3px at 12% 84%, #fbbf24 50%, transparent 100%),
+    radial-gradient(2px 2px at 26% 74%, #f59e0b 50%, transparent 100%),
+    radial-gradient(3px 3px at 41% 88%, #fde68a 50%, transparent 100%),
+    radial-gradient(2px 2px at 58% 79%, #fb923c 50%, transparent 100%),
+    radial-gradient(3px 3px at 74% 86%, #fbbf24 50%, transparent 100%),
+    radial-gradient(2px 2px at 88% 76%, #fde68a 50%, transparent 100%);
+  animation: lf-sparks 3.8s ease-in-out infinite alternate;
+}
+
+.lf-stage::after {
+  background:
+    radial-gradient(2px 2px at 19% 64%, #fdba74 50%, transparent 100%),
+    radial-gradient(3px 3px at 34% 55%, #f59e0b 50%, transparent 100%),
+    radial-gradient(2px 2px at 66% 60%, #fde68a 50%, transparent 100%),
+    radial-gradient(3px 3px at 81% 52%, #fb923c 50%, transparent 100%);
+  animation: lf-sparks-b 4.6s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes lf-sparks {
+  0% { transform: translateY(4px) translateX(-3px); }
+  100% { transform: translateY(-10px) translateX(4px); }
+}
+
+@keyframes lf-sparks-b {
+  0% { transform: translateY(6px) translateX(3px); }
+  100% { transform: translateY(-8px) translateX(-4px); }
+}
+
+.lf-stage h1,
+.lf-stage h2 {
+  font-family: var(--lf-serif);
+  color: #fef3c7;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  text-shadow: 0 3px 0 #0b0806, 0 0 22px rgba(245, 158, 11, 0.35);
+  margin: 0 0 .25em;
+}
+
+.lf-stage .say {
+  background: rgba(36, 29, 25, 0.9);
+  border: 2px solid #92400e;
+  border-radius: 14px;
+  padding: 1.5em 2.2em;
+  box-shadow: 0 0 40px rgba(217, 119, 6, 0.22), inset 0 0 24px rgba(0, 0, 0, 0.5);
+}
+.lf-stage .say h1 { font-size: 2.8em; }
+.lf-stage .say p { color: var(--dim); font-size: 1.2em; margin: .2em 0 0; }
+
+/* Hammered Bronze / Brass Letter Tiles */
+.lf-stage .lf-rack {
+  display: flex;
+  gap: .85vw;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: .6em 1em;
+  background: rgba(18, 14, 12, 0.65);
+  border: 2px solid #574133;
+  border-radius: 16px;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6);
+  transition: border-color .35s, box-shadow .35s;
+}
+
+.lf-stage .lf-tile {
+  position: relative;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: var(--lf-serif);
+  font-size: 1.75em;
+  font-weight: 900;
+  color: #1c1008;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(254, 243, 199, 0.5) 0%, transparent 45%),
+    linear-gradient(155deg, #fbbf24 0%, #d97706 52%, #b45309 100%);
+  border: 2px solid #fde68a;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 251, 235, 0.5),
+    0 7px 0 #78350f,
+    0 12px 22px rgba(0, 0, 0, 0.55),
+    0 0 22px rgba(217, 119, 6, 0.4);
+  text-shadow: 0 1px 0 rgba(254, 243, 199, 0.45);
+  animation: pop .35s ease-out;
+  transition: box-shadow .3s, filter .3s;
+}
+
+.lf-stage .lf-tile sub {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  font-family: var(--lf-sans);
+  font-size: .44em;
+  font-weight: 900;
+  line-height: 1;
+  color: #1c1008;
+}
+
+/* Rack heat-up states as forged words pile up */
+.lf-stage .lf-rack.lf-heat-1 {
+  border-color: #b45309;
+  box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.6), 0 0 28px rgba(217, 119, 6, 0.28);
+}
+.lf-stage .lf-rack.lf-heat-2 {
+  border-color: #d97706;
+  box-shadow: inset 0 4px 14px rgba(217, 119, 6, 0.25), 0 0 42px rgba(245, 158, 11, 0.42);
+}
+.lf-stage .lf-rack.lf-heat-2 .lf-tile {
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 251, 235, 0.68) 0%, transparent 50%),
+    linear-gradient(155deg, #fde68a 0%, #f59e0b 55%, #d97706 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 251, 235, 0.65),
+    0 7px 0 #92400e,
+    0 0 32px rgba(245, 158, 11, 0.65);
+}
+
+.lf-stage .lf-small .lf-tile {
+  font-size: 1.15em;
+  width: 2.9em;
+  height: 2.9em;
+}
+.lf-stage .lf-small .lf-tile sub { font-size: .6em; right: 5px; bottom: 3px; }
+
+/* Player Forge Chips */
+.lf-stage .chips { gap: .55em; }
+.lf-stage .chip {
+  background: color-mix(in srgb, var(--c) 18%, #261f1b);
+  border: 2px solid var(--c);
+  color: #fef3c7;
+  font-size: 1em;
+  padding: .35em .85em;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Round Results */
+.lf-stage .lf-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr));
+  gap: .5em .8em;
+  width: min(56em, 100%);
+}
+.lf-stage .lf-res {
+  display: grid;
+  grid-template-columns: minmax(6em, 8em) auto 1fr;
+  gap: .7em;
+  text-align: left;
+  align-items: center;
+  background: color-mix(in srgb, var(--c) 14%, #241d19);
+  border: 1px solid #574133;
+  border-left: 6px solid var(--c);
+  border-radius: 10px;
+  padding: .45em .8em;
+  color: #fef3c7;
+}
+.lf-stage .lf-res b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-stage .lf-best { color: var(--dim); font-size: .92em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-stage .lf-dim { color: var(--dim); font-size: 1em; margin: .2em 0 0; }
+
+/* Scores */
+.lf-stage .lf-scores {
+  width: min(44em, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: .55em;
+  background: #221b18;
+  border: 2px solid #6b4b35;
+  border-radius: 14px;
+  padding: 1em 1.4em;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+}
+.lf-stage .lf-srow {
+  display: grid;
+  grid-template-columns: 8em 1fr 4em;
+  gap: .8em;
+  align-items: center;
+  font-weight: 800;
+  text-align: left;
+  color: #fef3c7;
+}
+.lf-stage .lf-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-stage .lf-sbar { height: 1.3em; background: #14100e; border: 1px solid #574133; border-radius: 6px; overflow: hidden; }
+.lf-stage .lf-sbar div { height: 100%; border-radius: 4px; }
+
+/* Stage Chrome Overrides */
+.lf-stage .ask-progress { background: rgba(24, 20, 18, 0.92); border-color: #d97706; }
+.lf-stage .ask-chip { color: #d6c3a5; background: #2a221d; }
+.lf-stage .ask-chip.done { color: #181412; background: #fbbf24; }
+.lf-stage .replay-bar { background: rgba(24, 20, 18, 0.95); border-color: #d97706; }
+.lf-stage .replay-bar button.big { background: #d97706; color: #181412; box-shadow: 0 5px 0 #78350f; }
+.lf-stage .replay-bar button.ghost { border-color: #d97706; color: #fef3c7; }
+
+/* ---------- Phone View (.lf-phone) ---------- */
+.lf-phone {
+  --bg: #181412;
+  --bg2: #241d19;
+  --card: #271f1b;
+  --line: #574133;
+  --fg: #fef3c7;
+  --dim: #d6c3a5;
+  --accent: #f59e0b;
+  --err: #fca5a5;
+
+  background:
+    radial-gradient(ellipse at 50% 105%, rgba(217, 119, 6, 0.25) 0%, transparent 65%),
+    #181412;
+  color: #fef3c7;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  border: 3px solid #574133;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.lf-phone h2, .lf-phone h3 {
+  font-family: "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color: #fef3c7;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.lf-phone .wait { color: #d6c3a5; padding: 5vh 0; }
+.lf-phone .spinner { border-color: #4a3528; border-top-color: #f59e0b; }
+.lf-phone button.big {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+  color: #1c1008;
+  border: 2px solid #fde68a;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #78350f;
+}
+.lf-phone button.big:disabled {
+  filter: none;
+  opacity: 1;
+  background: #2c2521;
+  color: #a89984;
+  border-color: #4a3b31;
+  box-shadow: 0 2px 0 #1b1613;
+}
+.lf-phone button.ghost { border-color: #8c5a2b; color: #fef3c7; background: #241d19; }
+.lf-phone .choice { background: #271f1b; border-color: #574133; color: #fef3c7; }
+.lf-phone .choice.on { border-color: #f59e0b; background: #3b2814; }
+
+.lf-phone .lfp-wrap { gap: 10px; }
+.lf-phone .lfp-tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+.lf-phone .lfp-tile {
+  position: relative;
+  width: 2.85em;
+  height: 2.85em;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-family: "Cinzel", "Palatino Linotype", Georgia, serif;
+  font-size: 1.35em;
+  font-weight: 900;
+  color: #1c1008;
+  background: linear-gradient(160deg, #fbbf24, #d97706);
+  border: 2px solid #fde68a;
+  box-shadow: 0 4px 0 #78350f, 0 0 12px rgba(217, 119, 6, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .08s, box-shadow .2s, background .2s;
+}
+.lf-phone .lfp-tile:active { transform: translateY(2px); box-shadow: 0 2px 0 #78350f; }
+
+/* Streak heat-up on phone tiles */
+.lf-phone .lfp-wrap[data-heat="1"] .lfp-tile:not(.used) {
+  box-shadow: 0 4px 0 #92400e, 0 0 16px rgba(245, 158, 11, 0.55);
+}
+.lf-phone .lfp-wrap[data-heat="2"] .lfp-tile:not(.used) {
+  background: linear-gradient(160deg, #fde68a, #f59e0b);
+  box-shadow: 0 4px 0 #b45309, 0 0 22px rgba(251, 191, 36, 0.72);
+}
+.lf-phone .lfp-wrap[data-heat="3"] .lfp-tile:not(.used) {
+  background: linear-gradient(160deg, #fffbeb, #fbbf24);
+  border-color: #ffffff;
+  box-shadow: 0 4px 0 #d97706, 0 0 26px rgba(253, 230, 138, 0.85);
+}
+
+.lf-phone .lfp-tile.used {
+  opacity: 1;
+  background: #2c2521;
+  border-color: #4a3b31;
+  color: #a89984;
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #181412;
+}
+.lf-phone .lfp-tile sub { position: absolute; right: 5px; bottom: 2px; font-family: sans-serif; font-size: 14px; font-weight: 900; }
+
+.lf-phone .lfp-ctrl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.lf-phone .lfp-btn {
+  background: #271f1b;
+  color: #fef3c7;
+  border: 2px solid #574133;
+  border-radius: 10px;
+  padding: 9px 8px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.lf-phone .lfp-form { display: flex; gap: 8px; align-items: stretch; }
+.lf-phone .lfp-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.25em;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 2px solid #6b4b35;
+  background: #120e0c;
+  color: #fef3c7;
+}
+.lf-phone .lfp-input::placeholder { color: #b8a388; }
+.lf-phone .lfp-input:focus { outline: none; border-color: #f59e0b; }
+.lf-phone .lfp-go { width: auto; padding: 0 18px; flex-shrink: 0; }
+.lf-phone .lfp-note { min-height: 1.4em; font-weight: 700; font-size: 15px; color: #d6c3a5; }
+.lf-phone .lfp-note.ok { color: #6ee7b7; }
+.lf-phone .lfp-note.err { color: #fca5a5; }
+.lf-phone .lfp-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-top: 4px; }
+.lf-phone .lfp-count { width: 100%; font-size: 14px; color: #d6c3a5; font-weight: 700; }
+.lf-phone .lfp-word {
+  background: #271f1b;
+  color: #fef3c7;
+  border: 1px solid #8c5a2b;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 14px;
+  font-weight: 800;
+}

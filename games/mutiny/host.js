@@ -27,11 +27,30 @@ const POWER_INFO = {
 };
 const STEADY_TO_WIN = 5, MUTINY_TO_WIN = 6, RINGLEADER_DANGER = 3, VETO_AT = 5;
 
-const CREW = '#4dd8ff', RED = '#ff5d73', GOLD = '#ffd166';
+const CREW = '#38bdf8', RED = '#f87171', GOLD = '#d4af37';
 
 class GameOver { constructor(winner, why) { this.winner = winner; this.why = why; } }
 
 export default async function (ctx) {
+  const { h } = ctx;
+  const css = h('link', { id: 'mutiny-css', rel: 'stylesheet', href: ctx.asset('style.css') });
+  document.getElementById('mutiny-css')?.remove();
+  await new Promise((resolve) => {
+    css.addEventListener('load', resolve, { once: true });
+    css.addEventListener('error', resolve, { once: true });
+    setTimeout(resolve, 1500);
+    document.head.append(css);
+  });
+  ctx.el.classList.add('mt-stage');
+  try {
+    return await runGame(ctx);
+  } finally {
+    ctx.el.classList.remove('mt-stage');
+    css.remove();
+  }
+}
+
+async function runGame(ctx) {
   const { h } = ctx;
   const say = (ms) => ctx.sleep(FAST ? Math.max(150, ms / 12) : ms);
   const seats = ctx.shuffle(ctx.connected);
@@ -456,79 +475,3 @@ export default async function (ctx) {
     S.captain = null;
   }
 }
-
-// ---------- styles ----------
-document.getElementById('mutiny-css')?.remove();
-const css = Object.assign(document.createElement('style'), { id: 'mutiny-css' });
-css.textContent = `
-  .game .stage:has(.mt) { justify-content: flex-start; }
-  .mt { width: min(1500px, 100%); display: flex; flex-direction: column; gap: 1.6vh; align-items: stretch; }
-  .mt-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1em; }
-  .mt-title { font-size: 1.5em; font-weight: 800; color: var(--dim); }
-  .mt-title span { color: ${RED}; font-weight: 900; letter-spacing: .08em; }
-  .mt-title b { color: ${CREW}; }
-  .mt-meta { display: flex; gap: 1.4em; color: var(--dim); font-weight: 700; align-items: center; }
-  .mt-unrest { display: flex; align-items: center; gap: .3em; }
-  .mt-unrest i { width: .9em; height: .9em; border-radius: 50%; border: 2px solid ${GOLD}; display: inline-block; }
-  .mt-unrest i.on { background: ${GOLD}; box-shadow: 0 0 12px ${GOLD}; }
-  .mt-unrest small { font-size: .7em; }
-  .mt-tracks { display: flex; flex-direction: column; gap: 1.4vh; }
-  .mt-trow { display: grid; grid-template-columns: 6.5em 1fr; gap: 1em; align-items: center; }
-  .mt-tlabel { font-weight: 900; font-size: 1.1em; letter-spacing: .06em; text-transform: uppercase; text-align: right; }
-  .mt-tlabel.steady { color: ${CREW}; } .mt-tlabel.mutiny { color: ${RED}; }
-  .mt-track { display: grid; gap: .8vw; grid-template-columns: repeat(6, 1fr); }
-  .mt-slot { aspect-ratio: 1; border-radius: 14px; border: 3px dashed var(--line); position: relative; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; max-height: 15vh; }
-  .mt-track.steady .mt-slot { border-color: color-mix(in srgb, ${CREW} 40%, var(--line)); }
-  .mt-track.mutiny .mt-slot { border-color: color-mix(in srgb, ${RED} 40%, var(--line)); }
-  .mt-slot.on { border-style: solid; animation: pop .4s ease-out; }
-  .mt-slot img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
-  .mt-slot-in { display: flex; flex-direction: column; align-items: center; gap: .2em; padding: .3em; }
-  .mt-pw, .mt-win { display: flex; flex-direction: column; align-items: center; font-size: 1.4em; line-height: 1.1; }
-  .mt-pw small, .mt-win small { font-size: .5em; color: var(--dim); font-weight: 700; }
-  .mt-danger, .mt-veto { font-size: .68em; font-weight: 800; color: ${GOLD}; text-transform: uppercase; letter-spacing: .05em; }
-  .mt-phase { min-height: 17vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3em;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--card) 80%, transparent), transparent); border-radius: 24px; padding: 2vh 2vw; }
-  .mt-phase h1 { font-size: 2.3em; margin: 0; animation: pop .3s ease-out; }
-  .mt-phase p { font-size: 1.15em; color: var(--dim); margin: 0; max-width: 1100px; }
-  .mt-big { height: 17vh; filter: drop-shadow(0 0 30px rgba(255,255,255,.15)); animation: pop .4s ease-out; margin-top: .5em; }
-  .mt-backs { display: flex; gap: 1em; margin-top: .6em; }
-  .mt-back { width: 3.2em; height: 4.4em; border-radius: 10px; background: linear-gradient(160deg, #2b3a66, #141b33);
-    border: 3px solid #5a6aa8; display: flex; align-items: center; justify-content: center; color: #8fa0e0; font-size: 1.3em;
-    animation: deal .5s ease-out backwards; }
-  @keyframes deal { from { transform: translateY(-40px) rotate(-12deg); opacity: 0; } }
-  .mt-seats { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: .8vw; margin-top: .6em; }
-  .mt-seats.many { font-size: .8em; }
-  .mt-seat { background: color-mix(in srgb, var(--c) 14%, var(--card)); border: 3px solid var(--c); border-radius: 18px;
-    padding: .6em .7em; position: relative; min-height: 3.6em; display: flex; flex-direction: column; gap: .3em; }
-  .mt-seat.away { opacity: .5; }
-  .mt-seat.dead { filter: grayscale(1); opacity: .45; }
-  .mt-seat.dead .mt-name { text-decoration: line-through; }
-  .mt-seat.r-crew { box-shadow: 0 0 0 4px ${CREW}; }
-  .mt-seat.r-mutineer { box-shadow: 0 0 0 4px ${RED}; }
-  .mt-seat.r-ringleader { box-shadow: 0 0 0 4px ${GOLD}, 0 0 30px ${GOLD}; }
-  .mt-name { font-weight: 900; font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mt-role { font-weight: 900; font-size: .85em; text-transform: uppercase; }
-  .r-crew .mt-role { color: ${CREW}; } .r-mutineer .mt-role { color: ${RED}; } .r-ringleader .mt-role { color: ${GOLD}; }
-  .mt-tags { display: flex; flex-wrap: wrap; gap: .3em; }
-  .mt-tag { font-size: .7em; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; border-radius: 99px; padding: .15em .6em; }
-  .mt-tag.cap { background: ${GOLD}; color: #1a1206; }
-  .mt-tag.mate { background: ${CREW}; color: #061a22; }
-  .mt-tag.nom { border: 2px solid ${CREW}; color: ${CREW}; }
-  .mt-tag.old { border: 1px solid var(--line); color: var(--dim); }
-  .mt-tag.ok { background: color-mix(in srgb, #5df08a 25%, transparent); color: #5df08a; }
-  .mt-vote { position: absolute; top: -.7em; right: -.5em; font-weight: 900; border-radius: 12px; padding: .1em .55em; font-size: .9em;
-    animation: pop .3s ease-out; }
-  .mt-vote.aye { background: #5df08a; color: #062010; }
-  .mt-vote.nay { background: ${RED}; color: #22060c; }
-  .mt-vote.in { background: var(--line); color: var(--fg); }
-  .mt-log { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; margin-top: .3em; padding: .45em .7em;
-    border-radius: 12px; background: color-mix(in srgb, var(--card) 70%, transparent); border: 1px solid var(--line); font-size: .78em; }
-  .mt-log-k { font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin-right: .2em; }
-  .mt-log-item { padding: .15em .55em; border-radius: 99px; font-weight: 700; border: 1px solid var(--line); color: var(--fg); }
-  .mt-log-item.steady { border-color: ${CREW}; color: ${CREW}; }
-  .mt-log-item.mutiny { border-color: ${RED}; color: ${RED}; }
-  .mt-log-item.nay { opacity: .65; }
-  .mt-log-item.veto, .mt-log-item.chaos { border-color: ${GOLD}; color: ${GOLD}; }
-`;
-document.head.append(css);

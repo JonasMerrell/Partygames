@@ -11,103 +11,118 @@ const fmtYear = (v) => (v < 0 ? `${-v} BC` : String(v));
 
 export default async function (ctx) {
   const { h } = ctx;
-  const score = new Map(ctx.players.map((p) => [p.id, 0]));
-  const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
-  const deck = ctx.shuffle(SETS);
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  const loaded = new Promise((resolve) => {
+    css.onload = resolve;
+    css.onerror = resolve;
+    setTimeout(resolve, 1500);
+  });
+  document.head.append(css);
+  ctx.el.classList.add('le-stage');
 
-  await ctx.say('Line \'Em Up', 'Put four things in order. Close counts, perfect counts more.', 3500);
+  try {
+    await loaded;
+    const score = new Map(ctx.players.map((p) => [p.id, 0]));
+    const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
+    const deck = ctx.shuffle(SETS);
 
-  for (let round = 1; round <= Math.min(ROUNDS, SETS.length); round++) {
-    const players = ctx.connected;
-    if (!players.length) return;
-    const set = deck.pop();
-    const items = ctx.shuffle(set.items.map(([name, v]) => ({ name, v })));
-    const correct = [...items].sort((a, b) => a.v - b.v).map((x) => x.name);
-    const fmt = (v) => (set.unit ? `${v.toLocaleString()}${set.unit}` : fmtYear(v));
-    const done = new Set();
-    const chipsEl = h('div.chips');
-    const board = () => chipsEl.replaceChildren(
-      ...players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
-        { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name)),
-    );
-    ctx.el.replaceChildren(h('div.le-num', `${round} / ${ROUNDS}`), h('h1', set.q),
-      h('div.le-row', items.map((x) => h('div.le-card', x.name))),
-      h('p.le-dim', `${set.low} → ${set.high}`),
-      chipsEl);
-    board();
+    await ctx.say('Line \'Em Up', 'Put four things in order. Close counts, perfect counts more.', 3500);
 
-    const lines = new Map();
-    const drafts = new Map();
-    const when = new Map();
-    const start = Date.now();
-    const stop = ctx.clock(TIME);
-    const off = ctx.on('message', (p, data) => {
-      if (data?.kind === 'lineup-draft' && data.round === round && Array.isArray(data.line)) {
-        drafts.set(p.id, data.line);
-      }
-    });
-    await ctx.ask(players, {
-      lineup: {
-        round,
-        q: set.q,
-        low: set.low,
-        high: set.high,
-        items: items.map((x) => x.name),
-      },
-    }, {
-      timeout: TIME,
-      clock: false,
-      progress: false,
-      after: { wait: 'Waiting for the others…' },
-      onAnswer: (p, val) => {
-        if (Array.isArray(val)) {
-          lines.set(p.id, val);
-          when.set(p.id, Date.now() - start);
+    for (let round = 1; round <= Math.min(ROUNDS, SETS.length); round++) {
+      const players = ctx.connected;
+      if (!players.length) return;
+      const set = deck.pop();
+      const items = ctx.shuffle(set.items.map(([name, v]) => ({ name, v })));
+      const correct = [...items].sort((a, b) => a.v - b.v).map((x) => x.name);
+      const fmt = (v) => (set.unit ? `${v.toLocaleString()}${set.unit}` : fmtYear(v));
+      const done = new Set();
+      const chipsEl = h('div.chips');
+      const board = () => chipsEl.replaceChildren(
+        ...players.map((p) => h('div.chip' + (done.has(p.id) ? '' : '.away'),
+          { style: { '--c': p.color } }, (done.has(p.id) ? '✓ ' : '') + p.name)),
+      );
+      ctx.el.replaceChildren(h('div.le-num', `${round} / ${ROUNDS}`), h('h1', set.q),
+        h('div.le-row', items.map((x) => h('div.le-card', x.name))),
+        h('p.le-dim', `${set.low} → ${set.high}`),
+        chipsEl);
+      board();
+
+      const lines = new Map();
+      const drafts = new Map();
+      const when = new Map();
+      const start = Date.now();
+      const stop = ctx.clock(TIME);
+      const off = ctx.on('message', (p, data) => {
+        if (data?.kind === 'lineup-draft' && data.round === round && Array.isArray(data.line)) {
+          drafts.set(p.id, data.line);
         }
-        done.add(p.id);
-        board();
-      },
-    });
-    off();
-    stop();
+      });
+      await ctx.ask(players, {
+        lineup: {
+          round,
+          q: set.q,
+          low: set.low,
+          high: set.high,
+          items: items.map((x) => x.name),
+        },
+      }, {
+        timeout: TIME,
+        clock: false,
+        progress: false,
+        after: { wait: 'Waiting for the others…' },
+        onAnswer: (p, val) => {
+          if (Array.isArray(val)) {
+            lines.set(p.id, val);
+            when.set(p.id, Date.now() - start);
+          }
+          done.add(p.id);
+          board();
+        },
+      });
+      off();
+      stop();
 
-    // Score (including partial drafts on timeout)
-    const results = players.map((p) => {
-      const line = lines.get(p.id) || drafts.get(p.id);
-      const right = line ? line.filter((n, i) => correct[i] === n).length : 0;
-      const perfect = right === items.length;
-      return { p, line, right, perfect, ms: when.get(p.id) ?? Infinity };
-    });
-    const fastest = results.filter((r) => r.perfect).sort((a, b) => a.ms - b.ms)[0];
-    for (const r of results) {
-      r.pts = r.right * 250 + (r.perfect ? 500 : 0) + (r === fastest ? 250 : 0);
-      add(r.p.id, r.pts);
+      // Score (including partial drafts on timeout)
+      const results = players.map((p) => {
+        const line = lines.get(p.id) || drafts.get(p.id);
+        const right = line ? line.filter((n, i) => correct[i] === n).length : 0;
+        const perfect = right === items.length;
+        return { p, line, right, perfect, ms: when.get(p.id) ?? Infinity };
+      });
+      const fastest = results.filter((r) => r.perfect).sort((a, b) => a.ms - b.ms)[0];
+      for (const r of results) {
+        r.pts = r.right * 250 + (r.perfect ? 500 : 0) + (r === fastest ? 250 : 0);
+        add(r.p.id, r.pts);
+      }
+
+      // Reveal the answer one item at a time.
+      ctx.show('all', { wait: 'Look at the TV!' });
+      const val = new Map(items.map((x) => [x.name, x.v]));
+      for (let k = 1; k <= correct.length; k++) {
+        ctx.el.replaceChildren(h('h2', set.q), h('div.le-row', correct.map((n, i) => (i < k
+          ? h('div.le-card.le-on', h('b', n), h('span', fmt(val.get(n))))
+          : h('div.le-card.le-hidden', '?')))),
+        h('p.le-dim', `${set.low} → ${set.high}`));
+        ctx.sfx?.('pop');
+        await ctx.sleep(1200);
+      }
+      ctx.sfx?.('ding');
+      ctx.el.append(h('div.le-results', results.sort((a, b) => b.pts - a.pts).map((r) => h('div.le-res', { style: { '--c': r.p.color } },
+        h('b', r.p.name), h('span', r.line ? `${r.right}/${items.length}` : '—'),
+        h('span', `${r.perfect ? '✨ ' : ''}${r === fastest ? '⚡ ' : ''}+${r.pts}`)))));
+      await ctx.sleep(5500);
+      if (round % 4 === 0) await scoreboard(ctx, score, round === ROUNDS ? 'Final scores' : 'Scores', 5000);
     }
 
-    // Reveal the answer one item at a time.
-    ctx.show('all', { wait: 'Look at the TV!' });
-    const val = new Map(items.map((x) => [x.name, x.v]));
-    for (let k = 1; k <= correct.length; k++) {
-      ctx.el.replaceChildren(h('h2', set.q), h('div.le-row', correct.map((n, i) => (i < k
-        ? h('div.le-card.le-on', h('b', n), h('span', fmt(val.get(n))))
-        : h('div.le-card.le-hidden', '?')))),
-      h('p.le-dim', `${set.low} → ${set.high}`));
-      ctx.sfx?.('pop');
-      await ctx.sleep(1200);
-    }
-    ctx.sfx?.('ding');
-    ctx.el.append(h('div.le-results', results.sort((a, b) => b.pts - a.pts).map((r) => h('div.le-res', { style: { '--c': r.p.color } },
-      h('b', r.p.name), h('span', r.line ? `${r.right}/${items.length}` : '—'),
-      h('span', `${r.perfect ? '✨ ' : ''}${r === fastest ? '⚡ ' : ''}+${r.pts}`)))));
-    await ctx.sleep(5500);
-    if (round % 4 === 0) await scoreboard(ctx, score, round === ROUNDS ? 'Final scores' : 'Scores', 5000);
+    const best = Math.max(...score.values());
+    const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
+    ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
+    ctx.sfx?.('win');
+    await ctx.say(`🏆 ${winners.join(' & ')}`, 'has everything in order', 6000);
+  } finally {
+    css.remove();
+    ctx.el.classList.remove('le-stage');
   }
-
-  const best = Math.max(...score.values());
-  const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
-  ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
-  ctx.sfx?.('win');
-  await ctx.say(`🏆 ${winners.join(' & ')}`, 'has everything in order', 6000);
 }
 
 async function scoreboard(ctx, score, title, ms) {
@@ -120,23 +135,3 @@ async function scoreboard(ctx, score, title, ms) {
       h('span', s)))));
   await ctx.sleep(ms);
 }
-
-document.getElementById('line-em-up-css')?.remove();
-document.head.append(Object.assign(document.createElement('style'), { id: 'line-em-up-css', textContent: `
-  .le-num { color: var(--dim); font-weight: 900; letter-spacing: .1em; }
-  .le-dim { color: var(--dim); font-size: 1.2em; font-weight: 800; }
-  .le-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; width: min(1400px, 100%); }
-  .le-card { background: var(--card); border: 3px solid var(--line); border-radius: 20px; padding: 3vh 1vw; font-size: 1.4em;
-    font-weight: 900; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-height: 5em; }
-  .le-card.le-on { border-color: var(--accent); animation: pop .3s ease-out; }
-  .le-card.le-on span { color: var(--accent); font-size: .85em; }
-  .le-card.le-hidden { color: var(--dim); font-size: 2.4em; }
-  .le-results { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 1400px; }
-  .le-res { display: flex; gap: 12px; padding: 8px 16px; border-radius: 14px; border: 3px solid var(--c);
-    background: color-mix(in srgb, var(--c) 15%, var(--card)); font-weight: 800; }
-  .le-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .le-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .le-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .le-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .le-sbar div { height: 100%; border-radius: 99px; }
-` }));

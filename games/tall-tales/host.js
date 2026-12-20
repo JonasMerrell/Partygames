@@ -14,6 +14,12 @@ const norm = (s) => String(s).toLowerCase().replace(/^(the|a|an) /, '').replace(
 
 export default async function (ctx) {
   const { h } = ctx;
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  const loaded = new Promise((resolve) => { css.onload = resolve; css.onerror = resolve; });
+  document.head.append(css);
+  ctx.el.classList.add('tt-stage');
+  try {
+  await loaded;
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
   const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
   const deck = ctx.shuffle(TALES);
@@ -25,7 +31,7 @@ export default async function (ctx) {
     await ctx.say(`Round ${mult}`, mult > 1 ? 'Double points!' : 'Fool your friends, find the truth.', 2500);
     for (let qi = 0; qi < count; qi++) {
       const players = ctx.connected;
-      if (players.length < 2) return ctx.say('Not enough players', 'Tall Tales needs at least 2 people.', 5000);
+      if (players.length < 2) return await ctx.say('Not enough players', 'Tall Tales needs at least 2 people.', 5000);
       const t = deck.pop();
       const truths = [t.a, ...(t.alt || [])].map(norm);
       const fact = (blank) => h('h1.tt-q', ...t.q.split('___').flatMap((part, i) => (i ? [blank, part] : [part])));
@@ -184,6 +190,10 @@ export default async function (ctx) {
   const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'the most trustworthy liar', 6000);
+  } finally {
+    css.remove();
+    ctx.el.classList.remove('tt-stage');
+  }
 }
 
 async function scoreboard(ctx, score, title, ms) {
@@ -196,25 +206,3 @@ async function scoreboard(ctx, score, title, ms) {
       h('span', s)))));
   await ctx.sleep(ms);
 }
-
-document.getElementById('tall-tales-css')?.remove();
-document.head.append(Object.assign(document.createElement('style'), { id: 'tall-tales-css', textContent: `
-  .tt-q { font-size: 2.3em; max-width: 1300px; font-family: Georgia, 'Times New Roman', serif; }
-  .tt-blank { display: inline-block; min-width: 4em; border-bottom: 6px solid var(--accent); color: var(--accent); }
-  .tt-fill { color: #ff5d73; border-bottom: 6px solid currentColor; animation: pop .35s ease-out; display: inline-block; }
-  .tt-fill.tt-good { color: #5df08a; }
-  .tt-dim { color: var(--dim); }
-  .tt-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; width: min(1300px, 100%); }
-  .tt-opt { background: #f3e6c8; color: #3b2a10; border-radius: 10px; padding: 16px; font-weight: 900; font-size: 1.3em;
-    box-shadow: 0 5px 0 #b59b62; animation: pop .3s ease-out; font-family: Georgia, 'Times New Roman', serif; }
-  .tt-picked { font-size: 1.4em; color: var(--dim); }
-  .tt-likes { font-size: 1.3em; font-weight: 800; color: #ffe14d; margin: 4px 0 0; }
-  .tt-tag { font-weight: 900; font-size: 1.5em; padding: 10px 24px; border-radius: 14px; letter-spacing: .05em; }
-  .tt-true { background: #5df08a; color: #10301a; }
-  .tt-lie { background: #ff5d73; color: #3a0d15; }
-  .tt-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .tt-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .tt-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tt-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .tt-sbar div { height: 100%; border-radius: 99px; }
-` }));

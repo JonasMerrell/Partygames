@@ -1,0 +1,385 @@
+/* Two Faces — Venetian Masquerade Theme */
+
+.game:has(.tf-stage) {
+  --tf-plum: #1f0c1d;
+  --tf-burgundy: #3b122f;
+  --tf-velvet: #270e23;
+  --tf-shadow: #120611;
+  --tf-gold: #e5c158;
+  --tf-gold-hi: #f7df8d;
+  --tf-gold-dim: #9c7928;
+  --tf-ivory: #fdf6e9;
+  --tf-rose: #e6d2c0;
+
+  --fg: var(--tf-ivory);
+  --dim: var(--tf-rose);
+  --accent: var(--tf-gold);
+  --card: var(--tf-velvet);
+  --line: var(--tf-gold-dim);
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  background-color: var(--tf-plum);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(229, 193, 88, 0.045) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgba(229, 193, 88, 0.045) 0 1px, transparent 1px 22px),
+    radial-gradient(ellipse at 50% 25%, #471538 0%, #1f0c1d 58%, #10050f 100%);
+  border: 3px solid var(--tf-gold);
+  box-shadow: inset 0 0 0 4px var(--tf-plum), inset 0 0 0 6px rgba(229, 193, 88, 0.55);
+  border-radius: 0.8em;
+}
+
+.game:has(.tf-stage) .hostbar {
+  color: var(--tf-rose);
+  border-bottom: 1px solid rgba(229, 193, 88, 0.35);
+  padding-bottom: 0.25em;
+  margin-bottom: 0.2em;
+}
+.game:has(.tf-stage) .hostbar .roomcode-sm {
+  color: var(--tf-gold-hi);
+  letter-spacing: 0.2em;
+}
+.game:has(.tf-stage) .hostbar button.ghost.sm {
+  color: var(--tf-gold-hi);
+  border-color: var(--tf-gold);
+  border-radius: 0.3em;
+}
+
+.game > .stage.tf-stage {
+  color: var(--tf-ivory);
+  padding: 0.3em 0.5em;
+}
+.tf-stage .say h1 {
+  color: var(--tf-gold-hi);
+  letter-spacing: 0.04em;
+  text-shadow: 0 3px 18px rgba(229, 193, 88, 0.35);
+}
+.tf-stage .say p {
+  color: var(--tf-rose);
+}
+
+.tf {
+  display: grid;
+  grid-template-columns: 1fr 17em;
+  gap: 2.2vw;
+  width: 100%;
+  align-items: start;
+  text-align: left;
+}
+.tf-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2.6vh;
+  align-items: center;
+  position: relative;
+}
+.tf-banner {
+  text-align: center;
+  min-height: 4em;
+  background: linear-gradient(180deg, rgba(59, 18, 47, 0.85), rgba(31, 12, 29, 0.85));
+  border: 2px solid var(--tf-gold);
+  box-shadow: inset 0 0 0 3px #1f0c1d, inset 0 0 0 4px rgba(229, 193, 88, 0.45);
+  border-radius: 0.7em;
+  padding: 0.65em 1.5em;
+  width: 100%;
+}
+.tf-banner h2 {
+  font-size: 2em;
+  margin: 0;
+  color: var(--tf-gold-hi);
+  letter-spacing: 0.02em;
+}
+.tf-banner p {
+  color: var(--tf-ivory);
+  font-size: 1.1em;
+  margin: 0.3em 0 0;
+}
+
+.tf-spot {
+  position: absolute;
+  top: 5.5em;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  background: radial-gradient(circle at 25% 50%, #3d1433, #170815 80%);
+  border: 3px solid var(--tf-gold);
+  box-shadow: inset 0 0 0 4px #1f0c1d, inset 0 0 0 5px rgba(229, 193, 88, 0.55), 0 22px 60px rgba(0, 0, 0, 0.82);
+  border-radius: 0.9em;
+  padding: 1em 1.6em;
+  animation: pop 0.35s ease-out;
+}
+.tf-spot img {
+  height: 22vh;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.75));
+}
+.tf-spot p {
+  font-size: 1.45em;
+  font-weight: 800;
+  max-width: 12em;
+  color: var(--tf-ivory);
+}
+
+/* Jewel-Toned Mask Medallions */
+.tf-seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  justify-content: center;
+  font-size: 0.84em;
+}
+.tf-seat {
+  background: radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--c) 14%, #301029), #1b0a19 85%);
+  border: 2px solid color-mix(in srgb, var(--c) 55%, var(--tf-gold));
+  box-shadow: inset 0 0 0 3px #1b0a19, inset 0 0 0 4px rgba(229, 193, 88, 0.45);
+  border-radius: 0.9em;
+  padding: 0.75em 0.95em;
+  min-width: 9.8em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.tf-seat.turn {
+  border-color: var(--tf-gold-hi);
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 0 0 3px #1b0a19,
+    inset 0 0 0 4px var(--c),
+    0 0 28px color-mix(in srgb, var(--c) 50%, rgba(229, 193, 88, 0.4));
+}
+.tf-seat.out {
+  background: #160a15;
+  border-style: dashed;
+  border-color: #8f6d7d;
+  box-shadow: none;
+  filter: saturate(0.45);
+}
+.tf-seat.out .tf-name {
+  text-decoration: line-through;
+  color: #d4bfc9;
+}
+.tf-seat.out .tf-gold {
+  color: #d4bfc9;
+}
+
+.tf-name {
+  font-weight: 900;
+  font-size: 1.12em;
+  color: var(--c);
+  max-width: 9.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tf-masks {
+  display: flex;
+  gap: 0.4em;
+}
+.tf-masks img {
+  height: 6.3em;
+  border-radius: 0.4em;
+  border: 2px solid var(--tf-gold);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.tf-masks img.open {
+  filter: saturate(0.6) brightness(0.8);
+  transform: rotate(-4deg);
+  border-color: #9c7928;
+}
+.tf-gold {
+  font-weight: 900;
+  font-size: 1.15em;
+  color: var(--tf-gold-hi);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Velvet Masquerade Chronicle */
+.tf-log {
+  background: linear-gradient(180deg, #1b0a19, #120611);
+  border: 2px solid var(--tf-gold);
+  box-shadow: inset 0 0 0 3px #120611, inset 0 0 0 4px rgba(229, 193, 88, 0.35);
+  border-radius: 0.8em;
+  padding: 0.9em 1.1em;
+  max-height: 82vh;
+  overflow: hidden;
+}
+.tf-log h3 {
+  color: var(--tf-gold-hi);
+  margin: 0 0 0.5em;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1em;
+  border-bottom: 1px solid rgba(229, 193, 88, 0.4);
+  padding-bottom: 0.3em;
+}
+.tf-log ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  font-size: 0.8em;
+}
+.tf-log li {
+  border-bottom: 1px solid rgba(229, 193, 88, 0.22);
+  padding-bottom: 0.35em;
+  color: var(--tf-ivory);
+}
+.tf-log li:first-child {
+  font-weight: 800;
+  color: var(--tf-gold-hi);
+}
+.tf-log li:last-child {
+  border: 0;
+}
+@media (max-aspect-ratio: 4/3) {
+  .tf { grid-template-columns: 1fr; }
+}
+
+/* ---------- Phone View ---------- */
+body.phone:has(.tf-phone) {
+  background: radial-gradient(circle at 50% 0%, #3b122f 0%, #1f0c1d 65%, #120611 100%);
+}
+.tf-phone {
+  --fg: #fdf6e9;
+  --dim: #e6d2c0;
+  --accent: #e5c158;
+  --card: #270e23;
+  --line: #9c7928;
+  background: linear-gradient(175deg, #270e23, #170815);
+  border: 2px solid #e5c158;
+  box-shadow: inset 0 0 0 3px #1f0c1d, inset 0 0 0 4px rgba(229, 193, 88, 0.45);
+  border-radius: 14px;
+  padding: 16px 14px;
+  color: #fdf6e9;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+}
+.tf-phone .view h2 {
+  font-size: 24px;
+  color: #f7df8d;
+}
+.tf-phone .view-text {
+  font-size: 18px;
+  color: #fdf6e9;
+}
+.tf-phone .choice {
+  background: #2b1027;
+  border: 2px solid #b58d35;
+  border-radius: 10px;
+  color: #fdf6e9;
+  font-size: 17px;
+  padding: 15px 16px;
+}
+.tf-phone .choice:active, .tf-phone .choice.on {
+  background: #47183f;
+  border-color: #f7df8d;
+}
+.tf-phone button.big {
+  background: #e5c158;
+  color: #1f0c1d;
+  border: 2px solid #f7df8d;
+  border-radius: 10px;
+  box-shadow: 0 4px 0 #7a5c18;
+  font-size: 18px;
+}
+.tf-phone button.ghost {
+  border: 2px solid #e5c158;
+  color: #f7df8d;
+  background: #1f0c1d;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.tf-phone .wait {
+  color: #e6d2c0;
+  font-size: 18px;
+}
+.tf-phone .spinner {
+  border-color: #47183f;
+  border-top-color: #e5c158;
+}
+
+.tfp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.tfp-cards {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+.tfp-card {
+  position: relative;
+  width: 42%;
+  max-width: 170px;
+}
+.tfp-card img {
+  width: 100%;
+  aspect-ratio: 240 / 336;
+  display: block;
+  border-radius: 10px;
+  border: 2px solid #e5c158;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+.tfp-card.lost img {
+  filter: grayscale(0.75) brightness(0.6);
+  border-color: #8f6d24;
+}
+.tfp-lost {
+  position: absolute;
+  inset: 42% 0 auto;
+  text-align: center;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  background: #140712;
+  color: #ff9e91;
+  border-top: 1px solid #e5c158;
+  border-bottom: 1px solid #e5c158;
+  padding: 4px 0;
+}
+.tfp-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tfp-gold {
+  flex: 1;
+  font-weight: 900;
+  font-size: 20px;
+  color: #f7df8d;
+}
+.tfp-btn {
+  background: #2b1027;
+  color: #f7df8d;
+  border: 2px solid #e5c158;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.tfp-btn:active {
+  background: #47183f;
+}
+.tfp-help {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #140712;
+  border: 1.5px solid #e5c158;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 15px;
+  color: #fdf6e9;
+}
+.tfp-small {
+  color: #e6d2c0;
+  font-size: 14px;
+  margin: 0;
+}

@@ -2,6 +2,11 @@
 // answer; everything else goes to the standard view screen.
 export default function (ctx) {
   const { h } = ctx;
+  if (!document.getElementById('hire-wire-style')) {
+    document.head.append(h('link#hire-wire-style', { rel: 'stylesheet', href: ctx.asset('style.css') }));
+  }
+  ctx.el.classList.add('hw-phone');
+
   let cur = null; // { view, picked: [tile ids] }
   const store = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const load = (k) => { try { return JSON.parse(sessionStorage.getItem(k)) || []; } catch { return []; } };
@@ -66,30 +71,4 @@ export default function (ctx) {
       h('div.hw-bank', bank('g')),
       h('button.big.hw-send', { disabled: !picked.length, onclick: submit }, 'Submit answer')));
   }
-
-  document.getElementById('hire-wire-phone')?.remove();
-  const css = Object.assign(document.createElement('style'), { id: 'hire-wire-phone' });
-  css.textContent = `
-    .hw { display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; --accent: #ffb84d; }
-    .hw-job { color: var(--dim); font-size: .9em; }
-    .hw-job b { color: var(--accent); }
-    .hw-q { font-size: 1.35em; margin: 0; }
-    .hw-hurry { background: #4a3a10; color: #ffe9a8; border-radius: 12px; padding: 8px 12px; margin: 0; font-weight: 700; }
-    .hw-answer { min-height: 92px; background: var(--bg2); border: 2px dashed var(--accent); border-radius: 16px; padding: 10px;
-      display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
-    .hw-hint { color: var(--dim); font-size: .9em; }
-    .hw-tools { display: flex; gap: 10px; align-items: center; }
-    .hw-count { margin-left: auto; color: var(--dim); font-weight: 800; font-variant-numeric: tabular-nums; }
-    .hw-label { color: var(--dim); font-size: .85em; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; margin-top: 4px; }
-    .hw-bank { display: flex; flex-wrap: wrap; gap: 8px; }
-    .hw-tile { background: #fff7d6; color: #1b1f2e; border: 0; border-radius: 9px; padding: 9px 12px; font-weight: 800; font-size: 1.02em;
-      box-shadow: 0 4px 0 #c9b98a; cursor: pointer; touch-action: manipulation; }
-    .hw-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #c9b98a; }
-    .hw-tile.k-g { background: #d6dde8; box-shadow: 0 4px 0 #9aa6b8; }
-    .hw-tile.k-s { background: #ffe0e6; box-shadow: 0 4px 0 #d9a3ae; }
-    .hw-tile.used { opacity: .25; box-shadow: none; transform: translateY(3px); }
-    .hw-send { position: sticky; bottom: 12px; margin-top: 10px; }
-    .hw-bank:last-of-type { margin-bottom: 8px; }
-  `;
-  document.head.append(css);
 }

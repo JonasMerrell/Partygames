@@ -1,0 +1,406 @@
+/* Line 'Em Up — Natural History Archive */
+
+/* ---------- TV Stage (.le-stage) ---------- */
+.game > .stage.le-stage {
+  --bg: #12261e;
+  --bg2: #193328;
+  --card: #f6f0e0;
+  --line: #c8a252;
+  --fg: #f6f0e0;
+  --dim: #e8dec6;
+  --accent: #c8a252;
+  --err: #fca5a5;
+  --le-forest: #12261e;
+  --le-ivory: #f6f0e0;
+  --le-ink: #16241d;
+  --le-brass: #c8a252;
+  --le-umber: #6b3a10;
+  --le-serif: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --le-sans: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+
+  background:
+    radial-gradient(ellipse at 50% 25%, #1d3b2f 0%, #12261e 65%, #0a1712 100%);
+  color: var(--le-ivory);
+  font-family: var(--le-serif);
+  border: 4px solid var(--le-brass);
+  border-radius: 12px;
+  padding: 1.4vh 1.8vw;
+  box-shadow:
+    inset 0 0 0 3px #12261e,
+    inset 0 0 0 5px rgba(200, 162, 82, 0.55),
+    inset 0 0 60px rgba(0, 0, 0, 0.55),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.le-stage::before {
+  content: 'ARCHIVAL CATALOGUE · NATURAL HISTORY';
+  position: absolute;
+  top: .5em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--le-sans);
+  font-size: .68em;
+  font-weight: 800;
+  letter-spacing: .2em;
+  color: #e6c87c;
+  pointer-events: none;
+}
+
+.le-stage h1,
+.le-stage h2 {
+  font-family: var(--le-serif);
+  color: var(--le-ivory);
+  letter-spacing: .01em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+  margin: 0;
+  max-width: 44em;
+}
+.le-stage h1 { font-size: 2.05em; }
+.le-stage h2 { font-size: 1.85em; }
+
+.le-stage .say {
+  background: #173026;
+  border: 3px double var(--le-brass);
+  border-radius: 12px;
+  padding: 1.6em 2.4em;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+.le-stage .say h1 { font-size: 2.8em; margin-bottom: .2em; }
+.le-stage .say p { color: var(--dim); font-size: 1.2em; font-style: italic; margin: 0; }
+
+.le-stage .le-num {
+  background: var(--le-brass);
+  color: var(--le-forest);
+  font-family: var(--le-sans);
+  font-size: .85em;
+  font-weight: 900;
+  letter-spacing: .16em;
+  padding: .22em .9em;
+  border-radius: 4px;
+  box-shadow: 0 3px 0 #7a5f25;
+}
+
+.le-stage .le-dim {
+  color: #e8dec6;
+  font-family: var(--le-serif);
+  font-style: italic;
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: .04em;
+  margin: 0;
+  padding: .2em .9em;
+  border-top: 1px solid rgba(200, 162, 82, 0.45);
+  border-bottom: 1px solid rgba(200, 162, 82, 0.45);
+}
+
+/* Brass Timeline Rail with Engraved Ticks */
+.le-stage .le-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.4vw;
+  width: min(56em, 100%);
+  padding: .65em .8em;
+}
+
+.le-stage .le-row::before {
+  content: '';
+  position: absolute;
+  left: .4em;
+  right: .4em;
+  top: 50%;
+  height: .55em;
+  transform: translateY(-50%);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(18, 38, 30, 0.65) 0 2px,
+      transparent 2px 18px
+    ),
+    linear-gradient(180deg, #e9cc84 0%, #c8a252 55%, #8a6a26 100%);
+  border: 1px solid #6b501b;
+  border-radius: 99px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* Archival Specimen Cards */
+.le-stage .le-card {
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 0%, #fbf7ec 0%, #f6f0e0 72%, #eadfc5 100%);
+  color: var(--le-ink);
+  border: 2px solid #8c734b;
+  outline: 2px solid rgba(200, 162, 82, 0.65);
+  outline-offset: -7px;
+  border-radius: 8px;
+  padding: 1.5em .9em 1.2em;
+  font-family: var(--le-serif);
+  font-size: 1.25em;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  gap: .35em;
+  justify-content: center;
+  min-height: 5.2em;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42);
+}
+
+.le-stage .le-card::before {
+  content: '';
+  position: absolute;
+  top: .4em;
+  left: 50%;
+  transform: translateX(-50%);
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f5df9e, #9c7930);
+  border: 1px solid #594114;
+}
+
+.le-stage .le-card.le-on {
+  background: #fbf6e8;
+  border-color: var(--le-brass);
+  box-shadow: 0 0 0 2px var(--le-brass), 0 10px 24px rgba(0, 0, 0, 0.5);
+  animation: pop .3s ease-out;
+}
+.le-stage .le-card.le-on b { color: var(--le-ink); }
+.le-stage .le-card.le-on span {
+  color: var(--le-umber);
+  font-family: var(--le-serif);
+  font-style: italic;
+  font-weight: 900;
+  font-size: .92em;
+  border-top: 1px solid #c8b693;
+  padding-top: .25em;
+}
+
+.le-stage .le-card.le-hidden {
+  background: #1b382c;
+  color: #e6c87c;
+  border: 2px solid var(--le-brass);
+  outline-color: rgba(200, 162, 82, 0.35);
+  font-size: 2.1em;
+}
+
+/* Player Chips & Results */
+.le-stage .chips { gap: .55em; }
+.le-stage .chip {
+  background: var(--le-ivory);
+  color: var(--le-ink);
+  border: 3px solid var(--c, var(--le-brass));
+  border-radius: 6px;
+  font-family: var(--le-sans);
+  font-size: .95em;
+  padding: .35em .85em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.le-stage .chip.away {
+  opacity: 1;
+  background: #183328;
+  color: #e8dec6;
+  border: 2px dashed var(--le-brass);
+  box-shadow: none;
+}
+
+.le-stage .le-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55em;
+  justify-content: center;
+  max-width: 54em;
+}
+.le-stage .le-res {
+  display: flex;
+  gap: .65em;
+  align-items: center;
+  padding: .4em .85em;
+  border-radius: 8px;
+  border: 2px solid var(--c, var(--le-brass));
+  background: #183328;
+  color: var(--le-ivory);
+  font-family: var(--le-sans);
+  font-weight: 800;
+  font-size: .95em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+/* Scores */
+.le-stage .le-scores {
+  width: min(44em, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: .55em;
+  background: #173026;
+  border: 2px solid var(--le-brass);
+  border-radius: 10px;
+  padding: 1em 1.4em;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+.le-stage .le-srow {
+  display: grid;
+  grid-template-columns: 8em 1fr 4.5em;
+  gap: .8em;
+  align-items: center;
+  font-weight: 800;
+  text-align: left;
+  color: var(--le-ivory);
+}
+.le-stage .le-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.le-stage .le-sbar {
+  height: 1.3em;
+  background: #0e1e18;
+  border: 1px solid var(--le-brass);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.le-stage .le-sbar div { height: 100%; border-radius: 2px; }
+
+/* Stage Chrome Overrides */
+.le-stage .ask-progress { background: rgba(18, 38, 30, 0.94); border-color: var(--le-brass); }
+.le-stage .ask-chip { color: #e8dec6; background: #1d3b2f; }
+.le-stage .ask-chip.done { color: #12261e; background: #e6c87c; }
+.le-stage .replay-bar { background: rgba(18, 38, 30, 0.96); border-color: var(--le-brass); }
+.le-stage .replay-bar button.big { background: var(--le-brass); color: #12261e; box-shadow: 0 5px 0 #7a5f25; }
+.le-stage .replay-bar button.ghost { border-color: var(--le-brass); color: var(--le-ivory); }
+
+/* ---------- Phone View (.le-phone) ---------- */
+.le-phone {
+  --bg: #12261e;
+  --bg2: #193328;
+  --card: #f6f0e0;
+  --line: #c8a252;
+  --fg: #f6f0e0;
+  --dim: #e8dec6;
+  --accent: #c8a252;
+  --err: #fca5a5;
+
+  background:
+    radial-gradient(ellipse at 50% 20%, #1d3b2f 0%, #12261e 75%);
+  color: #f6f0e0;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  border: 3px solid #c8a252;
+  border-radius: 14px;
+  padding: 15px;
+  box-shadow: inset 0 0 0 2px rgba(200, 162, 82, 0.25), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.le-phone h2, .le-phone h3 { color: #f6f0e0; font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif; }
+.le-phone .wait { color: #e8dec6; padding: 5vh 0; }
+.le-phone .spinner { border-color: #294c3e; border-top-color: #c8a252; }
+.le-phone .choice {
+  background: #f6f0e0;
+  color: #16241d;
+  border: 2px solid #c8a252;
+  border-radius: 10px;
+}
+.le-phone .choice.on { background: #fbf6e8; border-color: #fde68a; }
+.le-phone button.big {
+  background: linear-gradient(180deg, #dfbc6a 0%, #c8a252 100%);
+  color: #12261e;
+  border: 2px solid #f6e3aa;
+  border-radius: 10px;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  box-shadow: 0 4px 0 #7a5f25;
+}
+.le-phone button.big:disabled {
+  filter: none;
+  opacity: 1;
+  background: #234033;
+  color: #b8c4bc;
+  border-color: #4f6c5e;
+  box-shadow: 0 2px 0 #0e1e18;
+}
+.le-phone button.ghost { border-color: #c8a252; color: #f6f0e0; background: #193328; }
+
+.le-phone .lep-wrap { gap: 8px; }
+.le-phone .lep-wrap h2 { font-size: 1.3em; margin: 0 0 2px; }
+.le-phone .lep-hint {
+  margin: 0;
+  color: #e8dec6;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 14px;
+}
+.le-phone .lep-order { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.le-phone .lep-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 2px dashed #c8a252;
+  background: #173026;
+  color: #e8dec6;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+}
+.le-phone .lep-slot.filled {
+  border-style: solid;
+  border-color: #c8a252;
+  background: #f6f0e0;
+  color: #16241d;
+  box-shadow: 0 3px 0 #7a5f25;
+}
+.le-phone .lep-num {
+  width: 1.65em;
+  height: 1.65em;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #234537;
+  color: #f6f0e0;
+  border: 1px solid #c8a252;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+}
+.le-phone .lep-slot.filled .lep-num {
+  background: #c8a252;
+  color: #12261e;
+  border-color: #7a5f25;
+}
+.le-phone .lep-name { overflow: hidden; text-overflow: ellipsis; }
+
+.le-phone .lep-pool { display: flex; flex-direction: column; gap: 7px; width: 100%; }
+.le-phone .lep-item {
+  background: #f6f0e0;
+  color: #16241d;
+  border: 2px solid #8c734b;
+  border-left: 6px solid #c8a252;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: center;
+  box-shadow: 0 4px 0 #8c734b;
+}
+.le-phone .lep-item:active { background: #e8dec6; transform: translateY(2px); box-shadow: 0 2px 0 #8c734b; }
+
+.le-phone .lep-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.le-phone .lep-fn {
+  background: #1b382c;
+  color: #f6f0e0;
+  border: 2px solid #c8a252;
+  border-radius: 10px;
+  padding: 9px;
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.le-phone .lep-fn:disabled {
+  opacity: 1;
+  background: #162b22;
+  color: #94a89d;
+  border-color: #466153;
+  cursor: default;
+}
