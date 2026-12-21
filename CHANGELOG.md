@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.20.0
 
 - New game: Spaceteam, 2–8 players. Co-op starship bridge panic: every phone is a panel of absurd switches, buttons, and dials, while orders for someone else's panel flash on your screen. Shout commands across the room and survive five sectors before the hull breaches.
 - New game: Skull, 3–6 players. Pure bluffing with painted ceramic coasters: stack hidden Roses and a Skull on your mat, bet how many safe coasters you can flip without hitting a Skull, and score two successful challenges to win.
