@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.21.0
+
+- Rejoining is much more reliable:
+  - A phone that lost its seat (a new browser, a cleared phone or a fresh QR scan) gets it back by typing the same name, even after the game has started.
+  - If someone types a different name mid-game, the phone lists the players who dropped out so they can tap theirs.
+  - Phones reconnect as soon as they're unlocked or back on the network, instead of waiting up to 8 seconds, and a connection that silently died is replaced.
+  - A phone that drops out mid-question has 30 seconds to come back before the game moves on without its answer.
+
 ## 0.20.0
 
 - New game: Spaceteam, 2–8 players. Co-op starship bridge panic: every phone is a panel of absurd switches, buttons, and dials, while orders for someone else's panel flash on your screen. Shout commands across the room and survive five sectors before the hull breaches.

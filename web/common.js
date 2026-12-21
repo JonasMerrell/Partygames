@@ -50,10 +50,12 @@ export const colorOf = (id) => PLAYER_COLORS[(id - 1) % PLAYER_COLORS.length];
  * every (re)connect. Calls onMsg(obj) for each message and onState(open).
  */
 export function socket({ hello, onMsg, onState }) {
-  let ws, closed = false, retry = 500, pingTimer;
+  let ws, closed = false, retry = 500, pingTimer, retryTimer, lastHeard = Date.now();
   const url = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
   const open = () => {
+    clearTimeout(retryTimer);
     ws = new WebSocket(url);
+    lastHeard = Date.now();
     ws.onopen = () => {
       retry = 500;
       ws.send(JSON.stringify(hello()));
@@ -62,18 +64,47 @@ export function socket({ hello, onMsg, onState }) {
       pingTimer = setInterval(() => send({ t: 'ping' }), 25000);
     };
     ws.onmessage = (e) => {
+      lastHeard = Date.now();
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t !== 'pong') onMsg(m);
     };
-    ws.onclose = () => {
+    ws.onclose = (e) => {
+      if (e.target !== ws) return; // an old socket we already replaced
       clearInterval(pingTimer);
       onState?.(false);
-      if (!closed) setTimeout(open, retry = Math.min(retry * 2, 8000));
+      if (!closed) retryTimer = setTimeout(open, retry = Math.min(retry * 2, 8000));
     };
   };
   const send = (m) => { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); };
+  // Phones freeze pages in the background and drop or silently kill the
+  // socket. When the page comes back (or the network does), reconnect now
+  // instead of waiting out the backoff, and replace a socket that went quiet.
+  const wake = () => {
+    if (closed || document.visibilityState === 'hidden') return;
+    if (!ws || ws.readyState >= 2) { retry = 500; open(); return; }
+    if (ws.readyState === 0) return;
+    const asked = Date.now();
+    send({ t: 'ping' });
+    setTimeout(() => {
+      if (closed || lastHeard >= asked || ws.readyState !== 1) return;
+      const dead = ws; ws = null; dead.onclose = null; try { dead.close(); } catch {}
+      clearInterval(pingTimer); onState?.(false); retry = 500; open();
+    }, 4000);
+  };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('online', wake);
+  window.addEventListener('pageshow', wake);
   open();
-  return { send, close() { closed = true; ws?.close(); } };
+  return {
+    send,
+    close() {
+      closed = true; clearTimeout(retryTimer); clearInterval(pingTimer);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('online', wake);
+      window.removeEventListener('pageshow', wake);
+      ws?.close();
+    },
+  };
 }
 
 /**

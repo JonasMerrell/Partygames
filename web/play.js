@@ -27,7 +27,7 @@ window.addEventListener('unhandledrejection', (e) => pushError(e.reason?.message
 const params = new URLSearchParams(location.search);
 const codeFromUrl = (params.get('code') || location.hash.slice(1) || '').toUpperCase().slice(0, 4);
 
-function joinScreen(err) {
+function joinScreen(err, away = []) {
   keepAwake(false);
   document.body.className = 'phone';
   sock?.close(); sock = null; me = null;
@@ -38,6 +38,12 @@ function joinScreen(err) {
   app.replaceChildren(h('div.join',
     h('h1.logo', 'Party', h('span', 'Hall')),
     err && h('p.err', err),
+    away.length > 0 && h('div.stack.rejoin',
+      h('p', 'Were you already playing? Tap your name to get your seat back.'),
+      ...away.map((n) => h('button.choice', {
+        type: 'button',
+        onclick: () => { sess = { name: n, code: sess.code }; save(sess); connect(); },
+      }, n))),
     h('form.stack', {
       onsubmit: (e) => {
         e.preventDefault();
@@ -209,7 +215,7 @@ function connect() {
         case 'closed': sess.token = null; save(sess); joinScreen('That room has closed.'); break;
         case 'error':
           if (sess.token) { sess.token = null; save(sess); }
-          joinScreen(m.msg[0].toUpperCase() + m.msg.slice(1) + '.');
+          joinScreen(m.msg[0].toUpperCase() + m.msg.slice(1) + '.', m.away || []);
           break;
       }
     },

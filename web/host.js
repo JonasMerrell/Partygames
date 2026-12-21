@@ -36,7 +36,11 @@ function muteButton(cls = '') {
 const app = document.getElementById('app');
 inkGuard(app);
 const SAVE = 'partyhall.host';
-const players = new Map(); // id -> { id, name, connected, color }
+const players = new Map(); // id -> { id, name, connected, color, awaySince }
+// A phone that drops out mid-question gets this long to come back before the
+// game stops waiting for its answer (the question's own timeout still applies).
+const AWAY_GRACE = 30000;
+const gone = (p) => !p || (!p.connected && Date.now() - (p.awaySince || 0) >= AWAY_GRACE);
 let sock = null, room = null, games = [], game = null, run = null;
 
 const joinUrl = () => location.host;
@@ -195,7 +199,7 @@ function onMsg(m) {
       break;
     case 'join': {
       const p = players.get(m.id) || { id: m.id, color: colorOf(m.id) };
-      Object.assign(p, { name: m.name, connected: true });
+      Object.assign(p, { name: m.name, connected: true, awaySince: 0 });
       players.set(m.id, p);
       if (!m.rejoin) audio.sfx('join');
       run ? run.emit('join', p, m.rejoin) : lobby();
@@ -203,8 +207,10 @@ function onMsg(m) {
     }
     case 'leave': {
       const p = players.get(m.id);
-      if (p) p.connected = false;
+      if (p) { p.connected = false; p.awaySince = Date.now(); }
       run ? run.emit('leave', p) : lobby();
+      // Once the grace period is up, stop waiting for them in open questions.
+      if (p) setTimeout(() => { if (!p.connected) run?.emit('away', p); }, AWAY_GRACE + 100);
       break;
     }
     case 'removed': players.delete(m.id); run ? run.emit('leave', null) : lobby(); break;
@@ -492,7 +498,7 @@ function makeRun() {
     },
     /**
      * Ask players something and wait. Resolves to a Map(playerId -> answer)
-     * when everyone asked has answered (disconnected players are skipped), or
+     * when everyone asked has answered (players offline for 30 s are skipped), or
      * when `timeout` seconds pass. Options: timeout, after (view shown once a
      * player has answered), onAnswer(player, value, answers).
      */
@@ -523,7 +529,7 @@ function makeRun() {
           },
           check: () => {
             drawProg();
-            if (who.every((pid) => answers.has(pid) || !players.get(pid)?.connected)) a.done();
+            if (who.every((pid) => answers.has(pid) || gone(players.get(pid)))) a.done();
           },
           reject,
         };

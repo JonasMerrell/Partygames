@@ -172,12 +172,12 @@ pub async fn handle_socket(state: Arc<AppState>, ws: WebSocket, addr: SocketAddr
     };
     let role = match serde_json::from_str::<Hello>(&first) {
         Ok(h) => hello(&state, h, &tx, conn, addr),
-        Err(_) => Err("bad hello".to_string()),
+        Err(_) => Err("bad hello".into()),
     };
     let role = match role {
         Ok(r) => r,
         Err(e) => {
-            send(&tx, json!({"t": "error", "msg": e}));
+            send(&tx, json!({"t": "error", "msg": e.msg, "away": e.away}));
             let _ = tx.send(Message::Close(None));
             let _ = writer.await;
             return;
@@ -188,7 +188,7 @@ pub async fn handle_socket(state: Arc<AppState>, ws: WebSocket, addr: SocketAddr
     let mut budget = 60.0f64;
     let mut last = Instant::now();
     loop {
-        let msg = match tokio::time::timeout(Duration::from_secs(120), stream.next()).await {
+        let msg = match tokio::time::timeout(Duration::from_secs(70), stream.next()).await {
             Ok(Some(Ok(m))) => m,
             _ => break,
         };
@@ -254,7 +254,34 @@ pub async fn handle_socket(state: Arc<AppState>, ws: WebSocket, addr: SocketAddr
     let _ = writer.await;
 }
 
-fn hello(state: &AppState, h: Hello, tx: &Tx, conn: u64, addr: SocketAddr) -> Result<Role, String> {
+/// Why a hello failed. `away` lists the names of players whose phones are
+/// offline, so a phone that lost its saved seat can offer to take one back.
+struct JoinErr {
+    msg: String,
+    away: Vec<String>,
+}
+
+impl JoinErr {
+    fn away(msg: &str, room: &Room) -> Self {
+        let mut ids: Vec<_> = room.players.iter().filter(|(_, p)| p.tx.is_none()).map(|(id, _)| *id).collect();
+        ids.sort();
+        JoinErr { msg: msg.into(), away: ids.iter().map(|id| room.players[id].name.clone()).collect() }
+    }
+}
+
+impl From<&str> for JoinErr {
+    fn from(m: &str) -> Self {
+        JoinErr { msg: m.into(), away: vec![] }
+    }
+}
+
+impl From<String> for JoinErr {
+    fn from(m: String) -> Self {
+        JoinErr { msg: m, away: vec![] }
+    }
+}
+
+fn hello(state: &AppState, h: Hello, tx: &Tx, conn: u64, addr: SocketAddr) -> Result<Role, JoinErr> {
     let mut rooms = state.hub.rooms.lock().unwrap();
     match h {
         Hello::Create { game } => {
@@ -332,8 +359,28 @@ fn hello(state: &AppState, h: Hello, tx: &Tx, conn: u64, addr: SocketAddr) -> Re
             if name.is_empty() {
                 return Err("pick a name".into());
             }
+            // Lost the saved token (another browser, cleared storage, a QR
+            // scan that opened a new tab): the same name takes back a seat
+            // whose phone is offline.
+            let away = room
+                .players
+                .iter_mut()
+                .find(|(_, p)| p.tx.is_none() && p.name.to_lowercase() == name.to_lowercase());
+            if let Some((&id, p)) = away {
+                p.tx = Some(tx.clone());
+                p.conn = conn;
+                let (name, ptok) = (p.name.clone(), p.token.clone());
+                send(
+                    tx,
+                    json!({"t": "joined", "id": id, "name": name, "token": ptok, "game": room.game, "code": code, "host": room.host.is_some()}),
+                );
+                if let Some((h, _)) = &room.host {
+                    send(h, json!({"t": "join", "id": id, "name": name, "rejoin": true}));
+                }
+                return Ok(Role::Player { code, id });
+            }
             if room.locked {
-                return Err("this game has already started".into());
+                return Err(JoinErr::away("this game has already started", room));
             }
             if room.players.len() >= MAX_PLAYERS {
                 return Err("the room is full".into());
@@ -343,7 +390,7 @@ fn hello(state: &AppState, h: Hello, tx: &Tx, conn: u64, addr: SocketAddr) -> Re
                 .values()
                 .any(|p| p.name.to_lowercase() == name.to_lowercase())
             {
-                return Err("someone already has that name".into());
+                return Err(JoinErr::away("someone already has that name", room));
             }
             let id = room.next_id;
             room.next_id += 1;
