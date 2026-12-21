@@ -9,6 +9,9 @@ const ANSWER_TIME = 25;
 
 export default async function (ctx) {
   const { h } = ctx;
+  const link = await installStyle(ctx);
+  ctx.el.classList.add('cr-stage');
+  try {
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
   const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
   const deck = ctx.shuffle(QUESTIONS);
@@ -90,6 +93,10 @@ export default async function (ctx) {
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
   ctx.sfx?.('win');
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'reads this crowd like a book', 6000);
+  } finally {
+    ctx.el.classList.remove('cr-stage');
+    link?.remove();
+  }
 }
 
 async function scoreboard(ctx, score, title, ms) {
@@ -103,19 +110,19 @@ async function scoreboard(ctx, score, title, ms) {
   await ctx.sleep(ms);
 }
 
-document.getElementById('crowd-read-css')?.remove();
-document.head.append(Object.assign(document.createElement('style'), { id: 'crowd-read-css', textContent: `
-  .cr-num { color: var(--dim); font-weight: 900; letter-spacing: .1em; }
-  .cr-q { font-size: 2.4em; max-width: 1300px; }
-  .cr-dim { color: var(--dim); font-size: 1.3em; }
-  .cr-count { font-size: 8em; font-weight: 900; color: var(--accent); line-height: 1; animation: pop .25s ease-out; }
-  .cr-guesses { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 1300px; }
-  .cr-guess { display: flex; flex-direction: column; gap: 2px; padding: 12px 20px; border-radius: 16px; min-width: 9em;
-    background: color-mix(in srgb, var(--c) 15%, var(--card)); border: 3px solid var(--c); }
-  .cr-guess.cr-exact { box-shadow: 0 0 30px var(--c); transform: scale(1.06); }
-  .cr-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .cr-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .cr-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cr-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .cr-sbar div { height: 100%; border-radius: 99px; }
-` }));
+function installStyle(ctx) {
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  const id = 'crowd-read-style';
+  document.getElementById(id)?.remove();
+  return new Promise((resolve) => {
+    const link = Object.assign(document.createElement('link'), {
+      id,
+      rel: 'stylesheet',
+      href: ctx.asset('style.css'),
+    });
+    link.addEventListener('load', () => resolve(link), { once: true });
+    link.addEventListener('error', () => resolve(link), { once: true });
+    document.head.append(link);
+    setTimeout(() => resolve(link), 1500);
+  });
+}

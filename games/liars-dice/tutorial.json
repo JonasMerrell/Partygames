@@ -1,0 +1,85 @@
+[
+  {
+    "title": "Roll 5 dice in secret",
+    "text": "Everyone starts with 5 dice hidden under a leather cup. Only your phone shows your own roll—keep a poker face!",
+    "scene": [
+      {
+        "dice": [1, 3, 4, 4, 6],
+        "label": "Only you see these"
+      },
+      {
+        "phone": "Your cup: 5 dice",
+        "title": "Secret Roll",
+        "fx": "glow",
+        "label": "Private on your phone"
+      }
+    ]
+  },
+  {
+    "title": "Ones are ★ Wild",
+    "text": "Every 1 rolled anywhere on the table is wild and counts toward whatever face is currently bid.",
+    "flow": true,
+    "scene": [
+      {
+        "dice": [1, 4, 4],
+        "fx": "glow",
+        "label": "1 ★ + two 4s"
+      },
+      {
+        "tv": "Counts as 3 × ⚃",
+        "sub": "1s match any bid face (2–6)"
+      }
+    ]
+  },
+  {
+    "title": "Raise the table bid",
+    "text": "Going clockwise, guess how many of one face (2–6) exist across ALL cups. Bid a higher quantity, or the same quantity with a higher face.",
+    "flow": true,
+    "scene": [
+      {
+        "phone": "Bid: 3 × ⚃",
+        "buttons": ["3 × ⚄", "4 × ⚃", "LIAR!"],
+        "tap": 0,
+        "label": "Raise quantity or face"
+      },
+      {
+        "tv": "New Bid: 3 × ⚄",
+        "sub": "Next sailor's turn!"
+      }
+    ]
+  },
+  {
+    "title": "Call LIAR! to lift all cups",
+    "text": "Think the table bid is a bluff? Tap LIAR! All cups lift on the TV to tally every matching die plus ★ Wilds.",
+    "flow": true,
+    "scene": [
+      {
+        "phone": "Table bid: 5 × ⚄",
+        "buttons": ["Raise 6 × ⚄", "CALL LIAR!"],
+        "tap": 1,
+        "fx": "shake",
+        "label": "Challenge the bluff"
+      },
+      {
+        "tv": "Cups Up! 4 Found",
+        "sub": "Short of 5 — bidder loses 1 die!"
+      }
+    ]
+  },
+  {
+    "title": "Last cup standing wins",
+    "text": "If the count falls short, the bidder loses a die; otherwise the challenger loses one. Hit zero dice and you're out—last player with dice wins!",
+    "scene": [
+      {
+        "score": "-1 🎲",
+        "color": "#f87171",
+        "label": "Wrong call or caught bluff"
+      },
+      {
+        "icon": "🏆",
+        "fx": "float",
+        "label": "Last player with dice wins"
+      }
+    ]
+  }
+]

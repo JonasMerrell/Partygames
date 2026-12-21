@@ -11,6 +11,25 @@ const LOSE_TIME = 30;
 
 export default async function (ctx) {
   const { h } = ctx;
+  const css = h('link', { id: 'two-faces-css', rel: 'stylesheet', href: ctx.asset('style.css') });
+  document.getElementById('two-faces-css')?.remove();
+  await new Promise((resolve) => {
+    css.addEventListener('load', resolve, { once: true });
+    css.addEventListener('error', resolve, { once: true });
+    setTimeout(resolve, 1500);
+    document.head.append(css);
+  });
+  ctx.el.classList.add('tf-stage');
+  try {
+    return await runTwoFaces(ctx);
+  } finally {
+    ctx.el.classList.remove('tf-stage');
+    css.remove();
+  }
+}
+
+async function runTwoFaces(ctx) {
+  const { h } = ctx;
   const art = (role) => ctx.asset(`${role || 'back'}.svg?v=2`);
 
   // ---------- match state (reset on rematch) ----------
@@ -345,37 +364,3 @@ export default async function (ctx) {
   }
   ctx.show('all', { wait: 'Back to the lobby…' });
 }
-
-// ---------- styles ----------
-document.getElementById('two-faces-css')?.remove();
-const css = Object.assign(document.createElement('style'), { id: 'two-faces-css' });
-css.textContent = `
-  .tf { display: grid; grid-template-columns: 1fr 17em; gap: 2.5vw; width: 100%; align-items: start; text-align: left; }
-  .tf-main { display: flex; flex-direction: column; gap: 3vh; align-items: center; position: relative; }
-  .tf-banner { text-align: center; min-height: 4.2em; }
-  .tf-banner h2 { font-size: 2.1em; margin: 0; }
-  .tf-banner p { color: var(--dim); font-size: 1.15em; margin: .3em 0 0; }
-  .tf-spot { position: absolute; top: 5.5em; z-index: 2; box-shadow: 0 20px 60px #000c; display: flex; align-items: center; gap: 1.2em; background: var(--card); border: 3px solid var(--accent);
-    border-radius: 24px; padding: 1em 1.6em; animation: pop .35s ease-out; }
-  .tf-spot img { height: 22vh; filter: drop-shadow(0 8px 24px #000a); }
-  .tf-spot p { font-size: 1.5em; font-weight: 800; max-width: 12em; }
-  .tf-seats { display: flex; flex-wrap: wrap; gap: 1.1em; justify-content: center; font-size: .8em; }
-  .tf-seat { background: color-mix(in srgb, var(--c) 12%, var(--card)); border: 3px solid color-mix(in srgb, var(--c) 50%, var(--line));
-    border-radius: 20px; padding: .7em .9em; min-width: 9.5em; display: flex; flex-direction: column; align-items: center; gap: .4em;
-    transition: transform .2s, box-shadow .2s; }
-  .tf-seat.turn { border-color: var(--c); transform: translateY(-6px); box-shadow: 0 0 32px color-mix(in srgb, var(--c) 55%, transparent); }
-  .tf-seat.out { opacity: .4; filter: grayscale(.7); }
-  .tf-name { font-weight: 900; font-size: 1.15em; color: var(--c); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tf-masks { display: flex; gap: .35em; }
-  .tf-masks img { height: 6.5em; border-radius: 10px; }
-  .tf-masks img.open { filter: saturate(.55) brightness(.75); transform: rotate(-4deg); }
-  .tf-gold { font-weight: 900; font-size: 1.2em; font-variant-numeric: tabular-nums; }
-  .tf-log { background: var(--bg2); border: 2px solid var(--line); border-radius: 20px; padding: 1em 1.2em; max-height: 82vh; overflow: hidden; }
-  .tf-log h3 { color: var(--accent); margin: 0 0 .5em; }
-  .tf-log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45em; font-size: .8em; }
-  .tf-log li { border-bottom: 1px solid var(--line); padding-bottom: .35em; }
-  .tf-log li:first-child { font-weight: 800; }
-  .tf-log li:last-child { border: 0; }
-  @media (max-aspect-ratio: 4/3) { .tf { grid-template-columns: 1fr; } }
-`;
-document.head.append(css);

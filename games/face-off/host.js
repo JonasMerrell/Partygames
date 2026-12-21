@@ -11,6 +11,12 @@ const PODIUM_BONUS = [1500, 750, 500];
 
 export default async function (ctx) {
   const { h } = ctx;
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  const loaded = new Promise((resolve) => { css.onload = resolve; css.onerror = resolve; });
+  document.head.append(css);
+  ctx.el.classList.add('fo-stage');
+  try {
+  await loaded;
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
   let deck = ctx.shuffle(PROMPTS);
 
@@ -19,7 +25,7 @@ export default async function (ctx) {
     const players = ctx.shuffle(ctx.connected);
     const n = players.length;
     if (n < 3) {
-      if (round === 1) return ctx.say('Not enough players', 'Face-Off needs at least 3 people.', 5000);
+      if (round === 1) return await ctx.say('Not enough players', 'Face-Off needs at least 3 people.', 5000);
       break;
     }
     await ctx.say(`Round ${round}`, round === 1
@@ -108,6 +114,10 @@ export default async function (ctx) {
   ctx.sfx?.('win');
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won. Back to the lobby soon…` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, 'wins Face-Off!', 8000);
+  } finally {
+    css.remove();
+    ctx.el.classList.remove('fo-stage');
+  }
 }
 
 async function lastLash(ctx, score, deck) {
@@ -233,32 +243,3 @@ async function scoreboard(ctx, score, title, ms) {
       h('span.spts', s)))));
   await ctx.sleep(ms);
 }
-
-// Game-specific styles live with the game.
-document.getElementById('face-off-css')?.remove();
-const css = Object.assign(document.createElement('style'), { id: 'face-off-css' });
-css.textContent = `
-  .prompt { font-size: 2em; max-width: 1100px; }
-  .vs { display: flex; gap: 3vw; align-items: stretch; justify-content: center; width: 100%; max-width: 1400px; }
-  .vsword { align-self: center; font-weight: 900; font-size: 1.6em; color: var(--accent); }
-  .ans { flex: 1; background: var(--card); border: 3px solid var(--line); border-radius: 24px; padding: 4vh 2vw;
-    font-size: 1.7em; font-weight: 800; display: flex; flex-direction: column; gap: .4em; justify-content: center;
-    animation: pop .35s ease-out; overflow-wrap: anywhere; }
-  .ans.win { border-color: var(--accent); box-shadow: 0 0 40px color-mix(in srgb, var(--accent) 45%, transparent); }
-  .ans .by { font-size: .6em; }
-  .ans .votes { font-size: .55em; color: var(--dim); }
-  .ans .sweep { font-size: .55em; color: var(--accent); letter-spacing: .1em; }
-  .scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .sbar div { height: 100%; border-radius: 99px; transition: width .8s; }
-  .spts { text-align: right; font-variant-numeric: tabular-nums; }
-  .lash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: min(1200px, 100%); }
-  .lash-card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 2vh 1.5vw;
-    font-size: 1.3em; font-weight: 700; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
-  .podium { display: flex; gap: 2vw; align-items: stretch; justify-content: center; width: 100%; max-width: 1400px; flex-wrap: wrap; }
-  .podium .ans { min-width: 260px; max-width: 420px; }
-  .medal { font-size: 1.5em; }
-`;
-document.head.append(css);

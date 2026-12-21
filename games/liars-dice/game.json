@@ -1,0 +1,12 @@
+{
+  "name": "Liar's Dice",
+  "inspiredBy": "Liar's Dice",
+  "description": "Shake your cup in secret, bluff bold bids across the tavern table, and call LIAR! before your dice run dry.",
+  "icon": "🎲",
+  "color": "#d4a373",
+  "minPlayers": 2,
+  "maxPlayers": 10,
+  "lateJoin": false,
+  "music": "think",
+  "dark": true
+}

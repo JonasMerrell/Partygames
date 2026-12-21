@@ -1,0 +1,373 @@
+/* Mind Meld — Storybook Meadow Theme */
+
+/* ---------- TV Stage ---------- */
+.game:has(.mm-stage) {
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 52%, #fef9c3 78%, #dcfce7 100%);
+  border-radius: 1.1em;
+  padding: 0.7em 1em;
+  color: #0f2544;
+  font-family: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", "Quicksand", system-ui, sans-serif;
+}
+
+.game:has(.mm-stage) .hostbar {
+  color: #1e3a5f;
+  padding-bottom: 0.35em;
+}
+.game:has(.mm-stage) .roomcode-sm {
+  background: #ffffff;
+  color: #0f2544;
+  border: 2px solid #7dd3fc;
+  border-radius: 999px;
+  padding: 0.15em 0.7em;
+}
+.game:has(.mm-stage) .timer {
+  color: #0f2544;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #7dd3fc;
+  border-radius: 999px;
+  padding: 0.05em 0.55em;
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
+.game:has(.mm-stage) .timer.urgent {
+  color: #b91c1c;
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+.game:has(.mm-stage) .hostbar button.ghost {
+  background: #ffffff;
+  border-color: #7dd3fc;
+  color: #0f2544;
+}
+
+.mm-stage {
+  position: relative;
+  gap: 1.8vh;
+  padding: 1em 1.5em 2.8em;
+  border-radius: 1em;
+  background-color: #e0f2fe;
+  background-image:
+    radial-gradient(ellipse 65% 24% at 15% 100%, #86efac 0%, transparent 72%),
+    radial-gradient(ellipse 75% 28% at 85% 100%, #bbf7d0 0%, transparent 72%),
+    radial-gradient(circle at 12% 16%, rgba(255, 255, 255, 0.85) 0 4.5em, transparent 4.6em),
+    radial-gradient(circle at 17% 14%, rgba(255, 255, 255, 0.8) 0 3.4em, transparent 3.5em),
+    radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.85) 0 4em, transparent 4.1em),
+    linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 52%, #fef9c3 82%, #dcfce7 100%);
+  border: 4px solid #ffffff;
+  box-shadow: inset 0 0 0 3px #bae6fd, inset 0 -10px 0 #86efac;
+  color: #0f2544;
+  font-family: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", "Quicksand", system-ui, sans-serif;
+}
+
+.mm-stage h1,
+.mm-stage h2,
+.mm-stage .say h1 {
+  color: #0f2544;
+  text-shadow: 0 3px 0 #ffffff;
+}
+.mm-stage .say p {
+  color: #1e3a5f;
+  font-weight: 700;
+}
+
+.mm-num {
+  display: inline-block;
+  background: #f97316;
+  color: #0f172a;
+  font-weight: 900;
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+  padding: 0.25em 1em;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 0 #c2410c;
+}
+
+.mm-cat {
+  font-size: 2.5em;
+  line-height: 1.1;
+  margin: 0;
+  max-width: 92%;
+}
+
+.mm-sub {
+  color: #1e3a5f;
+  font-size: 1.2em;
+  font-weight: 700;
+  margin: 0 0 0.4em;
+}
+
+.mm-stage .chips {
+  gap: 0.7em;
+}
+.mm-stage .chip {
+  background: color-mix(in srgb, var(--c) 24%, #ffffff);
+  border: 3px solid var(--c);
+  color: #0f2544;
+  box-shadow: 0 5px 0 rgba(15, 37, 68, 0.14);
+}
+.mm-stage .chip.away {
+  opacity: 1;
+  background: #f1f5f9;
+  border: 3px dashed #64748b;
+  color: #334155;
+}
+
+.mm-modes {
+  display: flex;
+  gap: 1.2em;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 56em;
+}
+.mm-mode-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+  align-items: flex-start;
+  text-align: left;
+  background: #ffffff;
+  border: 3px solid #7dd3fc;
+  border-radius: 28px;
+  padding: 1.1em 1.4em;
+  max-width: 24em;
+  color: #0f2544;
+  cursor: pointer;
+  box-shadow: 0 7px 0 #bae6fd, 0 12px 22px rgba(15, 37, 68, 0.12);
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.mm-mode-btn:hover,
+.mm-mode-btn:focus-visible {
+  transform: translateY(-3px);
+  border-color: #f97316;
+  box-shadow: 0 9px 0 #fdba74, 0 14px 26px rgba(249, 115, 22, 0.2);
+}
+.mm-mode-btn strong {
+  font-size: 1.35em;
+  color: #0f2544;
+}
+.mm-mode-btn span {
+  font-size: 0.95em;
+  color: #334155;
+  line-height: 1.35;
+}
+
+/* Fluffy white cloud-shaped answer bubbles */
+.mm-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9em;
+  justify-content: center;
+  max-width: 96%;
+}
+.mm-group {
+  position: relative;
+  background: #ffffff;
+  border: 3px solid #7dd3fc;
+  border-radius: 40px;
+  padding: 0.7em 1.3em;
+  min-width: 9.5em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  box-shadow:
+    0 7px 0 #bae6fd,
+    0 12px 22px rgba(15, 37, 68, 0.12);
+  animation: pop 0.35s ease-out;
+}
+.mm-group.mm-top {
+  background: #fffbeb;
+  border-color: #f97316;
+  box-shadow:
+    0 8px 0 #fdba74,
+    0 14px 28px rgba(249, 115, 22, 0.22);
+}
+.mm-label {
+  font-size: 1.45em;
+  font-weight: 900;
+  color: #0f2544;
+  overflow-wrap: anywhere;
+}
+.mm-count {
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1em;
+  padding: 0.1em 0.7em;
+  border-radius: 999px;
+}
+.mm-group.mm-top .mm-count {
+  background: #f97316;
+  color: #0f172a;
+}
+.mm-who {
+  display: flex;
+  gap: 0.45em;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.88em;
+}
+.mm-who .pname {
+  border: 2px solid #0f2544;
+}
+
+.mm-meld {
+  font-size: 1.65em;
+  font-weight: 900;
+  background: #16a34a;
+  color: #052e16;
+  border: 3px solid #ffffff;
+  border-radius: 999px;
+  padding: 0.22em 1.1em;
+  letter-spacing: 0.08em;
+  box-shadow: 0 5px 0 #166534;
+  margin: 0;
+}
+
+.mm-cow-note {
+  font-size: 1.1em;
+  font-weight: 800;
+  background: #fce7f3;
+  color: #9d174d;
+  border: 2px solid #ec4899;
+  border-radius: 999px;
+  padding: 0.25em 1em;
+  margin: 0.2em 0 0;
+}
+
+/* Scoreboard */
+.mm-scores {
+  width: min(38em, 94%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+}
+.mm-srow {
+  display: grid;
+  grid-template-columns: 8em 1fr 4em;
+  gap: 0.8em;
+  align-items: center;
+  font-weight: 800;
+  text-align: left;
+  background: #ffffff;
+  border: 2px solid #93c5fd;
+  border-radius: 999px;
+  padding: 0.38em 0.95em;
+  color: #0f2544;
+  box-shadow: 0 4px 0 #bae6fd;
+}
+.mm-sname {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-sbar {
+  height: 1.25em;
+  background: #e0f2fe;
+  border: 2px solid #93c5fd;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.mm-sbar div {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.mm-stage .ask-progress {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #7dd3fc;
+  box-shadow: 0 4px 12px rgba(15, 37, 68, 0.14);
+}
+.mm-stage .ask-chip {
+  color: #1e3a5f;
+  background: #e0f2fe;
+}
+.mm-stage .ask-chip.done {
+  color: #ffffff;
+  background: #15803d;
+}
+
+/* ---------- Phone View ---------- */
+body.phone:has(.mm-phone) {
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 58%, #fef9c3 100%);
+  color: #0f2544;
+  font-family: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", "Quicksand", system-ui, sans-serif;
+}
+body.phone:has(.mm-phone) .top {
+  background: #0f2942;
+  color: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-bottom: 4px solid #f97316;
+  margin-bottom: 16px;
+}
+body.phone:has(.mm-phone) .top .code {
+  color: #fde68a;
+}
+body.phone:has(.mm-phone) .top button.link {
+  color: #bae6fd;
+}
+
+.mm-phone {
+  background: #ffffff;
+  color: #0f2544;
+  border: 3px solid #7dd3fc;
+  border-radius: 28px;
+  padding: 20px;
+  box-shadow: 0 8px 0 #bae6fd, 0 14px 28px rgba(15, 37, 68, 0.12);
+}
+.mm-phone h2 {
+  color: #0f2544;
+}
+.mm-phone .view-text {
+  color: #1e3a5f;
+}
+.mm-phone input,
+.mm-phone textarea {
+  background: #f0f9ff;
+  color: #0f2544;
+  border: 2px solid #38bdf8;
+}
+.mm-phone input::placeholder,
+.mm-phone textarea::placeholder {
+  color: #475569;
+}
+.mm-phone input:focus,
+.mm-phone textarea:focus {
+  border-color: #f97316;
+  background: #ffffff;
+}
+.mm-phone button.big {
+  background: #f97316;
+  color: #0f172a;
+  border: 2px solid #ffffff;
+  box-shadow: 0 5px 0 #c2410c;
+}
+.mm-phone button.big:active {
+  box-shadow: 0 2px 0 #c2410c;
+}
+.mm-phone button.ghost {
+  background: #f0fdf4;
+  border: 2px solid #16a34a;
+  color: #15803d;
+}
+.mm-phone .choice {
+  background: #f8fafc;
+  border: 2px solid #7dd3fc;
+  color: #0f2544;
+  border-radius: 20px;
+}
+.mm-phone .choice:active,
+.mm-phone .choice.on {
+  background: #ffedd5;
+  border-color: #f97316;
+}
+.mm-phone .wait {
+  color: #1e3a5f;
+}
+.mm-phone .spinner {
+  border-color: #bae6fd;
+  border-top-color: #f97316;
+}

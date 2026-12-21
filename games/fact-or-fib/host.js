@@ -8,6 +8,9 @@ const TIME = 10;
 
 export default async function (ctx) {
   const { h } = ctx;
+  const link = await installStyle(ctx);
+  ctx.el.classList.add('ff-stage');
+  try {
   const score = new Map();
   const streak = new Map();
   const totalSecs = new Map();
@@ -70,6 +73,10 @@ export default async function (ctx) {
   ctx.sfx?.('win');
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, tieBreak ? 'won the tiebreaker on speed!' : 'can tell a fact from a fib', 6000);
+  } finally {
+    ctx.el.classList.remove('ff-stage');
+    link?.remove();
+  }
 }
 
 async function scoreboard(ctx, score, totalSecs, title, ms) {
@@ -86,20 +93,19 @@ async function scoreboard(ctx, score, totalSecs, title, ms) {
   await ctx.sleep(ms);
 }
 
-document.getElementById('fact-or-fib-css')?.remove();
-document.head.append(Object.assign(document.createElement('style'), { id: 'fact-or-fib-css', textContent: `
-  .ff-num { color: var(--dim); font-weight: 900; letter-spacing: .1em; }
-  .ff-s { font-size: 2.6em; max-width: 1300px; animation: pop .3s ease-out; }
-  .ff-opts { display: flex; gap: 3vw; }
-  .ff-opt, .ff-verdict { font-weight: 900; font-size: 1.6em; padding: 14px 40px; border-radius: 20px; letter-spacing: .1em; }
-  .ff-t { background: #5df08a; color: #10301a; }
-  .ff-f { background: #ff5d73; color: #3a0d15; }
-  .ff-verdict { font-size: 3em; animation: pop .4s ease-out; }
-  .ff-why { color: var(--dim); font-size: 1.3em; max-width: 1100px; }
-  .ff-fast { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; font-weight: 800; font-size: 1.2em; }
-  .ff-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .ff-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .ff-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ff-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .ff-sbar div { height: 100%; border-radius: 99px; }
-` }));
+function installStyle(ctx) {
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  const id = 'fact-or-fib-style';
+  document.getElementById(id)?.remove();
+  return new Promise((resolve) => {
+    const link = Object.assign(document.createElement('link'), {
+      id,
+      rel: 'stylesheet',
+      href: ctx.asset('style.css'),
+    });
+    link.addEventListener('load', () => resolve(link), { once: true });
+    link.addEventListener('error', () => resolve(link), { once: true });
+    document.head.append(link);
+    setTimeout(() => resolve(link), 1500);
+  });
+}

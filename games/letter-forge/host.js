@@ -41,93 +41,114 @@ function makeRack(words) {
 
 export default async function (ctx) {
   const { h } = ctx;
-  const score = new Map(ctx.players.map((p) => [p.id, 0]));
-  const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
-  const [, words] = await Promise.all([
-    ctx.say('Letter Forge', 'Same tiles for everyone. Rare words score double.', 3000),
-    loadWords(ctx),
-  ]);
+  const css = h('link', { rel: 'stylesheet', href: ctx.asset('style.css') });
+  const loaded = new Promise((resolve) => {
+    css.onload = resolve;
+    css.onerror = resolve;
+    setTimeout(resolve, 1500);
+  });
+  document.head.append(css);
+  ctx.el.classList.add('lf-stage');
 
-  for (let round = 1; round <= ROUNDS; round++) {
-    const players = ctx.connected;
-    if (!players.length) return;
-    ctx.music?.('think');
-    const { rack, possible } = makeRack(words);
-    const tiles = (r, cls = '') => h('div.lf-rack' + cls, [...r].map((c) => h('div.lf-tile', c.toUpperCase(), h('sub', VALUE[c]))));
-    const found = new Map(players.map((p) => [p.id, []]));
-    const chipsEl = h('div.chips');
-    const board = () => chipsEl.replaceChildren(
-      ...players.map((p) => h('div.chip', { style: { '--c': p.color } }, `${p.name} · ${found.get(p.id).length}`)),
-    );
-    ctx.el.replaceChildren(h('h2', `Round ${round} of ${ROUNDS}`), tiles(rack), chipsEl);
-    board();
-    const stop = ctx.clock(FORGE_TIME);
-    ctx.show('all', {
-      forge: { round, rounds: ROUNDS, rack: [...rack], values: VALUE },
-    });
-    const off = ctx.on('message', (p, data) => {
-      if (data?.kind !== 'forge' || data.round !== round) return;
-      const mine = found.get(p.id);
-      if (!mine) return;
-      const w = String(data.word || '').toLowerCase().replace(/[^a-z]/g, '');
-      let ok = false;
-      let note = '';
-      if (w.length < 3) note = `“${w}” is too short. 3 letters or more.`;
-      else if (!fits(w, rack)) note = `“${w}” needs tiles you don't have.`;
-      else if (mine.includes(w)) note = `You already forged “${w}”.`;
-      else if (!words.has(w)) note = `“${w}” isn't in our word list.`;
-      else {
-        mine.push(w);
-        ok = true;
-        note = `✅ ${w.toUpperCase()} (+${wordScore(w)})`;
-        ctx.sfx?.('pop');
-        board();
-      }
-      ctx.send(p, {
-        kind: 'forge-result',
-        round,
-        ok,
-        note,
-        count: mine.length,
-        recent: mine.slice(-12),
+  try {
+    await loaded;
+    const score = new Map(ctx.players.map((p) => [p.id, 0]));
+    const add = (id, n) => score.set(id, (score.get(id) || 0) + n);
+    const [, words] = await Promise.all([
+      ctx.say('Letter Forge', 'Same tiles for everyone. Rare words score double.', 3000),
+      loadWords(ctx),
+    ]);
+
+    for (let round = 1; round <= ROUNDS; round++) {
+      const players = ctx.connected;
+      if (!players.length) return;
+      ctx.music?.('think');
+      const { rack, possible } = makeRack(words);
+      const tiles = (r, cls = '') => h('div.lf-rack' + cls, [...r].map((c) => h('div.lf-tile', c.toUpperCase(), h('sub', VALUE[c]))));
+      const rackEl = tiles(rack);
+      const found = new Map(players.map((p) => [p.id, []]));
+      const chipsEl = h('div.chips');
+      const board = () => {
+        const total = [...found.values()].reduce((s, a) => s + a.length, 0);
+        rackEl.classList.toggle('lf-heat-1', total >= 4 && total < 10);
+        rackEl.classList.toggle('lf-heat-2', total >= 10);
+        chipsEl.replaceChildren(
+          ...players.map((p) => h('div.chip', { style: { '--c': p.color } }, `${p.name} · ${found.get(p.id).length}`)),
+        );
+      };
+      ctx.el.replaceChildren(h('h2', `Round ${round} of ${ROUNDS}`), rackEl, chipsEl);
+      board();
+      const stop = ctx.clock(FORGE_TIME);
+      ctx.show('all', {
+        forge: { round, rounds: ROUNDS, rack: [...rack], values: VALUE },
       });
-    });
-    await ctx.sleep(FORGE_TIME * 1000);
-    off();
-    stop();
-    ctx.show('all', { wait: 'The furnace cools… look at the TV!' });
-    ctx.music?.('party');
+      const off = ctx.on('message', (p, data) => {
+        if (data?.kind !== 'forge' || data.round !== round) return;
+        const mine = found.get(p.id);
+        if (!mine) return;
+        const w = String(data.word || '').toLowerCase().replace(/[^a-z]/g, '');
+        let ok = false;
+        let note = '';
+        if (w.length < 3) note = `“${w}” is too short. 3 letters or more.`;
+        else if (!fits(w, rack)) note = `“${w}” needs tiles you don't have.`;
+        else if (mine.includes(w)) note = `You already forged “${w}”.`;
+        else if (!words.has(w)) note = `“${w}” isn't in our word list.`;
+        else {
+          mine.push(w);
+          ok = true;
+          note = `✅ ${w.toUpperCase()} (+${wordScore(w)})`;
+          ctx.sfx?.('pop');
+          board();
+        }
+        ctx.send(p, {
+          kind: 'forge-result',
+          round,
+          ok,
+          note,
+          count: mine.length,
+          recent: mine.slice(-12),
+        });
+      });
+      await ctx.sleep(FORGE_TIME * 1000);
+      off();
+      stop();
+      ctx.show('all', { wait: 'The furnace cools… look at the TV!' });
+      ctx.music?.('party');
 
-    // Scoring
-    const by = new Map();
-    for (const [id, ws] of found) for (const w of ws) by.set(w, [...(by.get(w) || []), id]);
-    const rows = players.map((p) => {
-      let pts = 0, best = null;
-      for (const w of found.get(p.id)) {
-        const unique = by.get(w).length === 1;
-        const s = wordScore(w) * (unique ? 2 : 1);
-        pts += s;
-        if (unique && (!best || s > best.s)) best = { w, s };
-      }
-      add(p.id, pts);
-      return { p, pts, n: found.get(p.id).length, best };
-    }).sort((a, b) => b.pts - a.pts);
-    const longest = possible.filter((w) => !by.has(w)).sort((a, b) => b.length - a.length || wordScore(b) - wordScore(a))[0];
-    ctx.sfx?.('ding');
-    ctx.el.replaceChildren(h('h2', 'Round results'), tiles(rack, '.lf-small'),
-      h('div.lf-results', rows.map((r) => h('div.lf-res', { style: { '--c': r.p.color } },
-        h('b', r.p.name), h('span', `${r.n} words · +${r.pts}`),
-        h('span.lf-best', r.best ? `best unique: ${r.best.w.toUpperCase()} (+${r.best.s})` : 'no unique words')))),
-      longest && h('p.lf-dim', `Nobody found ${longest.toUpperCase()} (${wordScore(longest)} pts). ${possible.length} words were hiding in this rack.`));
-    await ctx.sleep(9000);
-    await scoreboard(ctx, score, round === ROUNDS ? 'Final scores' : 'Scores', 5000);
+      // Scoring
+      const by = new Map();
+      for (const [id, ws] of found) for (const w of ws) by.set(w, [...(by.get(w) || []), id]);
+      const rows = players.map((p) => {
+        let pts = 0, best = null;
+        for (const w of found.get(p.id)) {
+          const unique = by.get(w).length === 1;
+          const s = wordScore(w) * (unique ? 2 : 1);
+          pts += s;
+          if (unique && (!best || s > best.s)) best = { w, s };
+        }
+        add(p.id, pts);
+        return { p, pts, n: found.get(p.id).length, best };
+      }).sort((a, b) => b.pts - a.pts);
+      const longest = possible.filter((w) => !by.has(w)).sort((a, b) => b.length - a.length || wordScore(b) - wordScore(a))[0];
+      ctx.sfx?.('ding');
+      ctx.el.replaceChildren(h('h2', 'Round results'), tiles(rack, '.lf-small'),
+        h('div.lf-results', rows.map((r) => h('div.lf-res', { style: { '--c': r.p.color } },
+          h('b', r.p.name), h('span', `${r.n} words · +${r.pts}`),
+          h('span.lf-best', r.best ? `best unique: ${r.best.w.toUpperCase()} (+${r.best.s})` : 'no unique words')))),
+        longest && h('p.lf-dim', `Nobody found ${longest.toUpperCase()} (${wordScore(longest)} pts). ${possible.length} words were hiding in this rack.`));
+      await ctx.sleep(9000);
+      await scoreboard(ctx, score, round === ROUNDS ? 'Final scores' : 'Scores', 5000);
+    }
+
+    const best = Math.max(0, ...score.values());
+    const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
+    ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
+    ctx.sfx?.('win');
+    await ctx.say(`🏆 ${winners.join(' & ')}`, 'master of the forge', 6000);
+  } finally {
+    css.remove();
+    ctx.el.classList.remove('lf-stage');
   }
-
-  const best = Math.max(0, ...score.values());
-  const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
-  ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won.` });
-  ctx.sfx?.('win');
-  await ctx.say(`🏆 ${winners.join(' & ')}`, 'master of the forge', 6000);
 }
 
 async function scoreboard(ctx, score, title, ms) {
@@ -140,23 +161,3 @@ async function scoreboard(ctx, score, title, ms) {
       h('span', s)))));
   await ctx.sleep(ms);
 }
-
-document.getElementById('letter-forge-css')?.remove();
-document.head.append(Object.assign(document.createElement('style'), { id: 'letter-forge-css', textContent: `
-  .lf-rack { display: flex; gap: 1.2vw; justify-content: center; flex-wrap: wrap; }
-  .lf-tile { position: relative; width: 4.2em; height: 4.2em; border-radius: 14px; display: grid; place-items: center;
-    font-size: 1.6em; font-weight: 900; color: #3a1d05; background: linear-gradient(160deg, #ffd27a, #e8932e);
-    box-shadow: 0 8px 0 #9a5512, 0 0 30px #ff8a2a55; animation: pop .35s ease-out; }
-  .lf-tile sub { position: absolute; right: 6px; bottom: 2px; font-size: .58em; font-weight: 900; }
-  .lf-small .lf-tile { font-size: .9em; }
-  .lf-results { display: flex; flex-direction: column; gap: 10px; width: min(1100px, 100%); }
-  .lf-res { display: grid; grid-template-columns: 8em 12em 1fr; gap: 16px; text-align: left; align-items: center;
-    background: color-mix(in srgb, var(--c) 15%, var(--card)); border-left: 6px solid var(--c); border-radius: 12px; padding: 10px 16px; }
-  .lf-best { color: var(--dim); }
-  .lf-dim { color: var(--dim); font-size: 1.1em; }
-  .lf-scores { width: min(1000px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .lf-srow { display: grid; grid-template-columns: 8em 1fr 4em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .lf-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .lf-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .lf-sbar div { height: 100%; border-radius: 99px; }
-` }));

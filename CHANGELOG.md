@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New game: Spaceteam, 2–8 players. Co-op starship bridge panic: every phone is a panel of absurd switches, buttons, and dials, while orders for someone else's panel flash on your screen. Shout commands across the room and survive five sectors before the hull breaches.
+- New game: Skull, 3–6 players. Pure bluffing with painted ceramic coasters: stack hidden Roses and a Skull on your mat, bet how many safe coasters you can flip without hitting a Skull, and score two successful challenges to win.
+- New game: Liar's Dice, 2–10 players. Roll five secret dice under your leather tavern cup (1s are wild), raise the table bid, or call LIAR! to lift every cup on the big screen.
+- Bespoke visual themes (TV stage, phone views, and themed lobby screens) for all 22 remaining default-theme games: Face-Off, Tall Tales, Gallery of Lies, Sketchy Rumours, Bracket Brawl, Crowd Read, Fact or Fib, Blanktastic, Hard Sell, Hire Wire, Letter Forge, Line 'Em Up, Long Shot, Mind Meld, Odd One In, Out of Context, Split Decision, Two Rooms and a Boom (Airlock), Mutiny on the Starling, Orbit Estates, Star Charts, and Two Faces, plus a pixel-arena lobby theme for Tread Carefully.
+
 ## 0.19.0
 
 - The light bookshelf look is now the default background for every game, on the TV and on phones. Player and game colours that would be too pale on it are darkened automatically. Games drawn for a dark room (Hexam Night, Glitch Squad, Tread Carefully, Star Charts, Bot Brawl, Hollowmere, Subspace Intercept, Tin Tongue) keep their dark look.

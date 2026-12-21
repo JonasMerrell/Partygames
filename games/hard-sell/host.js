@@ -13,7 +13,9 @@ const CROWD_POINTS = 1;
 
 export default async function (ctx) {
   const { h } = ctx;
-  injectCss();
+  const link = await installStyle(ctx);
+  ctx.el.classList.add('hs-stage');
+  try {
   const sfx = (n) => { try { ctx.sfx?.(n); } catch {} };
   const music = (m) => { try { ctx.music?.(m); } catch {} };
   const score = new Map(ctx.players.map((p) => [p.id, 0]));
@@ -215,6 +217,10 @@ export default async function (ctx) {
   const winners = ctx.players.filter((p) => score.get(p.id) === best).map((p) => p.name);
   ctx.show('all', { title: 'Game over!', wait: `${winners.join(' & ')} won. Back to the lobby soon…` });
   await ctx.say(`🏆 ${winners.join(' & ')}`, best ? 'Salesperson of the year!' : 'Nobody sold a thing. Impressive.', 8000);
+  } finally {
+    ctx.el.classList.remove('hs-stage');
+    link?.remove();
+  }
 }
 
 function personaCard(h, p, customer, size = '') {
@@ -245,65 +251,19 @@ async function scoreboard(ctx, score, sales, title, ms) {
   await ctx.sleep(ms);
 }
 
-function injectCss() {
-  document.getElementById('hard-sell-css')?.remove();
-  const css = Object.assign(document.createElement('style'), { id: 'hard-sell-css' });
-  css.textContent = `
-  .hs-intro { display: flex; flex-direction: column; align-items: center; gap: 3vh; }
-  .hs-logo { width: min(640px, 70vw); animation: hs-wobble 2.4s ease-in-out infinite alternate; }
-  .hs-rules { text-align: left; font-size: 1.35em; max-width: 1000px; display: flex; flex-direction: column; gap: .5em; }
-  .hs-rules b { color: #ffb23e; }
-  .hs-who { font-size: 3em; font-weight: 900; color: var(--c); }
-  .hs-deck { display: flex; gap: 2vw; margin-top: 2vh; }
-  .hs-persona { --pc: #ffb23e; width: 15em; min-height: 19em; border-radius: 22px; padding: 1.4em 1.2em;
-    background: linear-gradient(160deg, #fff4d6, #ffd98a); color: #3a1d00; border: 6px solid #3a1d00;
-    box-shadow: 0 12px 0 #3a1d00, 0 20px 50px #0008; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: .4em; text-align: center; animation: hs-pop .4s ease-out; }
-  .hs-persona.back { background: repeating-linear-gradient(45deg, #ff9f1c 0 18px, #ffb23e 18px 36px); }
-  .hs-persona.back span { font-size: 5em; font-weight: 900; color: #3a1d00; }
-  .hs-deck .hs-persona:nth-child(1) { transform: rotate(-6deg); } .hs-deck .hs-persona:nth-child(3) { transform: rotate(6deg); }
-  .hs-persona.big { width: 19em; min-height: 19em; font-size: 1.1em; transform: rotate(-2deg); }
-  .hs-persona.small { width: 11em; min-height: 0; font-size: .8em; padding: .8em; box-shadow: 0 6px 0 #3a1d00; }
-  .hs-pe { font-size: 5em; line-height: 1.1; }
-  .hs-persona.small .hs-pe { font-size: 3em; }
-  .hs-pname { font-size: 1.7em; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; }
-  .hs-pwho { font-size: 1.1em; font-style: italic; }
-  .hs-pby { font-weight: 900; margin-top: .4em; text-shadow: 0 1px 0 #3a1d00, 0 -1px 0 #3a1d00, 1px 0 0 #3a1d00, -1px 0 0 #3a1d00; }
-  .hs-build { display: flex; gap: 5vw; align-items: center; justify-content: center; flex-wrap: wrap; }
-  .hs-buildside { max-width: 900px; }
-  .hs-pitch { display: flex; flex-direction: column; align-items: center; gap: 4vh; }
-  .hs-pitchtop { font-size: 1.3em; }
-  .hs-mic { font-size: 1.8em; font-weight: 800; margin: 0; }
-  .hs-product { background: var(--card); border: 4px solid var(--c); border-radius: 24px; padding: 1.2em;
-    display: flex; flex-direction: column; align-items: center; gap: .6em; animation: hs-pop .35s ease-out; }
-  .hs-words { display: flex; align-items: center; gap: .6em; }
-  .hs-word { background: #fffaf0; color: #222; font-weight: 900; border-radius: 14px; padding: 1em .9em; min-width: 6em;
-    border: 4px solid #222; box-shadow: 0 6px 0 #222; font-size: 1.15em; text-transform: uppercase; }
-  .hs-word.l { transform: rotate(-4deg); } .hs-word.r { transform: rotate(3deg); }
-  .hs-plus { font-size: 2em; font-weight: 900; color: #ffb23e; }
-  .hs-name { font-size: 1.4em; font-weight: 900; color: #ffd166; }
-  .hs-seller { color: var(--c); font-weight: 800; }
-  .hs-product.big { font-size: 1.7em; padding: 1em 1.6em; }
-  .hs-choose { display: flex; flex-direction: column; align-items: center; gap: 3vh; width: 100%; }
-  .hs-choosetop { display: flex; gap: 3vw; align-items: center; }
-  .hs-grid { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; max-width: 1600px; }
-  .hs-grid .hs-product { font-size: .85em; }
-  .hs-sold { display: flex; flex-direction: column; align-items: center; gap: 4vh; }
-  .hs-soldcard { position: relative; }
-  .hs-stamp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg);
-    font-size: 5em; font-weight: 900; color: #ff3b3b; border: 10px solid #ff3b3b; border-radius: 18px; padding: 0 .3em;
-    letter-spacing: .08em; background: #14111f99; animation: hs-stamp .45s cubic-bezier(.2,1.6,.4,1) both .3s; }
-  .hs-fav { font-size: 1.5em; color: #ffd166; font-weight: 800; margin: 0; }
-  .hs-scores { width: min(1100px, 100%); display: flex; flex-direction: column; gap: 14px; }
-  .hs-srow { display: grid; grid-template-columns: 8em 1fr 7em 3em; gap: 16px; align-items: center; font-weight: 800; text-align: left; }
-  .hs-sname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hs-sbar { height: 1.4em; background: var(--bg2); border-radius: 99px; overflow: hidden; }
-  .hs-sbar div { height: 100%; border-radius: 99px; transition: width .8s; }
-  .hs-sales { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .hs-spts { text-align: right; font-variant-numeric: tabular-nums; }
-  @keyframes hs-pop { from { transform: scale(.7); opacity: 0; } }
-  @keyframes hs-wobble { from { transform: rotate(-2deg); } to { transform: rotate(2deg) scale(1.03); } }
-  @keyframes hs-stamp { from { transform: translate(-50%, -50%) rotate(-14deg) scale(3); opacity: 0; } }
-  `;
-  document.head.append(css);
+function installStyle(ctx) {
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  const id = 'hard-sell-style';
+  document.getElementById(id)?.remove();
+  return new Promise((resolve) => {
+    const link = Object.assign(document.createElement('link'), {
+      id,
+      rel: 'stylesheet',
+      href: ctx.asset('style.css'),
+    });
+    link.addEventListener('load', () => resolve(link), { once: true });
+    link.addEventListener('error', () => resolve(link), { once: true });
+    document.head.append(link);
+    setTimeout(() => resolve(link), 1500);
+  });
 }

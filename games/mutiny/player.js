@@ -3,7 +3,9 @@
 // leaving it on show. The normal phone views still draw everything else.
 export default function (ctx) {
   const { h } = ctx;
-  document.querySelectorAll('.mt-rolebtn, .mt-rolecard, #mutiny-phone-css').forEach((e) => e.remove());
+  document.querySelectorAll('.mt-rolebtn, .mt-rolecard, #mutiny-phone-css, #mutiny-css').forEach((e) => e.remove());
+  document.head.append(h('link#mutiny-css', { rel: 'stylesheet', href: ctx.asset('style.css') }));
+  ctx.el.classList.add('mt-phone');
 
   const img = h('img', { alt: '' });
   const title = h('h2');
@@ -27,21 +29,4 @@ export default function (ctx) {
     btn.classList.remove('hidden');
   });
   ctx.send({ kind: 'hello' });
-
-  const css = h('style#mutiny-phone-css');
-  css.textContent = `
-    body.phone main { padding-bottom: 110px; }
-    .mt-rolebtn { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom));
-      width: min(488px, calc(100% - 32px)); padding: 18px; border-radius: 16px; border: 2px solid var(--line);
-      background: var(--bg2); color: var(--fg); font-weight: 800; font-size: 1.05em; user-select: none; -webkit-user-select: none;
-      touch-action: none; -webkit-touch-callout: none; z-index: 10; }
-    .mt-rolebtn:active { border-color: var(--accent); }
-    .mt-rolecard { position: fixed; inset: 0; bottom: calc(96px + env(safe-area-inset-bottom)); background: var(--bg); z-index: 9;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center;
-      pointer-events: none; }
-    .mt-rolecard img { max-height: 46vh; max-width: 80%; }
-    .mt-rolecard h2 { font-size: 2em; margin: 0; }
-    .mt-rolecard p { font-size: 1.1em; margin: 0; max-width: 460px; }
-  `;
-  document.head.append(css);
 }

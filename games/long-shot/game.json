@@ -7,5 +7,6 @@
   "minPlayers": 2,
   "maxPlayers": 12,
   "lateJoin": true,
-  "music": "party"
+  "music": "party",
+  "dark": true
 }

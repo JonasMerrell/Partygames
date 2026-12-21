@@ -5,8 +5,11 @@ import { ROLES, TEAMS } from './roles.js';
 
 export default function (ctx) {
   const { h } = ctx;
-  injectCss();
-  ctx.el.classList.add('al-game');
+  const linkId = 'airlock-phone-css';
+  if (!document.getElementById(linkId)) {
+    document.head.append(h('link', { id: linkId, rel: 'stylesheet', href: ctx.asset('style.css') }));
+  }
+  ctx.el.classList.add('al-game', 'al-phone');
   const card = (role) => ctx.asset(`cards/${role}.png`);
   const teamCard = (team) => ctx.asset(`cards/team-${team}.svg`);
   const KEY = `airlock.seen.${ctx.me.id}`;
@@ -166,59 +169,3 @@ export default function (ctx) {
   }
 }
 
-function injectCss() {
-  if (document.getElementById('airlock-phone-css')) return;
-  const css = Object.assign(document.createElement('style'), { id: 'airlock-phone-css' });
-  css.textContent = `
-  .al-game .view-img { max-height: 46vh; width: auto; align-self: center; }
-  .al-subclock { text-align: center; width: fit-content; margin: 0 auto 10px; padding: 4px 14px; border-radius: 99px;
-    background: var(--bg2); border: 1px solid var(--line); font-weight: 900; font-size: 1.35em; font-variant-numeric: tabular-nums; }
-  .al-subclock.urgent { color: var(--err); border-color: var(--err); }
-  .al-phone { display: flex; flex-direction: column; gap: 12px; }
-  .al-head { display: flex; justify-content: space-between; align-items: center; font-size: 1.1em; }
-  .al-clock { font-weight: 900; font-size: 1.5em; font-variant-numeric: tabular-nums; }
-  .al-clock.urgent { color: var(--err); }
-  .al-dim { color: var(--dim); }
-  .al-tip { font-size: .8em; margin: 0; }
-  .al-chief { background: var(--bg2); border-radius: 12px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .al-chief b { color: #ffd34d; }
-  .al-abdicate { background: var(--card); color: var(--fg); border: 1px solid var(--line); padding: 6px 12px; font-size: .85em; flex: none; }
-  .al-flash { background: #ffd34d; color: #120f1d; font-weight: 800; padding: 8px 12px; border-radius: 12px; }
-  .al-offers { display: flex; flex-direction: column; gap: 8px; }
-  .al-offer { background: var(--card); border: 2px solid var(--accent); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
-  .al-offer-txt { font-size: .95em; }
-  .al-offer-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-  .al-offer-btns .al-btn { flex: 1; }
-  .al-btn.pending { background: var(--bg2); color: #ffd34d; border: 1px solid #ffd34d55; }
-  .al-mycard { display: flex; gap: 14px; align-items: center; text-align: left; background: var(--card);
-    border: 2px solid var(--line); border-radius: 16px; padding: 10px; cursor: pointer; }
-  .al-mycard img { width: 76px; flex: none; }
-  .al-mycard b { display: block; font-size: 1.2em; }
-  .al-mycard span { font-size: .85em; color: var(--dim); }
-  .al-phone h3 { margin: 10px 0 0; font-size: 1em; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
-  .al-rows { display: flex; flex-direction: column; gap: 8px; }
-  .al-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; background: var(--card);
-    border-radius: 14px; padding: 8px 8px 8px 14px; }
-  .al-name { font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .al-name small { color: var(--dim); font-weight: 700; }
-  .al-btn { background: var(--accent); color: #ffffff; border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
-  .al-btn.done { background: var(--bg2); color: var(--dim); }
-  .al-btn.vote { background: var(--bg2); color: var(--fg); border: 2px solid #ffd34d55; }
-  .al-btn.vote.on { background: #ffd34d; color: #120f1d; }
-  .al-btn.self { width: 100%; }
-  .al-seenlist { display: flex; flex-direction: column; gap: 8px; }
-  .al-seen { display: flex; gap: 12px; align-items: center; text-align: left; background: var(--card); border: 0;
-    border-radius: 14px; padding: 8px; cursor: pointer; }
-  .al-seen img { width: 44px; }
-  .al-over { position: fixed; inset: 0; background: #000b; display: flex; align-items: flex-end; justify-content: center; z-index: 10;
-    padding: 16px; animation: pop .2s ease-out; }
-  .al-sheet { background: var(--bg2); border: 2px solid var(--line); border-radius: 22px; padding: 20px; width: 100%; max-width: 480px;
-    display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow: auto; }
-  .al-sheet.al-reveal { align-items: center; text-align: center; }
-  .al-sheet p { margin: 0; font-size: 1.2em; font-weight: 800; }
-  .al-alt { background: var(--card) !important; color: var(--fg) !important; }
-  .al-pcard { width: min(62vw, 240px); }
-  .al-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 18px; }
-  `;
-  document.head.append(css);
-}

@@ -4,7 +4,7 @@
 // that match best. The Judge picks a favourite without knowing who played what,
 // and that player wins a star.
 import { PROMPTS, ANSWERS, ADJECTIVES } from './cards.js';
-import { CSS, fill, clean, STICKER } from './look.js';
+import { fill, clean, STICKER } from './look.js';
 
 const HAND = 7;
 const BLANKS = 2;        // write-your-own cards per player per game
@@ -16,8 +16,8 @@ const WRITE = '__write__';
 
 export default async function (ctx) {
   const { h } = ctx;
-  installCss();
-  ctx.el.parentElement.classList.add('bt-look');
+  const link = await installStyle(ctx);
+  ctx.el.classList.add('bt-stage');
   try {
 
   const hands = new Map();       // playerId -> [answer]
@@ -202,8 +202,8 @@ export default async function (ctx) {
     h('div.bt-winner', h('span', 'The most Blanktastic player is…'), h('strong', `🏆 ${names} 🏆`))));
   await ctx.sleep(8000);
   } finally {
-    ctx.el.parentElement.classList.remove('bt-look');
-    document.getElementById('blanktastic-css')?.remove();
+    ctx.el.classList.remove('bt-stage');
+    link?.remove();
   }
 }
 
@@ -386,7 +386,19 @@ async function scoreboard(ctx, score, title, ms) {
   await ctx.sleep(ms);
 }
 
-function installCss() {
-  if (document.getElementById('blanktastic-css')) return;
-  document.head.append(Object.assign(document.createElement('style'), { id: 'blanktastic-css', textContent: CSS }));
+function installStyle(ctx) {
+  if (typeof document === 'undefined') return Promise.resolve(null);
+  const id = 'blanktastic-style';
+  document.getElementById(id)?.remove();
+  return new Promise((resolve) => {
+    const link = Object.assign(document.createElement('link'), {
+      id,
+      rel: 'stylesheet',
+      href: ctx.asset('style.css'),
+    });
+    link.addEventListener('load', () => resolve(link), { once: true });
+    link.addEventListener('error', () => resolve(link), { once: true });
+    document.head.append(link);
+    setTimeout(() => resolve(link), 1500);
+  });
 }

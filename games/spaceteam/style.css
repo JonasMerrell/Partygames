@@ -1,0 +1,968 @@
+/* Spaceteam — Retro-Industrial Starship Bridge */
+
+.game > .stage.st-stage {
+  display: block;
+  position: relative;
+  gap: 0;
+  padding: 0;
+}
+
+.st-tv {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .55em;
+  padding: .75em 1em;
+  background-color: #0c1218;
+  color: #eef4fa;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: left;
+  border: 3px solid #2b3c4e;
+  border-radius: .6em;
+  box-shadow: inset 0 0 0 2px #16222e, inset 0 0 40px rgba(0, 0, 0, .65);
+  overflow: hidden;
+}
+
+.st-tv.has-alert {
+  border-color: #f59e0b;
+  box-shadow: inset 0 0 0 3px #b91c1c, inset 0 0 48px rgba(239, 68, 68, .28);
+}
+
+.st-tv.flash-damage {
+  border-color: #ef4444;
+  box-shadow: inset 0 0 0 5px #ef4444, inset 0 0 80px rgba(239, 68, 68, .52);
+}
+
+.st-tv.flash-good {
+  border-color: #4ade80;
+  box-shadow: inset 0 0 0 3px #4ade80, inset 0 0 55px rgba(74, 222, 128, .25);
+}
+
+/* ---------- TV Header & Gauges ---------- */
+.st-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2em;
+  background-color: #131c26;
+  border: 2px solid #2f4256;
+  border-radius: .45em;
+  padding: .5em .8em;
+}
+
+.st-brand {
+  display: flex;
+  align-items: center;
+  gap: .75em;
+}
+
+.st-badge {
+  background-color: #f59e0b;
+  color: #0c1218;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 900;
+  font-size: .82em;
+  letter-spacing: .06em;
+  padding: .35em .65em;
+  border-radius: .3em;
+  white-space: nowrap;
+}
+
+.st-title-col h1 {
+  margin: 0;
+  font-size: 1.35em;
+  font-weight: 900;
+  letter-spacing: .08em;
+  color: #eef4fa;
+  line-height: 1.05;
+}
+
+.st-sub {
+  margin: .12em 0 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .74em;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: .08em;
+}
+
+.st-gauges {
+  display: flex;
+  gap: 1.1em;
+  flex: 1;
+  max-width: 28em;
+}
+
+.st-gauge {
+  flex: 1;
+  background-color: #0c1218;
+  border: 2px solid #2b3c4e;
+  border-radius: .35em;
+  padding: .35em .55em;
+}
+
+.st-gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5em;
+  margin-bottom: .25em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .74em;
+  font-weight: 800;
+  color: #b6c7d9;
+}
+
+.st-gauge-head strong {
+  font-size: 1.15em;
+  color: #eef4fa;
+}
+
+.st-gauge-head strong.good { color: #4ade80; }
+.st-gauge-head strong.warn { color: #fbbf24; }
+.st-gauge-head strong.danger { color: #ff7b7b; }
+
+.st-bar {
+  height: .55em;
+  background-color: #1c2836;
+  border: 1px solid #33475b;
+  border-radius: .25em;
+  overflow: hidden;
+}
+
+.st-bar.thin {
+  height: .38em;
+}
+
+.st-bar-fill {
+  height: 100%;
+  background-color: #38bdf8;
+  transition: width .16s linear, background-color .2s;
+}
+
+.st-bar-fill.warp { background-color: #38bdf8; }
+.st-bar-fill.good { background-color: #4ade80; }
+.st-bar-fill.warn { background-color: #f59e0b; }
+.st-bar-fill.danger { background-color: #ef4444; }
+
+/* ---------- TV Active Bridge ---------- */
+.st-bridge {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .55em;
+  min-height: 0;
+}
+
+.st-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  background-color: #131c26;
+  border: 2px solid #2b3c4e;
+  border-radius: .4em;
+  padding: .42em .75em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .78em;
+  font-weight: 800;
+}
+
+.st-status-pill {
+  color: #4ade80;
+  letter-spacing: .06em;
+}
+
+.st-status-hint {
+  color: #fbbf24;
+  letter-spacing: .05em;
+}
+
+.st-alert-banner {
+  display: flex;
+  flex-direction: column;
+  gap: .35em;
+  background-color: #3b0d0c;
+  border: 3px solid #f59e0b;
+  border-radius: .45em;
+  padding: .45em .75em;
+  animation: st-strobe .55s ease-in-out infinite alternate;
+}
+
+@keyframes st-strobe {
+  from { border-color: #f59e0b; background-color: #3b0d0c; }
+  to { border-color: #ef4444; background-color: #541210; }
+}
+
+.st-alert-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+  font-size: .95em;
+  font-weight: 900;
+  color: #fef08a;
+  letter-spacing: .04em;
+}
+
+.st-alert-sec {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  background-color: #0c1218;
+  color: #fbbf24;
+  padding: .15em .5em;
+  border-radius: .25em;
+  border: 1px solid #f59e0b;
+}
+
+.st-alert-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4em;
+}
+
+.st-alert-chip {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .74em;
+  font-weight: 800;
+  padding: .15em .5em;
+  border-radius: .25em;
+  background-color: #131c26;
+  color: #eef4fa;
+  border: 1px solid #f59e0b;
+}
+
+.st-alert-chip.ok {
+  background-color: #14532d;
+  color: #dcfce7;
+  border-color: #4ade80;
+}
+
+.st-console {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: .7em;
+  min-height: 0;
+}
+
+.st-panel {
+  display: flex;
+  flex-direction: column;
+  gap: .5em;
+  background-color: #131c26;
+  border: 2px solid #2f4256;
+  border-radius: .45em;
+  padding: .6em .75em;
+  min-height: 0;
+}
+
+.st-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid #243445;
+  padding-bottom: .35em;
+}
+
+.st-panel-head h2 {
+  margin: 0;
+  font-size: .92em;
+  font-weight: 900;
+  letter-spacing: .08em;
+  color: #fbbf24;
+}
+
+.st-panel-head span {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .74em;
+  font-weight: 800;
+  color: #b6c7d9;
+}
+
+.st-crew-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: .5em;
+  align-content: start;
+}
+
+.st-crew-card {
+  display: flex;
+  flex-direction: column;
+  gap: .35em;
+  background-color: #1a2634;
+  border: 2px solid #33475b;
+  border-radius: .38em;
+  padding: .45em .6em;
+}
+
+.st-crew-card.away {
+  border-style: dashed;
+  border-color: #64748b;
+}
+
+.st-crew-top {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  font-size: .82em;
+}
+
+.st-crew-top strong {
+  color: #eef4fa;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.st-crew-score {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 900;
+  color: #4ade80;
+  white-space: nowrap;
+}
+
+.st-dot {
+  width: .6em;
+  height: .6em;
+  border-radius: 50%;
+  border: 2px solid #0c1218;
+  flex-shrink: 0;
+}
+
+.st-crew-leds {
+  display: flex;
+  gap: .3em;
+  align-items: center;
+}
+
+.st-led {
+  flex: 1;
+  height: .32em;
+  border-radius: .16em;
+  background-color: #293848;
+  border: 1px solid #3b4f63;
+}
+
+.st-led.on {
+  background-color: #38bdf8;
+  border-color: #7dd3fc;
+}
+
+.st-led.hot {
+  background-color: #fbbf24;
+  border-color: #fef08a;
+}
+
+.st-crew-bar {
+  min-height: .45em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.st-crew-state {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .72em;
+  font-weight: 800;
+  color: #b6c7d9;
+}
+
+.st-logs {
+  display: flex;
+  flex-direction: column;
+  gap: .4em;
+  min-height: 0;
+}
+
+.st-log {
+  display: flex;
+  align-items: baseline;
+  gap: .5em;
+  background-color: #1a2634;
+  border-left: 4px solid #38bdf8;
+  border-radius: .25em;
+  padding: .38em .55em;
+  font-size: .76em;
+  line-height: 1.25;
+}
+
+.st-log.ok { border-left-color: #4ade80; }
+.st-log.err { border-left-color: #ef4444; background-color: #2b1418; }
+.st-log.warn { border-left-color: #f59e0b; background-color: #2a2010; }
+
+.st-log-time {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 800;
+  color: #b6c7d9;
+  flex-shrink: 0;
+}
+
+.st-log-msg {
+  font-weight: 700;
+  color: #eef4fa;
+  overflow-wrap: anywhere;
+}
+
+.st-log.ok .st-log-msg { color: #bbf7d0; }
+.st-log.err .st-log-msg { color: #fecaca; }
+.st-log.warn .st-log-msg { color: #fef08a; }
+
+/* ---------- TV Interstitial & End Screen ---------- */
+.st-interstitial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.st-inter-card {
+  background-color: #131c26;
+  border: 3px solid #f59e0b;
+  border-radius: .6em;
+  padding: 1.6em 2.4em;
+  text-align: center;
+  max-width: 34em;
+}
+
+.st-kicker {
+  margin: 0 0 .35em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .82em;
+  font-weight: 900;
+  letter-spacing: .12em;
+  color: #fbbf24;
+}
+
+.st-inter-card h2 {
+  margin: 0 0 .35em;
+  font-size: 2.2em;
+  font-weight: 900;
+  color: #eef4fa;
+}
+
+.st-inter-sub {
+  margin: 0;
+  font-size: .92em;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.st-ended {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .65em;
+  min-height: 0;
+}
+
+.st-end-hero {
+  background-color: #131c26;
+  border: 2px solid #2f4256;
+  border-radius: .45em;
+  padding: .65em 1em;
+  text-align: center;
+}
+
+.st-end-hero h2 {
+  margin: 0 0 .45em;
+  font-size: 1.85em;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+.st-end-hero h2.win { color: #4ade80; }
+.st-end-hero h2.lose { color: #ff7b7b; }
+
+.st-end-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .6em;
+}
+
+.st-kpi {
+  background-color: #1a2634;
+  border: 2px solid #33475b;
+  border-radius: .35em;
+  padding: .35em .5em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.st-kpi span {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .72em;
+  font-weight: 800;
+  color: #b6c7d9;
+}
+
+.st-kpi strong {
+  font-size: 1.25em;
+  font-weight: 900;
+  color: #fbbf24;
+}
+
+.st-awards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .6em;
+}
+
+.st-award {
+  background-color: #131c26;
+  border: 2px solid #f59e0b;
+  border-radius: .4em;
+  padding: .5em .7em;
+  display: flex;
+  flex-direction: column;
+  gap: .2em;
+}
+
+.st-award-badge {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .74em;
+  font-weight: 900;
+  color: #fbbf24;
+}
+
+.st-award-who {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  font-size: .95em;
+  color: #eef4fa;
+}
+
+.st-award-stat {
+  font-size: .76em;
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.st-end-crew {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: .45em;
+}
+
+.st-end-row {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  background-color: #131c26;
+  border: 1px solid #2f4256;
+  border-radius: .35em;
+  padding: .35em .55em;
+  font-size: .74em;
+}
+
+.st-end-row b {
+  color: #eef4fa;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.st-end-row span {
+  color: #b6c7d9;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.st-end-actions {
+  display: flex;
+  justify-content: center;
+  gap: .8em;
+}
+
+.st-btn {
+  background-color: #f59e0b;
+  color: #0c1218;
+  border: 2px solid #fbbf24;
+  border-radius: .4em;
+  padding: .55em 1.2em;
+  font-size: .88em;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 .2em 0 #92400e;
+}
+
+.st-btn:active {
+  transform: translateY(.1em);
+}
+
+.st-btn.secondary {
+  background-color: #1a2634;
+  color: #eef4fa;
+  border-color: #4b637c;
+  box-shadow: 0 .2em 0 #0c1218;
+}
+
+.st-btn:disabled {
+  background-color: #1c2836;
+  color: #94a3b8;
+  border-color: #33475b;
+  box-shadow: none;
+  cursor: default;
+}
+
+.st-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 2px solid #243445;
+  padding-top: .35em;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: .72em;
+  font-weight: 800;
+  color: #b6c7d9;
+}
+
+/* ---------- Phone Control Panel (fits 390x800 without scroll) ---------- */
+.st-phone {
+  background-color: #0c1218;
+  color: #eef4fa;
+  border: 2px solid #33475b;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-shadow: inset 0 0 0 2px #16222e;
+}
+
+.st-p-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: #131c26;
+  border: 2px solid #2f4256;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.st-p-sector {
+  background-color: #f59e0b;
+  color: #0c1218;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.st-p-hull {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #b6c7d9;
+}
+
+.st-p-hull strong.good { color: #4ade80; }
+.st-p-hull strong.warn { color: #fbbf24; }
+.st-p-hull strong.danger { color: #ff7b7b; }
+
+.st-p-prog {
+  color: #38bdf8;
+}
+
+.st-p-alert-box {
+  background-color: #3b0d0c;
+  border: 2px solid #f59e0b;
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.st-alert-btn {
+  width: 100%;
+  min-height: 48px;
+  background-color: #b91c1c;
+  color: #ffffff;
+  border: 2px solid #fbbf24;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #7f1d1d;
+}
+
+.st-alert-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #7f1d1d;
+}
+
+.st-alert-btn:disabled {
+  background-color: #14532d;
+  color: #dcfce7;
+  border-color: #4ade80;
+  box-shadow: none;
+  cursor: default;
+}
+
+.st-p-alert-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fef08a;
+}
+
+.st-p-cmd {
+  background-color: #131c26;
+  border: 2px solid #38bdf8;
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.st-p-cmd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.st-p-cmd-sec {
+  color: #fbbf24;
+}
+
+.st-p-cmd-text {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #fef08a;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.st-p-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.st-ctrl {
+  background-color: #1a2634;
+  color: #eef4fa;
+  border: 2px solid #3b5166;
+  border-radius: 12px;
+  padding: 10px 8px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+  text-align: center;
+  box-shadow: inset 0 1px 0 #48627a, 0 4px 0 #080d12;
+  transition: transform .05s;
+}
+
+.st-ctrl:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 #48627a, 0 1px 0 #080d12;
+}
+
+.st-ctrl-name {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #eef4fa;
+  overflow-wrap: anywhere;
+}
+
+.st-ctrl-val {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 900;
+  padding: 5px 10px;
+  border-radius: 8px;
+  min-width: 90px;
+}
+
+.st-ctrl.is-on .st-ctrl-val {
+  background-color: #4ade80;
+  color: #061b0e;
+  border: 2px solid #86efac;
+}
+
+.st-ctrl.is-off .st-ctrl-val {
+  background-color: #243242;
+  color: #e2ecf5;
+  border: 2px solid #4b637c;
+}
+
+.st-ctrl.is-push .st-ctrl-val {
+  background-color: #f59e0b;
+  color: #0c1218;
+  border: 2px solid #fde047;
+  border-radius: 99px;
+}
+
+.st-ctrl.is-push.is-flashing .st-ctrl-val {
+  background-color: #4ade80;
+  color: #061b0e;
+  border-color: #bbf7d0;
+}
+
+.st-ctrl.is-dial .st-ctrl-val {
+  background-color: #0c1218;
+  border: 2px solid #33475b;
+  padding: 4px 6px;
+}
+
+.st-pip {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  background-color: #1c2836;
+  color: #b6c7d9;
+}
+
+.st-pip.active {
+  background-color: #38bdf8;
+  color: #081824;
+}
+
+.st-ctrl-hint {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: #b6c7d9;
+}
+
+/* ---------- Phone Interstitial & End Screens ---------- */
+.st-p-banner {
+  background-color: #131c26;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.st-p-kicker {
+  margin: 0 0 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fbbf24;
+  letter-spacing: .08em;
+}
+
+.st-p-banner h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 900;
+  color: #eef4fa;
+}
+
+.st-p-banner p {
+  margin: 0;
+  font-size: 15px;
+  color: #cbd5e1;
+}
+
+.st-p-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.st-p-chip {
+  background-color: #1a2634;
+  border: 2px solid #33475b;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
+
+.st-p-chip strong {
+  font-size: 15px;
+  color: #eef4fa;
+}
+
+.st-p-chip span {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.st-p-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.st-p-stat {
+  background-color: #131c26;
+  border: 2px solid #2f4256;
+  border-radius: 10px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.st-p-stat span {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: #b6c7d9;
+}
+
+.st-p-stat strong {
+  font-size: 22px;
+  font-weight: 900;
+  color: #fbbf24;
+}
+
+.st-p-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.st-p-actions .st-btn {
+  width: 100%;
+  font-size: 16px;
+  padding: 12px;
+}
+
+.st-p-note {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #cbd5e1;
+}

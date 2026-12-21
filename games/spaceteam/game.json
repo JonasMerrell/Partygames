@@ -1,0 +1,11 @@
+{
+  "name": "Spaceteam",
+  "inspiredBy": "Spaceteam",
+  "description": "Shout absurd technobabble orders across the room to keep your rickety starship from exploding across 5 sectors.",
+  "icon": "🚀",
+  "color": "#ff6b35",
+  "minPlayers": 2,
+  "maxPlayers": 8,
+  "music": "tense",
+  "dark": true
+}

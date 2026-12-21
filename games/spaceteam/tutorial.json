@@ -1,0 +1,105 @@
+[
+  {
+    "title": "Welcome to the bridge",
+    "text": "Work together to pilot a rickety starship through 5 sectors before Hull Integrity hits 0%.",
+    "scene": [
+      {
+        "icon": "🚀",
+        "label": "5 sectors to survive",
+        "fx": "float"
+      },
+      {
+        "tv": "HULL: 100%",
+        "sub": "Sector 1 of 5",
+        "fx": "glow"
+      }
+    ]
+  },
+  {
+    "title": "Your own control panel",
+    "text": "Every phone gets 4 unique switches, push buttons, and 4-step dials. Only you can operate your panel!",
+    "scene": [
+      {
+        "phone": "Your station",
+        "title": "PANEL A",
+        "buttons": [
+          "FLUX: OFF",
+          "GYRO DIAL: 2"
+        ],
+        "tap": 0,
+        "label": "You control these"
+      },
+      {
+        "phone": "Crewmate's station",
+        "title": "PANEL B",
+        "buttons": [
+          "PURGE CORE!",
+          "BOILER: ON"
+        ],
+        "label": "They control these"
+      }
+    ]
+  },
+  {
+    "title": "Shout orders across the room",
+    "text": "Orders appear on a DIFFERENT player's phone! Call them out loud so the owner can flip the right control in time.",
+    "flow": true,
+    "scene": [
+      {
+        "phone": "SET FLUX CONDENSER → ON",
+        "title": "SHOUT THIS!",
+        "fx": "pulse",
+        "label": "Ana reads the order"
+      },
+      {
+        "phone": "Flux Condenser",
+        "title": "YOUR PANEL",
+        "buttons": [
+          "OFF → ON"
+        ],
+        "tap": 0,
+        "label": "Cy flips the switch"
+      }
+    ]
+  },
+  {
+    "title": "Answer shipwide alerts together",
+    "text": "When sirens flash on the TV, everyone must slam the emergency alert button on their phone before impact!",
+    "flow": true,
+    "scene": [
+      {
+        "tv": "⚠ ASTEROID FIELD!",
+        "sub": "Everyone press BRACE!",
+        "fx": "shake"
+      },
+      {
+        "phone": "SHIPWIDE ALERT",
+        "title": "EMERGENCY",
+        "buttons": [
+          "BRACE!"
+        ],
+        "tap": 0,
+        "accent": "#ef4444",
+        "label": "Every crewmate braces"
+      }
+    ]
+  },
+  {
+    "title": "Survive all 5 sectors",
+    "text": "Complete orders to charge each sector's warp jump. Clear Sector 5 to claim victory—or go down shouting!",
+    "flow": true,
+    "scene": [
+      {
+        "score": "SECTOR 5",
+        "color": "#4ade80",
+        "fx": "pop",
+        "label": "Final warp jump"
+      },
+      {
+        "icon": "🏆",
+        "fx": "glow",
+        "label": "MVP Engineer"
+      }
+    ]
+  }
+]

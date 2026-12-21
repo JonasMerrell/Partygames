@@ -5,6 +5,9 @@ import { art, TEAMS } from './shared.js';
 
 export default function (ctx) {
   const { h } = ctx;
+  document.getElementById('star-charts-css')?.remove();
+  document.head.append(h('link#star-charts-css', { rel: 'stylesheet', href: ctx.asset('style.css') }));
+  ctx.el.classList.add('sc-phone');
   let draft = { word: '', n: null };   // keep a half-typed clue across redraws
 
   ctx.on('view', (view) => {
@@ -90,51 +93,3 @@ export default function (ctx) {
   // Forget the draft once the clue is accepted (phase moves on).
   ctx.on('view', (view) => { if (view?.sc && !view.sc.giveClue) draft = { word: '', n: null }; });
 }
-
-document.getElementById('star-charts-phone-css')?.remove();
-const css = Object.assign(document.createElement('style'), { id: 'star-charts-phone-css' });
-css.textContent = `
-  .scp { display: flex; flex-direction: column; gap: 12px; }
-  .scp-head { display: flex; align-items: center; gap: 10px; }
-  .scp-head b { color: var(--tc); font-size: 1.15em; }
-  .scp-head span { color: var(--dim); }
-  .scp-emb { width: 38px; height: 38px; border-radius: 50%; padding: 4px; background: color-mix(in srgb, var(--tc) 70%, #000); flex: none; }
-  .scp-emb svg { display: block; width: 100%; height: 100%; }
-  .scp-score { margin-left: auto; display: flex; gap: 10px; font-weight: 900; }
-  .scp-status { border: 2px solid var(--tc); background: color-mix(in srgb, var(--tc) 14%, var(--bg2)); border-radius: 14px;
-    padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
-  .scp-status b { color: var(--tc); }
-  .scp-status span { color: var(--dim); font-size: .9em; }
-  .scp-clue { font-size: 1.5em; letter-spacing: .04em; }
-  .scp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
-  .scp-cell { position: relative; aspect-ratio: 1.15; border-radius: 9px; border: 2px solid #4d4580; padding: 2px;
-    background: linear-gradient(160deg, #3a3266, #221c40); font-weight: 800; font-size: clamp(7px, 2.1vw, 12px);
-    display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; color: var(--fg); }
-  .scp-cell span { overflow-wrap: normal; word-break: normal; hyphens: none; line-height: 1.05; }
-  .scp-cell:disabled { cursor: default; }
-  .scp-cell.mine { outline: 3px solid #fff; outline-offset: 1px; }
-  .scp-cell i { position: absolute; top: 1px; right: 3px; font-style: normal; font-size: .9em; color: #fff;
-    background: #000a; border-radius: 99px; padding: 0 4px; }
-  .scp-cell.key.k-sun { border-color: #ffb547; background: linear-gradient(160deg, #6b4a1c, #3a2710); }
-  .scp-cell.key.k-moon { border-color: #7fc8ff; background: linear-gradient(160deg, #1f4870, #10243d); }
-  .scp-cell.key.k-dust { border-color: #6c6490; }
-  .scp-cell.key.k-hole { border-color: #c77dff; background: radial-gradient(#000 40%, #3b1557); color: #f2d9ff; }
-  .scp-cell.open { opacity: .55; }
-  .scp-cell.open.k-sun { background: #d9891f; border-color: #ffd998; color: #2b1500; }
-  .scp-cell.open.k-moon { background: #3a6fc7; border-color: #c2e6ff; color: #fff; }
-  .scp-cell.open.k-dust { background: #3a3550; color: #a9a2c8; }
-  .scp-cell.open.k-hole { background: #000; border-color: #c77dff; opacity: 1; }
-  .scp-legend { display: flex; gap: 12px; justify-content: center; font-size: .8em; margin: 0; flex-wrap: wrap; }
-  .scp-legend span::before { content: ''; display: inline-block; width: .8em; height: .8em; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-  .scp-legend .k-sun::before { background: #ffb547; } .scp-legend .k-moon::before { background: #7fc8ff; }
-  .scp-legend .k-dust::before { background: #6c6490; } .scp-legend .k-hole::before { background: #000; border: 1px solid #c77dff; }
-  .scp-form { display: flex; flex-direction: column; gap: 10px; }
-  .scp-word { text-transform: uppercase; font-weight: 900; letter-spacing: .05em; text-align: center; font-size: 1.4em; }
-  .scp-sub { margin: 0; color: var(--dim); font-size: .9em; text-align: center; }
-  .scp-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .scp-num { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 0; font-weight: 900; font-size: 1.1em; cursor: pointer; }
-  .scp-num.on { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 30%, var(--card)); }
-  .scp-stop.mine { border-color: #fff; color: #fff; }
-  .scp-tip { text-align: center; color: var(--dim); margin: 0; }
-`;
-document.head.append(css);

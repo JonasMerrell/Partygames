@@ -1,0 +1,402 @@
+/* Gallery of Lies — Sunlit Art Museum theme */
+
+/* ---------- TV Stage ---------- */
+.game .stage.gl-stage {
+  --gl-wall: #f4efe6;
+  --gl-card: #fffdf8;
+  --gl-ink: #1e1812;
+  --gl-sub: #423326;
+  --gl-brass: #e2c778;
+  --gl-brass-edge: #8f6d24;
+  --gl-velvet: #8c1d24;
+  background-color: var(--gl-wall);
+  background-image:
+    radial-gradient(ellipse 75% 55% at 32% 12%, rgba(255, 252, 240, .88) 0%, transparent 65%),
+    radial-gradient(ellipse 65% 50% at 86% 88%, rgba(206, 187, 154, .32) 0%, transparent 60%);
+  border: .18em solid #b89146;
+  border-bottom: .48em solid var(--gl-velvet);
+  border-radius: .65em;
+  padding: 1.2em 1.8em;
+  gap: .85em;
+  color: var(--gl-ink);
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  box-shadow: inset 0 0 0 .1em var(--gl-velvet), inset 0 0 3em rgba(90, 68, 38, .14);
+}
+
+.gl-stage h1 {
+  font-size: 2em;
+  color: var(--gl-ink);
+  border-bottom: .1em solid var(--gl-velvet);
+  padding: 0 .6em .18em;
+  margin: 0;
+}
+
+.gl-stage h2 {
+  font-size: 1.55em;
+  color: var(--gl-velvet);
+  margin: 0;
+}
+
+.gl-stage p {
+  color: var(--gl-sub);
+  margin: 0;
+}
+
+.gl-stage .say {
+  background: var(--gl-card);
+  border: .14em solid #b89146;
+  border-top: .32em solid var(--gl-velvet);
+  border-radius: .5em;
+  padding: 1.2em 2em;
+  max-width: 88%;
+  box-shadow: 0 .45em 1.4em rgba(42, 28, 12, .18);
+}
+
+.gl-stage .say h1 {
+  font-size: 2.6em;
+  color: var(--gl-ink);
+  border-bottom: .08em solid #b89146;
+  padding-bottom: .18em;
+}
+
+.gl-stage .say p {
+  color: var(--gl-sub);
+  font-size: 1.25em;
+  font-style: italic;
+  margin: .45em 0 0;
+}
+
+.gl-stage .gl-dim {
+  color: var(--gl-sub);
+  font-size: 1.05em;
+  font-style: italic;
+}
+
+.gl-stage .chips {
+  gap: .65em;
+  max-width: 92%;
+}
+
+.gl-stage .chip {
+  background: color-mix(in srgb, var(--c, #c9a24a) 32%, var(--gl-card));
+  border: .12em solid #7d5d22;
+  color: #14111f;
+  font-size: 1.05em;
+  padding: .34em .8em;
+  border-radius: .45em;
+  box-shadow: 0 .16em 0 rgba(48, 34, 16, .2);
+}
+
+.gl-stage .chip.away {
+  opacity: 1;
+  background: #e9e1d2;
+  border: .11em dashed #6e5b46;
+  color: #2e241b;
+  box-shadow: none;
+}
+
+.gl-stage .gl-row {
+  display: flex;
+  gap: 2.2em;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 96%;
+  text-align: left;
+}
+
+.gl-stage .gl-row > div:not(.gl-frame) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .6em;
+}
+
+/* Gilded & oak picture frame */
+.gl-stage .gl-frame {
+  flex: none;
+  background-color: #a67c37;
+  background-image: linear-gradient(135deg, #dfbe6f 0%, #8c6323 45%, #c9a24a 75%, #6b4815 100%);
+  padding: .75em;
+  border-radius: .3em;
+  border: .12em solid #4d330e;
+  box-shadow:
+    0 .65em 1.5em rgba(38, 25, 10, .32),
+    inset 0 0 0 .16em #f4e2a4,
+    inset 0 0 0 .3em #6b4815;
+}
+
+.gl-stage .gl-frame img {
+  display: block;
+  width: min(20.5em, 36vw);
+  aspect-ratio: 1;
+  background: #ffffff;
+  border: .35em solid #fbf7ee;
+  box-shadow: inset 0 0 .45em rgba(0, 0, 0, .2);
+}
+
+/* Brass museum placards */
+.gl-stage .gl-placards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .45em;
+  width: 100%;
+}
+
+.gl-stage .gl-placards:has(> :nth-child(5)) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.gl-stage .gl-placard {
+  background-color: var(--gl-brass);
+  color: #1c1408;
+  border: .1em solid var(--gl-brass-edge);
+  border-radius: .24em;
+  padding: .42em .72em;
+  font-weight: 800;
+  font-size: 1.02em;
+  font-family: Georgia, "Times New Roman", serif;
+  box-shadow: 0 .18em 0 #7a5a18, 0 .28em .55em rgba(32, 22, 8, .18);
+  animation: pop .3s ease-out;
+  overflow-wrap: anywhere;
+}
+
+.gl-stage .gl-big {
+  font-size: 1.48em;
+  padding: .55em .9em;
+}
+
+.gl-stage .gl-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: .6em;
+  font-size: 1.08em;
+}
+
+.gl-stage .gl-reveal p {
+  color: #2b2116;
+  font-weight: 700;
+}
+
+.gl-stage .gl-verdict {
+  font-weight: 900;
+  font-size: 1.12em;
+  padding: .45em .85em;
+  border-radius: .38em;
+  border: .1em solid;
+}
+
+.gl-stage .gl-true {
+  background: #14532d;
+  color: #ffffff;
+  border-color: #0b331b;
+}
+
+.gl-stage .gl-fake {
+  background: var(--gl-velvet);
+  color: #ffffff;
+  border-color: #591015;
+}
+
+.gl-stage .gl-likes {
+  font-weight: 800;
+  color: #7c141b;
+  background: #fff8ea;
+  border: .09em solid #b89146;
+  border-radius: .35em;
+  padding: .28em .65em;
+  font-size: 1em;
+  align-self: flex-start;
+}
+
+.gl-stage .gl-scores {
+  width: min(44em, 94%);
+  display: flex;
+  flex-direction: column;
+  gap: .42em;
+}
+
+.gl-stage .gl-srow {
+  display: grid;
+  grid-template-columns: 10em 1fr 4.5em;
+  gap: .65em;
+  align-items: center;
+  font-weight: 800;
+  text-align: left;
+  font-size: .92em;
+  background: var(--gl-card);
+  border: .09em solid #c9a24a;
+  border-radius: .38em;
+  padding: .28em .7em;
+  color: var(--gl-ink);
+  box-shadow: 0 .14em .4em rgba(42, 28, 12, .12);
+}
+
+.gl-stage .gl-srow > span:last-child {
+  text-align: right;
+  color: var(--gl-velvet);
+  font-variant-numeric: tabular-nums;
+}
+
+.gl-stage .gl-sname {
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+
+.gl-stage .gl-sbar {
+  height: 1.1em;
+  background: #e6ddcc;
+  border: .06em solid #a89574;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.gl-stage .gl-sbar div {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.gl-stage .ask-progress {
+  background: #2b2119;
+  border: .09em solid #c9a24a;
+}
+
+.gl-stage .ask-chip {
+  color: #f4efe6;
+  background: #47382b;
+}
+
+.gl-stage .ask-chip.done {
+  color: #1c1408;
+  background: var(--gl-brass);
+}
+
+/* ---------- Phone View ---------- */
+.gl-phone {
+  background-color: #f4efe6;
+  background-image: radial-gradient(circle at 50% 0%, rgba(255, 252, 240, .85), transparent 60%);
+  border: 3px solid #b89146;
+  border-top: 6px solid #8c1d24;
+  border-radius: 18px;
+  padding: 18px 16px;
+  color: #1e1812;
+  font-family: Georgia, "Palatino Linotype", serif;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45), inset 0 0 0 2px #e5d8bf;
+}
+
+.gl-phone .view h2 {
+  color: #8c1d24;
+  font-size: 25px;
+  border-bottom: 2px solid #c9a24a;
+  padding-bottom: 6px;
+}
+
+.gl-phone .view-text {
+  color: #2b2116;
+  font-size: 18px;
+}
+
+.gl-phone .view-img {
+  border: 6px solid #b89146;
+  border-radius: 6px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(38, 25, 10, .25);
+}
+
+.gl-phone input,
+.gl-phone textarea {
+  background: #fffdf8;
+  border: 2px solid #8f6d24;
+  color: #1e1812;
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.gl-phone input::placeholder,
+.gl-phone textarea::placeholder {
+  color: #635341;
+}
+
+.gl-phone input:focus,
+.gl-phone textarea:focus {
+  border-color: #8c1d24;
+  box-shadow: 0 0 0 3px rgba(140, 29, 36, .18);
+}
+
+.gl-phone button.big {
+  background: #8c1d24;
+  color: #fffaf0;
+  border: 2px solid #c9a24a;
+  border-radius: 12px;
+  box-shadow: 0 5px 0 #581015;
+  font-size: 18px;
+}
+
+.gl-phone button.big:active {
+  box-shadow: 0 2px 0 #581015;
+}
+
+.gl-phone button.ghost,
+.gl-phone button.ghost.sm {
+  background: #fffdf8;
+  border: 2px solid #8f6d24;
+  color: #2b2116;
+  font-size: 15px;
+}
+
+.gl-phone .choice {
+  background: #e2c778;
+  border: 2px solid #8f6d24;
+  color: #1c1408;
+  border-radius: 8px;
+  box-shadow: 0 4px 0 #7a5a18;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.gl-phone .choice.on,
+.gl-phone .choice:active {
+  background: #8c1d24;
+  color: #fffaf0;
+  border-color: #581015;
+}
+
+.gl-phone .choice:disabled {
+  opacity: 1;
+  background: #ded6c6;
+  border-color: #b5a78e;
+  color: #4f4234;
+  box-shadow: none;
+}
+
+.gl-phone .pad {
+  border: 5px solid #b89146;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(38, 25, 10, .22);
+}
+
+.gl-phone .draw-tools button.ghost.sm.on {
+  background: #8c1d24;
+  color: #fffaf0;
+  border-color: #581015;
+}
+
+.gl-phone .swatch {
+  border-color: #8f6d24;
+}
+
+.gl-phone .swatch.on {
+  border-color: #1e1812;
+}
+
+.gl-phone .wait {
+  color: #3a2d20;
+  font-size: 18px;
+}
+
+.gl-phone .spinner {
+  border-color: #d6cbb5;
+  border-top-color: #8c1d24;
+}
